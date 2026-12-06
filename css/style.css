@@ -1303,3 +1303,61 @@ button.pill.backup { background: var(--gold); color: var(--night); }
   .home-mid { width: auto; }
   .home-btn { min-width: 140px; }
 }
+
+
+/* Login layout correction: keep the content grouped instead of stretching it
+   across the full viewport. The sign-in action remains anchored below. */
+.home {
+  justify-content: flex-start;
+  gap: 0;
+  background: #17120f;
+}
+.home-top {
+  flex: 0 0 auto;
+  gap: 7px;
+}
+.home-logo {
+  width: clamp(104px, 25vw, 136px);
+  max-height: 136px;
+}
+.home h1 {
+  margin-top: 2px;
+  font-size: clamp(1.35rem, 4.8vw, 1.6rem);
+}
+.home-tagline {
+  max-width: 370px;
+  font-size: .94rem;
+  line-height: 1.4;
+}
+.home-copy {
+  flex: 0 0 auto;
+  margin: clamp(22px, 4vh, 34px) 0 0;
+  gap: 8px;
+  max-width: 390px;
+}
+.home-copy p {
+  font-size: .9rem;
+  line-height: 1.45;
+}
+.home-mid {
+  margin-top: auto;
+  padding-top: 24px;
+  padding-bottom: 2px;
+}
+.home-btn {
+  min-width: 150px;
+  min-height: 46px;
+  font-size: .94rem;
+}
+@media (max-height: 620px) {
+  .home { gap: 0; }
+  .home-logo { width: 84px; max-height: 84px; }
+  .home-copy { margin-top: 14px; gap: 5px; }
+  .home-mid { padding-top: 12px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .home { flex-direction: row; justify-content: space-evenly; gap: 18px; }
+  .home-top { width: 34%; }
+  .home-copy { width: 42%; margin: 0; }
+  .home-mid { margin-top: 0; padding: 0; width: auto; }
+}
