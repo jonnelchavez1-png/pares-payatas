@@ -1,5 +1,5 @@
-// HOME screen: restrained app-style Pares Payatas login landing page.
-// The existing PIN flow and session behavior are intentionally unchanged.
+// HOME screen: app-style Pares Payatas login landing page.
+// Existing PIN flow and session behavior are intentionally unchanged.
 import { h } from './ui.js';
 import { requirePin, lockNow } from './pin.js';
 import { T } from './text.js';
@@ -44,12 +44,14 @@ export function showHome() {
           alt: 'Pares Payatas logo'
         }),
         h('h1', null, 'Pares Payatas'),
-        h('div', { class: 'home-copy' },
-          h('p', { class: 'home-subtitle' }, 'Masarap na pares, pata bulalo, mami, sizzling at silog.'),
-          h('p', { class: 'home-description' }, 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.')
-        )
+        h('p', { class: 'home-subtitle' }, 'Pares · Bulalo Pata · Mami')
       ),
-      h('section', { class: 'home-bottom', 'aria-label': 'Mag-sign in' },
+      h('div', { class: 'home-open-space', 'aria-hidden': 'true' }),
+      h('section', { class: 'home-bottom', 'aria-label': 'Welcome and sign in' },
+        h('div', { class: 'home-copy' },
+          h('p', { class: 'home-description' }, 'Masarap na pares, pata bulalo, mami, sizzling at silog.'),
+          h('p', { class: 'home-supporting' }, 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.')
+        ),
         btn
       )
     );
