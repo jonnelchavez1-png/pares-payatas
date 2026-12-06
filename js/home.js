@@ -1,4 +1,4 @@
-// HOME screen: original Pares Payatas logo, brand copy and one sign-in action.
+// HOME screen: restrained app-style Pares Payatas login landing page.
 // The existing PIN flow and session behavior are intentionally unchanged.
 import { h } from './ui.js';
 import { requirePin, lockNow } from './pin.js';
@@ -17,23 +17,41 @@ function mark(on) {
 export function showHome() {
   return new Promise((resolve) => {
     document.getElementById('home')?.remove();
-    const btn = h('button', { class: 'btn home-btn', type: 'button', id: 'sign-in', onclick: async () => {
-      // Keep the existing PIN flow: first-time owners create a PIN here.
-      if (await requirePin({ enterHint: T.home.enterHint, setupHint: T.home.setupHint })) {
-        mark(true);
-        home.classList.add('leaving');
-        setTimeout(() => { home.remove(); resolve(); }, 180);
+
+    const btn = h('button', {
+      class: 'btn home-btn',
+      type: 'button',
+      id: 'sign-in',
+      onclick: async () => {
+        // Keep the existing PIN flow: first-time owners create a PIN here.
+        if (await requirePin({ enterHint: T.home.enterHint, setupHint: T.home.setupHint })) {
+          mark(true);
+          home.classList.add('leaving');
+          setTimeout(() => { home.remove(); resolve(); }, 180);
+        }
       }
-    } }, 'Mag-sign in');
-    const home = h('main', { class: 'home', id: 'home', 'aria-label': T.appName },
+    }, 'Sign In');
+
+    const home = h('main', {
+      class: 'home',
+      id: 'home',
+      'aria-label': T.appName
+    },
       h('section', { class: 'home-top', 'aria-label': 'Pares Payatas' },
-        h('img', { class: 'home-logo', src: 'img/logo.jpg', alt: 'Pares Payatas original logo' }),
-        h('h1', null, T.appName),
-        h('p', { class: 'home-tagline' }, 'Masarap at murang pares, pata bulalo, mami, sizzling at silog.')),
-      h('section', { class: 'home-copy', 'aria-label': 'Tungkol sa Pares Payatas' },
-        h('p', null, 'Lutong hindi tinipid sa lasa, mainit ang sabaw, siguradong busog ka.'),
-        h('p', null, 'Presyong pang-masa, balik-balikan ang sarap.')),
-      h('div', { class: 'home-mid' }, btn));
+        h('img', {
+          class: 'home-logo',
+          src: 'img/logo.jpg',
+          alt: 'Pares Payatas logo'
+        }),
+        h('h1', null, 'Pares Payatas'),
+        h('p', { class: 'home-subtitle' }, 'Pares · Bulalo Pata · Mami')
+      ),
+      h('section', { class: 'home-bottom', 'aria-label': 'Mag-sign in' },
+        h('p', { class: 'home-tagline' }, 'Masarap at murang pares, mainit ang sabaw.'),
+        btn
+      )
+    );
+
     document.body.append(home);
   });
 }
