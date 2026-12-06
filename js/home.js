@@ -1,7 +1,7 @@
-// HOME screen: a picture, the shop name and one button "Mag-sign in". The button asks for the PIN (the password).
-// First time (no PIN yet) it helps the owner make one. Once in, the app stays open until it is closed or "Mag-sign out".
-import { h, openSheet, closeTopSheet } from './ui.js';
-import { runPinFlow, requirePin, lockNow } from './pin.js';
+// HOME screen: original Pares Payatas logo, brand copy and one sign-in action.
+// The existing PIN flow and session behavior are intentionally unchanged.
+import { h } from './ui.js';
+import { requirePin, lockNow } from './pin.js';
 import { T } from './text.js';
 
 const KEY = 'grace-paresan.in'; // sessionStorage: kept when the page reloads, gone when the app is closed
@@ -17,8 +17,8 @@ function mark(on) {
 export function showHome() {
   return new Promise((resolve) => {
     document.getElementById('home')?.remove();
-    const btn = h('button', { class: 'btn big home-btn', type: 'button', id: 'sign-in', onclick: async () => {
-      // requirePin opens the PIN pad in a pop-up; it makes a new PIN first if there is none.
+    const btn = h('button', { class: 'btn home-btn', type: 'button', id: 'sign-in', onclick: async () => {
+      // Keep the existing PIN flow: first-time owners create a PIN here.
       if (await requirePin({ enterHint: T.home.enterHint, setupHint: T.home.setupHint })) {
         mark(true);
         home.classList.add('leaving');
@@ -26,10 +26,13 @@ export function showHome() {
       }
     } }, T.home.signIn);
     const home = h('main', { class: 'home', id: 'home', 'aria-label': T.appName },
-      h('div', { class: 'home-top' },
-        h('img', { class: 'home-logo', src: 'img/logo.jpg', alt: '' }),
+      h('section', { class: 'home-top', 'aria-label': 'Pares Payatas' },
+        h('img', { class: 'home-logo', src: 'img/logo.jpg', alt: 'Pares Payatas original logo' }),
         h('h1', null, T.appName),
-        h('p', null, T.home.tagline)),
+        h('p', { class: 'home-tagline' }, 'Masarap at murang pares, pata bulalo, mami, sizzling at silog.')),
+      h('section', { class: 'home-copy', 'aria-label': 'Tungkol sa Pares Payatas' },
+        h('p', null, 'Lutong hindi tinipid sa lasa, mainit ang sabaw, siguradong busog ka.'),
+        h('p', null, 'Presyong pang-masa, balik-balikan ang sarap.')),
       h('div', { class: 'home-mid' }, btn));
     document.body.append(home);
   });
