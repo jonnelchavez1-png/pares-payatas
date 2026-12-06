@@ -84,7 +84,7 @@ export async function renderSell(root) {
     const note = state === 'out' ? T.sell.out : m.stock != null ? (state === 'low' ? T.sell.stockLow(m.stock) : T.sell.stockLeft(m.stock)) : '';
     const cat = catOf(m);
     const photo = m.photo || productPhoto(m.name);
-    return h('button', { class: 'food cat-' + cat + (photo ? ' has-photo' : '') + (state === 'out' ? ' out' : state === 'low' ? ' low' : ''), type: 'button', 'data-id': m.id, 'aria-disabled': state === 'out' ? 'true' : null, onclick: () => add(m.id, 1) },
+    return h('button', { class: 'food cat-' + cat + (photo ? ' has-photo' : '') + (state === 'out' ? ' out' : state === 'low' ? ' low' : ''), type: 'button', 'data-id': m.id, 'aria-disabled': state === 'out' ? 'true' : null, onclick: () => addFromMenu(m.id) },
       photo ? h('img', { class: 'food-photo', src: photo, alt: '', loading: 'lazy', decoding: 'async' }) : h('span', { class: 'food-icon' }, icon(CAT_ICONS[cat], 28)),
       h('span', { class: 'food-name' }, m.name),
       h('span', { class: 'food-price num' }, fmt(m.priceC)),
@@ -110,7 +110,13 @@ export async function renderSell(root) {
     }
   }
 
-  // Every tap on a food adds one more; the badge on the card shows how many.
+  // A menu tap adds an item only once. Quantity changes happen in the Order Summary stepper.
+  function addFromMenu(id) {
+    if (cart.has(id)) return;
+    add(id, 1);
+  }
+
+  // Quantity controls in the Order Summary call this function directly.
   function add(id, delta) {
     const m = byId.get(id);
     const old = cart.get(id);
@@ -201,14 +207,18 @@ export async function renderSell(root) {
     sheetList = h('div', { class: 'order-list sheet-order' });
     sheetTotal = h('strong', { class: 'num total-amt', id: 'sheet-total' });
     let next = null; // what to do after this pop-up is gone
-    openSheet(
-      h('div', { class: 'sheet-body stack' },
-        h('div', { class: 'row between' }, h('h2', null, target ? T.hold.addingTo(target.tag) : T.sell.order), h('button', { class: 'btn secondary small', type: 'button', onclick: closeTopSheet }, T.common.close)),
+    const orderSheet = openSheet(
+      h('div', { class: 'sheet-body order-summary-sheet' },
+        h('div', { class: 'order-summary-head row between' },
+          h('h2', null, target ? T.hold.addingTo(target.tag) : T.sell.order),
+          h('button', { class: 'btn secondary small', type: 'button', onclick: closeTopSheet }, T.common.close)),
         sheetList,
-        h('div', { class: 'total-row' }, h('span', null, T.sell.total), sheetTotal),
-        h('button', { class: 'btn secondary wide danger-text', type: 'button', id: 'sheet-clear', onclick: async () => { await clearOrder(); if (!cart.size) closeTopSheet(); } }, icon('trash', 20), T.sell.clear),
-        h('div', { class: 'order-btns' }, actionButtons('sheet', (fn) => { if (!cart.size) { toast(T.sell.needItem, 'bad'); return; } next = fn; closeTopSheet(); }))),
+        h('div', { class: 'order-summary-footer' },
+          h('div', { class: 'total-row' }, h('span', null, T.sell.total), sheetTotal),
+          h('button', { class: 'btn secondary wide danger-text', type: 'button', id: 'sheet-clear', onclick: async () => { await clearOrder(); if (!cart.size) closeTopSheet(); } }, icon('trash', 20), T.sell.clear),
+          h('div', { class: 'order-btns' }, actionButtons('sheet', (fn) => { if (!cart.size) { toast(T.sell.needItem, 'bad'); return; } next = fn; closeTopSheet(); })))),
       { label: T.sell.order, onClose: () => { sheetList = null; sheetTotal = null; if (next) setTimeout(next, 0); } });
+    orderSheet.classList.add('order-summary-modal');
     paint();
   }
 

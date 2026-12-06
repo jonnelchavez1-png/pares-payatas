@@ -43,15 +43,15 @@ export function showHome() {
           src: 'img/logo.jpg',
           alt: 'Pares Payatas logo'
         }),
-        h('h1', null, 'Pares Payatas'),
-        h('div', { class: 'home-copy' },
-          h('p', { class: 'home-subtitle' }, 'Masarap na pares, pata bulalo, mami, sizzling at silog.'),
-          h('p', { class: 'home-description' }, 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.')
-        )
+        h('h1', null, 'Pares Payatas')
       ),
-      h('section', { class: 'home-bottom', 'aria-label': 'Mag-sign in' },
-        btn
-      )
+      h('div', { class: 'home-open-space', 'aria-hidden': 'true' }),
+      h('section', { class: 'home-copy home-copy-centered', 'aria-label': 'About Pares Payatas' },
+        h('p', { class: 'home-subtitle' }, 'Masarap na pares, pata bulalo, mami, sizzling at silog.'),
+        h('p', { class: 'home-description' }, 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.')
+      ),
+      h('div', { class: 'home-open-space home-open-space-lower', 'aria-hidden': 'true' }),
+      h('section', { class: 'home-bottom', 'aria-label': 'Mag-sign in' }, btn)
     );
 
     document.body.append(home);
