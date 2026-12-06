@@ -24,7 +24,7 @@ export function showHome() {
         home.classList.add('leaving');
         setTimeout(() => { home.remove(); resolve(); }, 180);
       }
-    } }, T.home.signIn);
+    } }, 'Mag-sign in');
     const home = h('main', { class: 'home', id: 'home', 'aria-label': T.appName },
       h('section', { class: 'home-top', 'aria-label': 'Pares Payatas' },
         h('img', { class: 'home-logo', src: 'img/logo.jpg', alt: 'Pares Payatas original logo' }),
