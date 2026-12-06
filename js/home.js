@@ -44,10 +44,12 @@ export function showHome() {
           alt: 'Pares Payatas logo'
         }),
         h('h1', null, 'Pares Payatas'),
-        h('p', { class: 'home-subtitle' }, 'Pares · Bulalo Pata · Mami')
+        h('div', { class: 'home-copy' },
+          h('p', { class: 'home-subtitle' }, 'Masarap na pares, pata bulalo, mami, sizzling at silog.'),
+          h('p', { class: 'home-description' }, 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.')
+        )
       ),
       h('section', { class: 'home-bottom', 'aria-label': 'Mag-sign in' },
-        h('p', { class: 'home-tagline' }, 'Masarap at murang pares, mainit ang sabaw.'),
         btn
       )
     );
