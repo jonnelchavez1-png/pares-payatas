@@ -1,0 +1,98 @@
+# Pares Payatas POS (version 3.3.0)
+
+Point-of-sale app para sa Pares Payatas. Benta, bukas na order kada mesa (kain muna, bayad mamaya), bilin sa order, bayad (cash / online QR / utang), resibo at slip sa kusina, bilang ng kaha, paninda at stock, ulat (Buod, Benta, Gastos, Utang), refund, PIN, at backup. Gumagana offline pagkatapos ng unang bukas.
+
+Walang server at walang database sa labas: nasa mismong device ang datos (IndexedDB). Ang benta sa isang phone ay hindi lumalabas sa ibang device, kaya pumili ng ISANG device na pang-kahera.
+
+## Mahalaga: ang datos at ang "Clear data"
+
+| Ginawa sa phone | Mawawala ba ang benta? |
+|---|---|
+| Clear cache / cached files lang | Hindi |
+| Clear data / Clear site data / Clear cookies and site data | OO, mabubura lahat |
+| Uninstall ng app o browser, o factory reset | OO |
+| Lipat ng link o domain | OO (bagong "tahanan" ang datos) |
+
+Proteksyon:
+
+0. **Ipadala ang Araw na Ito** (isang pindot, sa kaha pagkasara, sa Settings, o sa backup icon sa itaas): ipapadala nang sabay ang **Summary** (madaling basahin), mga **CSV** (benta, gastos, bayad, utang; para sa Excel o Google Sheets), at ang **Backup**. Sa phone, bubukas ang share list (Messenger, Gmail, Drive). Sa PC, magda-download ang lahat. **Ang BACKUP lang ang gamit sa pag-restore**; ang Summary at CSV ay pambasa lang.
+0. May **Backup Password** na opsyonal (Settings). Kung meron, naka-lock ang backup (AES-256) at hihingin sa pag-restore; ISULAT ito sa papel, dahil kapag nawala, hindi na mabubuksan ang backup ng kahit sino. Kung wala, ipadala lang sa pribadong chat o sa sarili ninyong Drive.
+1. Humihingi ang app ng backup araw-araw (pindutin ang pill sa itaas, ilagay ang PIN, ipadala sa Messenger / Drive / email).
+2. Kapag isinara ang kaha, inaalok din ang pag-send ng backup.
+3. Humihiling ang app sa browser na huwag burahin ang datos nito (Setting ay nagpapakita kung pumayag).
+4. Para ibalik: Setting > Ibalik mula sa backup, piliin ang `.txt` file.
+
+Ang tunay na lunas sa panganib na ito at para magamit ang iisang datos sa maraming device ay cloud sync. Hindi pa ito kasama sa bersyong ito.
+
+## Paano i-online
+
+1. Gumawa ng GitHub repo (halimbawa `pares-payatas`) at i-upload ang LAMAN ng folder na ito (nasa root ang `index.html`).
+2. I-deploy bilang static site, walang build command. Dapat naka-https.
+   - Cloudflare Pages o Netlify (inirerekomenda: binabasa nila ang `_headers` na pang-seguridad).
+   - GitHub Pages: gumagana rin, kahit nasa sub-folder, pero hindi nito ginagamit ang `_headers`.
+3. Buksan ang link sa device ng kahera at pindutin ang "I-install ang App".
+4. Itakda ang PIN at isulat ang recovery code.
+
+## Pag-print
+
+Setting > Printer at Resibo. Bawat device ay may sariling piniling paraan.
+
+| Device | Gamitin | Kung ayaw |
+|---|---|---|
+| Android (Chrome) | Bluetooth (pangunahin) | Bluetooth na naka-pair / COM port, o RawBT app |
+| iPhone / iPad | Buksan ang app sa Bluefy browser, Bluetooth | Print window (AirPrint printer lang) |
+| Windows PC, Bluetooth | Bluetooth sa Chrome o Edge | I-pair sa Windows, tapos Bluetooth na naka-pair / COM port |
+| Windows PC, USB | Print window ng device (naka-install ang driver) | |
+| Mac / Linux / ChromeOS | Bluetooth | USB cable (diretso) |
+| Android, USB (OTG) | USB cable (diretso) | RawBT app |
+
+Unang beses:
+
+1. I-on ang printer at ang Bluetooth.
+2. Pindutin ang printer icon sa itaas ng app (o Settings > Printer) at piliin ang printer. Berdeng tuldok = connected, pula = hindi connected, dilaw na kumukurap = kumokonekta.
+3. Piliin ang 58 mm o 80 mm.
+4. Pindutin ang "Subukang i-print". Tingnan na buo ang bawat linya at hindi putol.
+5. Kung gusto, i-on ang auto print, slip sa kusina, at auto-cutter (kung may cutter ang printer).
+
+Kung mawala ang Bluetooth (nag-sleep ang printer), kusang susubukan ng app na kumonekta ulit. Kapag nabigo ang unang pag-print bago may lumabas, kusa rin itong uulit ng isang beses. Kung hindi pa rin, pindutin ang printer icon.
+
+Tandaan: ang Bluetooth sa web ay para sa BLE printer. Kung Bluetooth Classic ang printer (luma), i-pair muna sa Android/Windows at gamitin ang "Bluetooth na naka-pair / COM port" o ang RawBT app.
+
+## Araw-araw na gamit
+
+- Benta: pindutin ang paninda para magdagdag (isang pindot = isa). Pindutin ang "Bayad" o "Mamaya Bayad" (para sa mesa).
+- Bilin: pindutin ang order sa ibaba, tapos ang "Bilin" sa bawat linya (hal. "walang sibuyas"). Lumalabas ito sa slip ng kusina.
+- Mga Mesa: nandito ang mga order na hindi pa bayad. "+ Dagdag", "Print Bill", "Slip Kusina", "Bayad Na".
+- Kaha: ilagay ang panimulang barya sa umpisa; sa pagsara, bilangin ang pera at ipapakita ang kulang o sobra.
+- Ulat: Buod, Benta, Gastos, Utang.
+- Paninda: dito binabago ang presyo, stock, at ang pagtatago ng paninda.
+
+## Checklist bago gamitin sa totoong araw
+
+1. Itakda ang PIN at isulat ang recovery code sa ligtas na lugar.
+2. Palitan ang sample na QR ng totoong QR ng Pares Payatas (Setting).
+3. Ilagay ang pangalan, address, at pasasalamat sa resibo.
+4. Subukan ang printer sa mismong device na gagamitin (test print, resibo, slip kusina).
+5. Magsanay ng ilang benta, tapos burahin ang mga ito sa Setting bago magbukas.
+6. Subukan ang app sa airplane mode para makita na gumagana offline.
+7. Subukan ang backup: ipadala sa Messenger at subukang ibalik.
+8. Ilagay ang app sa Home screen (I-install) at bigyan ng pahintulot ang notifications/storage kung hihingin.
+
+## Wika
+
+Taglish ang default (Settings > Language). May Filipino at English din.
+
+## Seguridad
+
+Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga proteksyon ng app, at mga dapat i-on sa GitHub/hosting (2FA, branch protection, secret scanning).
+
+## Mga limitasyon
+
+- Walang cloud sync at walang multi-device na iisang datos.
+- Walang Senior/PWD discount (hindi hiniling).
+- Hindi ito BIR-accredited na resibo o e-invoicing system. Kumonsulta sa accountant kung kailangan.
+- Ang printer ay nasubok lamang sa simulation; subukan sa totoong printer bago ang araw ng launch.
+
+## Para sa developer
+
+Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
