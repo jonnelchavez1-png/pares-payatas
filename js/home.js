@@ -37,16 +37,17 @@ export function showHome() {
       id: 'home',
       'aria-label': T.appName
     },
-      h('section', { class: 'home-top', 'aria-label': 'Pares Payatas' },
+      h('section', { class: 'home-top home-top-card', 'aria-label': 'Pares Payatas' },
         h('img', {
           class: 'home-logo',
           src: 'img/logo.jpg',
           alt: 'Pares Payatas logo'
         }),
-        h('h1', null, 'Pares Payatas')
+        h('h1', null, 'Pares Payatas'),
+        h('p', { class: 'home-subtitle home-brand-subtitle' }, 'Pares · Bulalo Pata · Mami')
       ),
       h('div', { class: 'home-open-space', 'aria-hidden': 'true' }),
-      h('section', { class: 'home-copy home-copy-centered', 'aria-label': 'About Pares Payatas' },
+      h('section', { class: 'home-copy home-copy-centered home-copy-card', 'aria-label': 'About Pares Payatas' },
         h('p', { class: 'home-subtitle' }, 'Masarap na pares, pata bulalo, mami, sizzling at silog.'),
         h('p', { class: 'home-description' }, 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.')
       ),
