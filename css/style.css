@@ -1591,3 +1591,20 @@ button.pill.backup { background: var(--gold); color: var(--night); }
   .home-description { font-size: .82rem; }
   .home-bottom { width: 38%; }
 }
+
+
+/* Calm warm palette for readable login copy — no panels or poster effects */
+.home h1 {
+  color: #fff8e9;
+  text-shadow: 0 2px 10px rgba(20, 12, 7, .78);
+}
+.home-subtitle {
+  color: #fff4dc;
+  font-weight: 650;
+  text-shadow: 0 2px 8px rgba(20, 12, 7, .92), 0 0 1px rgba(20, 12, 7, .65);
+}
+.home-description {
+  color: #f5d28b;
+  font-weight: 550;
+  text-shadow: 0 2px 8px rgba(20, 12, 7, .95), 0 0 1px rgba(20, 12, 7, .7);
+}
