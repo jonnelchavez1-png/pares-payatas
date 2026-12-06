@@ -180,7 +180,7 @@ export async function renderSell(root) {
   const barTotal = h('strong', { class: 'bar-total num', id: 'bar-total' });
   const actionButtons = (prefix, run) => (target
     ? [h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-add', onclick: () => run(addToTable) }, T.hold.addTo(target.tag))]
-    : [h('button', { class: 'btn big act-later', type: 'button', id: prefix + '-hold', onclick: () => run(startHold) }, T.hold.button),
+    : [h('button', { class: 'btn secondary icon-btn act-clear-all', type: 'button', id: prefix + '-clear', 'aria-label': T.sell.clear, title: T.sell.clear, onclick: () => run(clearOrder) }, icon('trash', 22)),
       h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-pay', onclick: () => run(startPayment) }, T.pay.title)]);
   const barActions = actionButtons('bar', (fn) => fn());
   const paneActions = actionButtons('pane', (fn) => fn());

@@ -213,6 +213,10 @@ textarea.text-input.msg { min-height: 140px; resize: vertical; line-height: 1.4;
 .bar-total { font-size: 1.5rem; font-weight: 800; color: var(--abyss); line-height: 1.15; }
 .checkbar.empty .bar-total { color: var(--ink-soft); }
 .checkbar #bar-pay { flex: 0 0 38%; }
+.checkbar #bar-clear { flex: 0 0 48px; width: 48px; min-height: 48px; padding: 0; }
+.checkbar .act-clear-all { color: var(--danger, #b42318); border-color: var(--line-strong); background: var(--paper); }
+.checkbar .act-clear-all:active { background: var(--warn-bg, #fff1f0); }
+.checkbar #bar-clear.dim { opacity: .45; }
 .icon-btn { flex: 0 0 48px; width: 48px; min-height: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 
 @media (min-width: 900px) and (orientation: landscape) {
