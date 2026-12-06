@@ -1185,3 +1185,121 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 
 .lock-note { display: flex; align-items: center; gap: 8px; color: var(--muted, #6b625a); font-size: .9375rem; margin: 0; }
 .lock-note .icon { flex: none; color: var(--good, #1f9d55); }
+
+
+/* ---------- Pares Payatas home: restrained, mobile-first login ---------- */
+.home {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(14px, 3vh, 26px);
+  overflow-y: auto;
+  padding: calc(clamp(22px, 5vh, 42px) + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+  color: #fff;
+  text-align: center;
+  background:
+    linear-gradient(180deg, rgba(15, 11, 9, .58) 0%, rgba(15, 11, 9, .68) 48%, rgba(15, 11, 9, .88) 100%),
+    #1b1511;
+  font-family: var(--font);
+  transition: opacity .18s;
+}
+.home.leaving { opacity: 0; }
+.home-top {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  max-width: 480px;
+  text-shadow: none;
+}
+.home-logo {
+  display: block;
+  width: clamp(112px, 30vw, 156px);
+  max-height: 156px;
+  height: auto;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.home h1 {
+  margin: 3px 0 0;
+  color: #fff;
+  font-size: clamp(1.4rem, 5.2vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: .015em;
+  text-transform: none;
+}
+.home-tagline {
+  max-width: 390px;
+  margin: 0;
+  color: rgba(255,255,255,.92);
+  font-size: clamp(.9rem, 3.7vw, 1rem);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.home-copy {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  max-width: 410px;
+  margin: auto 0;
+  padding: 0 4px;
+}
+.home-copy p {
+  margin: 0;
+  color: rgba(255,255,255,.88);
+  font-size: clamp(.875rem, 3.6vw, .96rem);
+  font-weight: 400;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.home-mid {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+}
+.home-btn {
+  min-width: 164px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid #f5b82e;
+  border-radius: 10px;
+  background: #f5b82e;
+  color: #21180e;
+  box-shadow: none;
+  font-size: .98rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-decoration: none;
+}
+.home-btn:active {
+  background: #e8aa22;
+  border-color: #e8aa22;
+  transform: none;
+}
+.home a, .home button { text-decoration: none; }
+@media (max-height: 620px) {
+  .home { gap: 12px; padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .home-logo { width: 92px; max-height: 92px; }
+  .home-top { gap: 5px; }
+  .home-copy { gap: 5px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .home { flex-direction: row; justify-content: space-evenly; gap: 20px; padding-inline: 24px; }
+  .home-top { width: 34%; }
+  .home-logo { width: 84px; max-height: 84px; }
+  .home h1 { font-size: 1.2rem; }
+  .home-tagline, .home-copy p { font-size: .82rem; }
+  .home-copy { width: 42%; margin: 0; }
+  .home-mid { width: auto; }
+  .home-btn { min-width: 140px; }
+}
