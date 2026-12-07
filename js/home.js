@@ -29,7 +29,8 @@ export function showHome() {
     const login = h('div', { class: 'login' },
       h('header', { class: 'login-brand' },
         h('div', { class: 'login-badge' }, h('img', { src: 'img/logo.jpg', alt: '' })),
-        h('h1', null, T.appName)),
+        h('h1', null, T.appName),
+        h('p', { class: 'login-subtitle' }, T.home.subtitle)),
       area);
     const home = h('main', { class: 'home start', id: 'home', 'aria-label': T.appName }, login);
     document.body.append(home);
@@ -38,7 +39,9 @@ export function showHome() {
     function showStart() {
       home.classList.add('start');
       area.replaceChildren(
-        h('p', { class: 'login-tag' }, T.home.tagline),
+        h('div', { class: 'login-copy' },
+          h('p', { class: 'login-tag' }, T.home.tagline),
+          h('p', { class: 'login-subtag' }, T.home.subtag)),
         h('button', { class: 'signin-btn', id: 'sign-in', type: 'button', onclick: showPad }, T.home.signIn));
     }
     // Step 2: the PIN pad (and Recovery Code on first time), with a way back
