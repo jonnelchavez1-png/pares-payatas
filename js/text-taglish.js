@@ -321,10 +321,11 @@ const MORE = {
     },
     autoKitchen: 'I-print din ang kitchen slip', autoCut: 'May auto-cutter ang printer',
   },
-  home: { signIn: 'Sign in', enterHint: 'Ilagay ang 4-digit PIN para makapasok.', setupHint: 'First time ito. Pumili ng 4-digit PIN na madaling matandaan. Ito ang gagamitin sa pag-sign in.' },
+  home: { tagline: 'Araw-araw mong babalikan!', back: 'Bumalik', morning: 'Magandang umaga', afternoon: 'Magandang hapon', evening: 'Magandang gabi', welcome: 'Welcome!', signIn: 'Sign in', enterHint: 'Ilagay ang 4-digit PIN para makapasok.', setupHint: 'First time ito. Pumili ng 4-digit PIN na madaling matandaan. Ito ang gagamitin sa pag-sign in.' },
   pin: {
     enterHint: 'Kailangan ang PIN dito. Hindi ito kailangan sa pagbebenta.', setupHint: 'Pumili ng 4-digit PIN na madaling matandaan. Hindi ito kailangan sa pagbebenta.', confirmTitle: 'Ulitin ang PIN', confirmHint: 'Ilagay ulit ang parehong PIN.',
     mismatch: 'Hindi magkapareho. Ulitin mula sa umpisa.', wrong: (n) => `Maling PIN. ${n} pang try.`, lockedMsg: (s) => `Maraming maling PIN. Subukan ulit sa ${s} seconds.`, forgot: 'Nakalimutan ang PIN?',
+    recoveryWarn: 'Ngayon lang ito ipapakita. Pwede mo ring i-screenshot.', recoveryCopy: 'Copy the code', recoveryCopied: 'Copied!', recoveryCopyFail: 'Hindi ma-copy. Isulat na lang.',
     recoveryHint: 'Isulat ito sa papel at itago. Ito ang gagamitin kung makalimutan ang PIN. Hindi mabubura ang data mo.', recoveryWritten: 'Naisulat ko na', recoveryEnterTitle: 'Ilagay ang Recovery Code',
     recoveryEnterHint: 'Nasa papel na isinulat mo nang gumawa ka ng PIN.', recoveryWrong: 'Mali ang Recovery Code.', recoveryGo: 'Continue', newPinTitle: 'Gumawa ng bagong PIN', saved: 'Na-save ang PIN.', keyLabel: 'Number ng PIN', dotsLabel: 'Mga number na nailagay na',
   },

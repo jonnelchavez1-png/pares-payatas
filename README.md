@@ -1,4 +1,4 @@
-# Pares Payatas POS (version 3.3.0)
+# Pares Payatas POS (version 3.5.0)
 
 Point-of-sale app para sa Pares Payatas. Benta, bukas na order kada mesa (kain muna, bayad mamaya), bilin sa order, bayad (cash / online QR / utang), resibo at slip sa kusina, bilang ng kaha, paninda at stock, ulat (Buod, Benta, Gastos, Utang), refund, PIN, at backup. Gumagana offline pagkatapos ng unang bukas.
 
@@ -57,6 +57,10 @@ Unang beses:
 Kung mawala ang Bluetooth (nag-sleep ang printer), kusang susubukan ng app na kumonekta ulit. Kapag nabigo ang unang pag-print bago may lumabas, kusa rin itong uulit ng isang beses. Kung hindi pa rin, pindutin ang printer icon.
 
 Tandaan: ang Bluetooth sa web ay para sa BLE printer. Kung Bluetooth Classic ang printer (luma), i-pair muna sa Android/Windows at gamitin ang "Bluetooth na naka-pair / COM port" o ang RawBT app.
+
+## Login
+
+Home screen na may logo, pangalan, "Araw-araw mong babalikan!" at **Sign in** button sa ibabaw ng larawan ng paresan (`img/background.webp`). Kapag pinindot ang Sign in, mapapalitan ito ng PIN pad sa parehong screen (may "Bumalik"). Sa unang bukas, gagawa ng PIN at lalabas ang Recovery Code (isulat sa papel, puwede ring i-copy o i-screenshot). Kapag maling PIN, uuga ang mga tuldok at may bilang ng natitirang subok; pagkatapos ng 5 mali, maghihintay ng 60 segundo.
 
 ## Araw-araw na gamit
 

@@ -1,7 +1,7 @@
 // Backup file: build it, check it, and know when a new one is due. No screens and no database here (so it is easy to test).
 // The PIN is NOT saved in a backup (the file may be shared by chat). Restore keeps the PIN of this device.
 
-export const APP_VERSION = '3.3.0';
+export const APP_VERSION = '3.5.0';
 export const BACKUP_APP = 'pares-payatas-pos';
 const OLD_APPS = ['grace-paresan-pos', 'marisa-paresan-pos']; // earlier names of this app: still restorable
 export const BACKUP_FORMAT = 1;

@@ -1,7 +1,8 @@
-// HOME screen: restrained app-style Pares Payatas login landing page.
-// The existing PIN flow and session behavior are intentionally unchanged.
+// HOME / login screen: logo, shop name, message and a "Sign in" button on a food-photo background.
+// Tap "Sign in" -> the PIN pad swaps in on the SAME screen (no pop-up). First time (no PIN yet) the same
+// pad helps the owner make a PIN and shows the Recovery Code. Once in, the app stays open until it is closed or "Sign out".
 import { h } from './ui.js';
-import { requirePin, lockNow } from './pin.js';
+import { runPinFlow, lockNow } from './pin.js';
 import { T } from './text.js';
 
 const KEY = 'grace-paresan.in'; // sessionStorage: kept when the page reloads, gone when the app is closed
@@ -13,49 +14,48 @@ function mark(on) {
   try { if (on) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY); } catch { /* fine */ }
 }
 
+// "Good morning / afternoon / evening" by the device clock
+export function greeting(date = new Date()) {
+  const hr = date.getHours();
+  return hr < 12 ? T.home.morning : hr < 18 ? T.home.afternoon : T.home.evening;
+}
+
 // Shows the Home screen and resolves when the person has signed in.
 export function showHome() {
   return new Promise((resolve) => {
     document.getElementById('home')?.remove();
+    const area = h('div', { class: 'login-area', id: 'login-area' });
+    const box = h('div', { class: 'login-card', id: 'login-box' });
+    const login = h('div', { class: 'login' },
+      h('header', { class: 'login-brand' },
+        h('div', { class: 'login-badge' }, h('img', { src: 'img/logo.jpg', alt: '' })),
+        h('h1', null, T.appName)),
+      area);
+    const home = h('main', { class: 'home start', id: 'home', 'aria-label': T.appName }, login);
+    document.body.append(home);
 
-    const btn = h('button', {
-      class: 'btn home-btn',
-      type: 'button',
-      id: 'sign-in',
-      onclick: async () => {
-        // Keep the existing PIN flow: first-time owners create a PIN here.
-        if (await requirePin({ enterHint: T.home.enterHint, setupHint: T.home.setupHint })) {
+    // Step 1: the Sign in button
+    function showStart() {
+      home.classList.add('start');
+      area.replaceChildren(
+        h('p', { class: 'login-tag' }, T.home.tagline),
+        h('button', { class: 'signin-btn', id: 'sign-in', type: 'button', onclick: showPad }, T.home.signIn));
+    }
+    // Step 2: the PIN pad (and Recovery Code on first time), with a way back
+    function showPad() {
+      home.classList.remove('start');
+      box.replaceChildren();
+      area.replaceChildren(box, h('button', { class: 'login-back', id: 'login-back', type: 'button', onclick: showStart }, '← ' + T.home.back));
+      runPinFlow(box, {
+        enterTitle: greeting(), enterHint: T.home.enterHint, setupTitle: T.home.welcome, setupHint: T.home.setupHint,
+        onDone: () => {
           mark(true);
           home.classList.add('leaving');
-          setTimeout(() => { home.remove(); resolve(); }, 180);
-        }
-      }
-    }, 'Sign In');
-
-    const home = h('main', {
-      class: 'home',
-      id: 'home',
-      'aria-label': T.appName
-    },
-      h('section', { class: 'home-top home-top-card', 'aria-label': 'Pares Payatas' },
-        h('img', {
-          class: 'home-logo',
-          src: 'img/logo.jpg',
-          alt: 'Pares Payatas logo'
-        }),
-        h('h1', null, 'Pares Payatas'),
-        h('p', { class: 'home-subtitle home-brand-subtitle' }, 'Pares · Bulalo Pata · Mami')
-      ),
-      h('div', { class: 'home-open-space', 'aria-hidden': 'true' }),
-      h('section', { class: 'home-copy home-copy-centered home-copy-card', 'aria-label': 'About Pares Payatas' },
-        h('p', { class: 'home-subtitle' }, 'Masarap na pares, pata bulalo, mami, sizzling at silog.'),
-        h('p', { class: 'home-description' }, 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.')
-      ),
-      h('div', { class: 'home-open-space home-open-space-lower', 'aria-hidden': 'true' }),
-      h('section', { class: 'home-bottom', 'aria-label': 'Mag-sign in' }, btn)
-    );
-
-    document.body.append(home);
+          setTimeout(() => { home.remove(); resolve(); }, 220);
+        },
+      });
+    }
+    showStart();
   });
 }
 

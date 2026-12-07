@@ -553,7 +553,8 @@ export const FIL = {
   },
 
   home: {
-    tagline: 'Pares · Bulalo Pata · Mami',
+    tagline: 'Araw-araw mong babalikan!', back: 'Bumalik',
+    morning: 'Magandang umaga', afternoon: 'Magandang hapon', evening: 'Magandang gabi', welcome: 'Maligayang pagdating',
     signIn: 'Mag-sign in',
     enterHint: 'Ilagay ang 4 na numero (PIN) para makapasok.',
     setupHint: 'Unang beses ito. Pumili ng 4 na numero na madaling matandaan. Ito ang gagamitin mo sa pag-sign in.',
@@ -573,6 +574,7 @@ export const FIL = {
     cancel: 'Kanselahin',
     recoveryTitle: 'Recovery Code mo',
     recoveryHint: 'Isulat ito sa papel at itago. Ito ang gagamitin mo kung makalimutan ang PIN. Hindi mabubura ang iyong datos.',
+    recoveryWarn: 'Ipinapakita lang ito ngayon. Kunan din ng screenshot kung gusto.', recoveryCopy: 'Kopyahin ang code', recoveryCopied: 'Nakopya na', recoveryCopyFail: 'Hindi makopya. Isulat na lang.',
     recoveryWritten: 'Naisulat ko na',
     recoveryEnterTitle: 'Ilagay ang Recovery Code',
     recoveryEnterHint: 'Nasa papel na isinulat mo noong gumawa ka ng PIN.',

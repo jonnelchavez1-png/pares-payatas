@@ -480,7 +480,8 @@ export const EN = {
   },
 
   home: {
-    tagline: 'Pares · Bulalo Pata · Mami',
+    tagline: 'Come back every day!', back: 'Back',
+    morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', welcome: 'Welcome',
     signIn: 'Sign in',
     enterHint: 'Enter your 4-number PIN to come in.',
     setupHint: 'This is the first time. Choose 4 numbers that are easy to remember. You will use them to sign in.',
@@ -500,6 +501,7 @@ export const EN = {
     cancel: 'Cancel',
     recoveryTitle: 'Your Recovery Code',
     recoveryHint: 'Write it on paper and keep it safe. You will use it if you forget the PIN. Your data will not be erased.',
+    recoveryWarn: 'It is shown only now. You can also take a screenshot.', recoveryCopy: 'Copy the code', recoveryCopied: 'Copied', recoveryCopyFail: 'Could not copy. Please write it down.',
     recoveryWritten: 'I wrote it down',
     recoveryEnterTitle: 'Enter the Recovery Code',
     recoveryEnterHint: 'It is on the paper you wrote when you made the PIN.',

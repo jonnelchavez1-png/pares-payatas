@@ -6,6 +6,7 @@ import { h, openSheet, closeTopSheet } from './ui.js';
 import { getMeta, setMeta } from './db.js';
 import { attachKeyboard } from './keypad.js';
 import { T } from './text.js';
+import { icon } from './icons.js';
 
 let idleMs = 3 * 60 * 1000;
 let unlockedUntil = 0;
@@ -76,12 +77,30 @@ function pinKeys(onKey) {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'back'];
   return h('div', { class: 'keypad' }, keys.map((k) => (k === ''
     ? h('span', { 'aria-hidden': 'true' })
-    : h('button', { class: 'key', type: 'button', 'aria-label': k === 'back' ? T.pay.deleteDigit : T.pin.keyLabel + ' ' + k, onclick: () => onKey(k) }, k === 'back' ? '⌫' : k))));
+    : h('button', { class: 'key', type: 'button', 'aria-label': k === 'back' ? T.pay.deleteDigit : T.pin.keyLabel + ' ' + k, onclick: () => { try { navigator.vibrate?.(8); } catch { /* not supported */ } onKey(k); } }, k === 'back' ? '⌫' : k))));
 }
 
 // Draws the whole PIN flow inside `box` (a pop-up or the Setting screen).
+
+// The Recovery Code card: key icon, big code, one-line warning, Copy button. Used on the login page and in Setting.
+function recoveryCard(code) {
+  const copy = h('button', { class: 'btn secondary wide code-copy', type: 'button' }, T.pin.recoveryCopy);
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code); copy.textContent = T.pin.recoveryCopied; } catch { copy.textContent = T.pin.recoveryCopyFail; }
+    setTimeout(() => { copy.textContent = T.pin.recoveryCopy; }, 2200);
+  });
+  return [
+    h('div', { class: 'rc-icon', 'aria-hidden': 'true' }, icon('lock', 26)),
+    h('h2', null, T.pin.recoveryTitle),
+    h('p', null, T.pin.recoveryHint),
+    h('div', { class: 'code-box', role: 'status' }, code),
+    h('p', { class: 'rc-warn' }, T.pin.recoveryWarn),
+    typeof navigator !== 'undefined' && navigator.clipboard ? copy : null,
+  ];
+}
+
 // onDone(true) when the PIN is accepted. cancel (optional) = a function that closes the box.
-export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint }) {
+export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint, enterTitle, setupTitle }) {
   let detach = () => {};
   const show = (...nodes) => { detach(); box.replaceChildren(...nodes); };
 
@@ -101,7 +120,13 @@ export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint }) 
         busy = false;
         if (!box.isConnected) return;
         digits = ''; paint();
-        if (typeof text === 'string') msg.textContent = text;
+        if (typeof text === 'string') {
+          msg.textContent = text;
+          if (text) { // wrong PIN: the dots shake once and the phone buzzes
+            dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+            try { navigator.vibrate?.([40, 40, 40]); } catch { /* not supported */ }
+          }
+        }
       }
     };
     show(h('div', { class: 'sheet-body stack pin-page' },
@@ -113,10 +138,8 @@ export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint }) 
   }
 
   function recoveryShowPage(pin, code) {
-    show(h('div', { class: 'sheet-body stack pin-page' },
-      h('h2', null, T.pin.recoveryTitle),
-      h('p', null, T.pin.recoveryHint),
-      h('div', { class: 'code-box', role: 'status' }, code),
+    show(h('div', { class: 'sheet-body stack pin-page recovery-page' },
+      ...recoveryCard(code),
       h('button', { class: 'btn big wide', type: 'button', onclick: async () => {
         await savePin(pin, code);
         unlock();
@@ -126,7 +149,7 @@ export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint }) 
 
   function setupPage(first = '', note = '', fromRecovery = false) {
     if (!first) {
-      padPage({ title: fromRecovery ? T.pin.newPinTitle : T.pin.setupTitle, hint: setupHint || T.pin.setupHint, onComplete: async (d) => { setupPage(d, '', fromRecovery); return undefined; } });
+      padPage({ title: fromRecovery ? T.pin.newPinTitle : (setupTitle || T.pin.setupTitle), hint: setupHint || T.pin.setupHint, onComplete: async (d) => { setupPage(d, '', fromRecovery); return undefined; } });
       if (note) box.querySelector('.pin-msg').textContent = note;
       return;
     }
@@ -154,7 +177,7 @@ export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint }) 
 
   function enterPage() {
     const forgot = h('button', { class: 'btn secondary wide', type: 'button', onclick: () => recoveryEnterPage() }, T.pin.forgot);
-    padPage({ title: T.pin.enterTitle, hint: enterHint || T.pin.enterHint, extra: forgot, onComplete: async (d) => {
+    padPage({ title: enterTitle || T.pin.enterTitle, hint: enterHint || T.pin.enterHint, extra: forgot, onComplete: async (d) => {
       const r = await checkPin(d);
       if (r.ok) { unlock(); onDone(true); return undefined; }
       return r.wait ? T.pin.lockedMsg(r.wait) : T.pin.wrong(r.left);
@@ -215,8 +238,8 @@ function pinPageSimple(box, title, hint, cancel, onComplete, note = '') {
 export function newCodeFlow() {
   return new Promise((resolve) => {
     const code = newCode();
-    openSheet(h('div', { class: 'sheet-body stack pin-page' },
-      h('h2', null, T.pin.recoveryTitle), h('p', null, T.pin.recoveryHint), h('div', { class: 'code-box', role: 'status' }, code),
+    openSheet(h('div', { class: 'sheet-body stack pin-page recovery-page' },
+      ...recoveryCard(code),
       h('button', { class: 'btn big wide', type: 'button', onclick: async () => { await saveCode(code); closeTopSheet(); } }, T.pin.recoveryWritten),
       h('button', { class: 'btn secondary wide', type: 'button', onclick: closeTopSheet }, T.pin.cancel)),
     { label: T.pin.recoveryTitle, onClose: resolve });
