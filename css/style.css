@@ -1509,3 +1509,101 @@ button.pill.backup { background: var(--gold); color: var(--night); }
   .home.start .login-copy { flex: 1; }
   .home.start .signin-btn { flex: 0 0 190px; width: 190px; }
 }
+
+
+/* ================= LANDING PAGE: CLEAN TYPE & SPACING =================
+   Layout-only refinement. Keeps the existing logo, background, copy and sign-in flow. */
+.home.start .login {
+  width: min(100%, 560px);
+  gap: clamp(14px, 2.6vh, 24px);
+}
+.home.start .login-brand {
+  display: flex;
+  width: 100%;
+  padding: 0 8px;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.home.start .login-badge {
+  order: 0;
+  width: clamp(104px, 16vh, 142px);
+  margin: 0 auto clamp(14px, 2.2vh, 20px);
+  flex: none;
+}
+.home.start .login-brand .login-subtitle {
+  order: 1;
+  margin: 0 0 6px;
+  color: #f0dfc1;
+  font-size: clamp(.78rem, 2.5vw, .94rem);
+  font-weight: 650;
+  letter-spacing: .16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.home.start .login-brand h1 {
+  order: 2;
+  color: #f7e8cb;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.35rem, 9vw, 3.55rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.04;
+  text-align: center;
+}
+.home.start .login-area {
+  gap: clamp(22px, 4vh, 34px);
+}
+.home.start .login-copy {
+  width: 100%;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+.home.start .login-tag {
+  max-width: 34rem;
+  margin: 0 auto;
+  color: #f7ead3;
+  font-size: clamp(1.04rem, 3.6vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: 0;
+}
+.home.start .login-subtag {
+  max-width: 32rem;
+  margin: clamp(18px, 3vh, 26px) auto 0;
+  color: #e8d8bf;
+  font-size: clamp(.98rem, 3.35vw, 1.15rem);
+  font-weight: 450;
+  line-height: 1.45;
+}
+.home.start .signin-btn {
+  width: min(100%, 390px);
+  min-height: 58px;
+  border-radius: 13px;
+  font-size: 1.12rem;
+}
+@media (max-width: 380px) {
+  .home.start .login { gap: 14px; }
+  .home.start .login-badge { width: 96px; margin-bottom: 12px; }
+  .home.start .login-brand h1 { font-size: clamp(2.15rem, 10vw, 2.65rem); }
+  .home.start .login-area { gap: 20px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .home.start .login { gap: 12px; }
+  .home.start .login-badge { width: 84px; margin-bottom: 8px; }
+  .home.start .login-area { gap: 14px; }
+  .home.start .login-subtag { margin-top: 12px; }
+  .home.start .signin-btn { min-height: 50px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .home.start .login { gap: 10px; }
+  .home.start .login-brand { padding: 0 8px; }
+  .home.start .login-badge { width: 68px; margin-bottom: 5px; }
+  .home.start .login-brand h1 { font-size: 1.9rem; }
+  .home.start .login-area { gap: 10px; }
+  .home.start .login-subtag { margin-top: 8px; }
+}
