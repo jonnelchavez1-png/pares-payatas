@@ -321,7 +321,7 @@ const MORE = {
     },
     autoKitchen: 'I-print din ang kitchen slip', autoCut: 'May auto-cutter ang printer',
   },
-  home: { tagline: 'Araw-araw mong babalikan!', back: 'Bumalik', morning: 'Magandang umaga', afternoon: 'Magandang hapon', evening: 'Magandang gabi', welcome: 'Welcome!', signIn: 'Sign in', enterHint: 'Ilagay ang 4-digit PIN para makapasok.', setupHint: 'First time ito. Pumili ng 4-digit PIN na madaling matandaan. Ito ang gagamitin sa pag-sign in.' },
+  home: { subtitle: 'Pares · Bulalo Pata · Mami', tagline: 'Masarap na pares, pata bulalo, mami, sizzling at silog.', subtag: 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.', back: 'Bumalik', morning: 'Magandang umaga', afternoon: 'Magandang hapon', evening: 'Magandang gabi', welcome: 'Welcome!', signIn: 'Sign in', enterHint: 'Ilagay ang 4-digit PIN para makapasok.', setupHint: 'First time ito. Pumili ng 4-digit PIN na madaling matandaan. Ito ang gagamitin sa pag-sign in.' },
   pin: {
     enterHint: 'Kailangan ang PIN dito. Hindi ito kailangan sa pagbebenta.', setupHint: 'Pumili ng 4-digit PIN na madaling matandaan. Hindi ito kailangan sa pagbebenta.', confirmTitle: 'Ulitin ang PIN', confirmHint: 'Ilagay ulit ang parehong PIN.',
     mismatch: 'Hindi magkapareho. Ulitin mula sa umpisa.', wrong: (n) => `Maling PIN. ${n} pang try.`, lockedMsg: (s) => `Maraming maling PIN. Subukan ulit sa ${s} seconds.`, forgot: 'Nakalimutan ang PIN?',
