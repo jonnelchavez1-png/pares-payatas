@@ -480,7 +480,10 @@ export const EN = {
   },
 
   home: {
-    tagline: 'Come back every day!', back: 'Back',
+    subtitle: 'Pares · Bulalo Pata · Mami',
+    tagline: 'Enjoy pares, pata bulalo, mami, sizzling dishes and silog.',
+    subtag: 'Full of flavor, served hot, and easy on the budget.',
+    back: 'Back',
     morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', welcome: 'Welcome',
     signIn: 'Sign in',
     enterHint: 'Enter your 4-number PIN to come in.',
