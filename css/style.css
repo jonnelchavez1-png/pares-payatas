@@ -1607,3 +1607,18 @@ button.pill.backup { background: var(--gold); color: var(--night); }
   .home.start .login-area { gap: 10px; }
   .home.start .login-subtag { margin-top: 8px; }
 }
+
+
+/* ================= PIN STEP: KEEP EVERYTHING ON SCREEN =================
+   After "Sign in" the logo card shrinks to a simple header so the PIN pad and "Bumalik" always fit. */
+.home:not(.start) .login { gap: clamp(8px, 1.6vh, 14px); }
+.home:not(.start) .login-brand { padding: 0 8px; gap: 4px; border: 0; border-radius: 0; background: transparent; }
+.home:not(.start) .login-brand .login-subtitle { display: none; }
+.home:not(.start) .login-badge { width: clamp(60px, 10vh, 92px); margin: 0 auto; }
+.home:not(.start) .login-brand h1 { font-size: clamp(1.15rem, 4.4vw, 1.5rem); }
+.home:not(.start) .login-back { padding: 6px 16px; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .home:not(.start) { padding-top: 8px; padding-bottom: 8px; }
+  .home:not(.start) .login-badge { width: 72px; }
+  .home:not(.start) .login-brand h1 { font-size: 1.15rem; }
+}
