@@ -10,6 +10,7 @@ export const FIL = {
   appName: 'Pares Payatas',
   sellNav: { label: 'Mga bahagi ng Benta', sell: 'Order', tables: 'Mga Mesa', cash: 'Kaha' },
   hold: {
+    putOn: 'Ilagay sa Mesa',
     button: 'Mamaya Bayad',
     title: 'Mamaya ang Bayad',
     total: 'Order ngayon',
@@ -32,7 +33,7 @@ export const FIL = {
   tables: {
     summary: (n, x) => `${n} order na hindi pa bayad · ${x}`,
     noneTitle: 'Walang hinihintay na bayad',
-    noneText: 'Kapag kakain muna ang customer bago magbayad: pumili ng order, pindutin ang "Mamaya Bayad", at piliin ang mesa.',
+    noneText: 'Kapag kakain muna ang customer bago magbayad: pumili ng order, pindutin ang "Mesa" sa tabi ng Bayad, at piliin ang mesa.',
     newOrder: 'Bagong Order',
     mins: (n) => `${n} min na`,
     hours: (n) => `${n} oras na`,
@@ -114,7 +115,7 @@ export const FIL = {
     title: 'Paano gamitin?',
     parts: [
       ['Bayad agad', ['Sa Order, pindutin ang paninda. Isang pindot = isa.', 'Kung may bilin, buksan ang order at pindutin ang "Bilin sa kusina".', 'Pindutin ang "Bayad", ilagay ang pera, tapos CONFIRM.']],
-      ['Kain muna bago bayad', ['Pindutin ang paninda, tapos "Mamaya Bayad".', 'Piliin ang mesa at i-save. May slip para sa kusina.', 'Kapag magbabayad na: "Mga Mesa" > "Bayad Na".', 'May dagdag na order: "Mga Mesa" > "+ Dagdag".']],
+      ['Kain muna bago bayad', ['Pindutin ang paninda, tapos "Ilagay sa Mesa".', 'Piliin ang mesa at i-save. May slip para sa kusina.', 'Kapag magbabayad na: "Mga Mesa" > "Bayad Na".', 'May dagdag na order: "Mga Mesa" > "+ Dagdag".']],
       ['Kaha', ['Sa simula: "Kaha" > "Buksan ang Kaha" at ilagay ang barya.', 'Sa dulo: "Isara ang Kaha", bilangin ang pera.', 'Mag-send ng backup bago umuwi.']],
       ['Printer', ['I-on ang printer at Bluetooth.', 'Pindutin ang "Printer" sa itaas at piliin ang printer.', 'Kapag ayaw mag-print: patayin at buksan ang printer, tapos "Subukan ulit".']],
     ],
@@ -133,6 +134,7 @@ export const FIL = {
   top: { offline: 'Walang internet · gumagana pa rin', install: '⬇ I-install ang App', printerOn: 'Printer: Connected', printerWindow: 'Print window', printerOff: 'Printer: Hindi konektado' },
 
   sell: {
+    alreadyIn: 'Nasa order na ito. Dagdagan sa listahan ng order (+).',
     order: 'Order',
     orderLabel: 'Kasalukuyang order',
     emptyOrder: 'Pindutin ang paninda para magsimula ng order.',
@@ -390,6 +392,7 @@ export const FIL = {
   },
 
   settings: {
+    needsBackup: 'Mag-backup na', qrOn: 'Naka-set', qrOff: 'Wala pa', installedShort: 'Naka-install',
     langTitle: 'Wika',
     langText: 'Piliin ang wikang gagamitin ng app. Mananatili ang mga pangalan ng pagkain at ng mga customer.',
     langNames: { fil: 'Filipino', taglish: 'Taglish', en: 'English' },

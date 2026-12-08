@@ -16,6 +16,7 @@ import { T, getLang, setLang, LANGS } from './text.js';
 export { APP_VERSION };
 
 let stopListening = null;
+const openSec = {}; // which sections are open (kept while the page redraws)
 
 export async function renderSettings(root) {
   if (stopListening) { stopListening(); stopListening = null; }
@@ -114,27 +115,38 @@ export async function renderSettings(root) {
       h('button', { class: 'chip' + (getLang() === l ? ' on' : ''), type: 'button', 'data-lang': l, 'aria-pressed': String(getLang() === l),
         onclick: () => { if (getLang() !== l) { setLang(l); location.reload(); } } }, S.langNames[l]))));
 
+  // One list of sections. Tap a title to open it. Backup and Printer come first because they matter most.
+  const bodyOf = (card) => { const t = card.querySelector(':scope > h2'); if (t) t.remove(); card.classList.remove('card'); return card; };
+  function section(id, ic, title, right, body, open = false) {
+    const d = h('details', { class: 'acc set-sec', id: 'sec-' + id },
+      h('summary', { class: 'acc-sum' }, h('span', { class: 'set-ic' }, icon(ic, 22)), h('span', { class: 'acc-title' }, title), right ? h('span', { class: 'acc-right' }, right) : null, icon('chevron', 20)),
+      h('div', { class: 'acc-body' }, body));
+    d.open = openSec[id] != null ? openSec[id] : open;
+    d.addEventListener('toggle', () => { openSec[id] = d.open; });
+    return d;
+  }
+  const pinCard = h('div', { class: 'stack' },
+    h('p', null, S.pinText),
+    h('div', { class: 'row wrap' },
+      h('button', { class: 'btn secondary', type: 'button', id: 'change-pin', onclick: () => changePinFlow() }, S.changePin),
+      h('button', { class: 'btn secondary', type: 'button', id: 'new-code', onclick: () => newCodeFlow() }, S.newCode)),
+    h('div', { class: 'row wrap' },
+      h('button', { class: 'btn secondary', type: 'button', id: 'lock-now', onclick: () => lockNow() }, S.lockNow),
+      h('button', { class: 'btn', type: 'button', id: 'sign-out', onclick: () => { signOut().then(() => { location.hash = '#/sell'; location.reload(); }); } }, S.signOut)));
+  const dataCard = h('div', { class: 'stack' },
+    h('p', null, S.dataText),
+    h('div', { class: 'kv' }, h('span', null, S.salesSaved), h('strong', { class: 'num' }, String(count))),
+    h('div', { class: 'kv' }, h('span', null, S.protectedStorage), h('strong', null, persisted === true ? S.yes : persisted === false ? S.no : S.unknown)),
+    h('button', { class: 'btn secondary wide danger-text', type: 'button', id: 'reset-all', onclick: () => resetFlow() }, T.backup.resetBtn),
+    h('div', { class: 'kv' }, h('span', null, S.version), h('strong', null, APP_VERSION)));
+
   root.replaceChildren(h('section', { class: 'page' },
-    langCard,
-    qrCard,
-    printer,
-    backupCard,
-    h('div', { class: 'card stack' },
-      h('h2', null, S.pinTitle),
-      h('p', null, S.pinText),
-      h('div', { class: 'row wrap' },
-        h('button', { class: 'btn secondary', type: 'button', id: 'change-pin', onclick: () => changePinFlow() }, S.changePin),
-        h('button', { class: 'btn secondary', type: 'button', id: 'new-code', onclick: () => newCodeFlow() }, S.newCode)),
-      h('div', { class: 'row wrap' },
-        h('button', { class: 'btn secondary', type: 'button', id: 'lock-now', onclick: () => lockNow() }, S.lockNow),
-        h('button', { class: 'btn', type: 'button', id: 'sign-out', onclick: () => { signOut().then(() => { location.hash = '#/sell'; location.reload(); }); } }, S.signOut))),
-    h('div', { class: 'card stack' }, h('h2', null, S.installTitle), installCard),
-    h('div', { class: 'card stack' },
-      h('h2', null, S.dataTitle),
-      h('p', null, S.dataText),
-      h('div', { class: 'kv' }, h('span', null, S.salesSaved), h('strong', { class: 'num' }, String(count))),
-      h('div', { class: 'kv' }, h('span', null, S.protectedStorage),
-        h('strong', null, persisted === true ? S.yes : persisted === false ? S.no : S.unknown)),
-      h('button', { class: 'btn secondary wide danger-text', type: 'button', id: 'reset-all', onclick: () => resetFlow() }, T.backup.resetBtn)),
-    h('div', { class: 'card' }, h('div', { class: 'kv' }, h('span', null, S.version), h('strong', null, APP_VERSION)))));
+    h('div', { class: 'folds' },
+      section('backup', 'backup', T.backup.title, due ? S.needsBackup : times.lastBackup ? niceStamp(times.lastBackup) : '', bodyOf(backupCard), due),
+      section('printer', 'print', T.print.title, '', bodyOf(printer)),
+      section('qr', 'qr', Q.title, savedQr ? S.qrOn : S.qrOff, bodyOf(qrCard)),
+      section('pin', 'lock', S.pinTitle, '', pinCard),
+      section('lang', 'edit', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
+      section('install', 'install', S.installTitle, isInstalled() ? S.installedShort : '', installCard),
+      section('data', 'settings', S.dataTitle, 'v' + APP_VERSION, dataCard))));
 }

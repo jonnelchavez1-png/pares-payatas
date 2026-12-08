@@ -100,3 +100,11 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 ## Para sa developer
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
+
+## 3.7.0
+
+- **Mesa (bayad mamaya) naibalik:** sa Benta, may button na "Ilagay sa Mesa" sa tabi ng Bayad (sa bar sa baba at sa Order list). Doon makikita ang order sa tab na Mesa, puwedeng dagdagan, i-print ang bill, bayaran o i-cancel.
+- **Paninda:** isang linya bawat paninda; pindutin para sa Add Stock, Sold out, Itago, I-edit.
+- **Settings:** naka-grupo sa mga seksyon (Backup, Printer, QR, PIN, Language, Install, Data).
+- **Reports:** malaki ang Benta sa taas; "Pera na Pumasok" ang tawag sa kabuuang natanggap (cash + online + bayad sa utang).
+- Kapag tinap ulit ang pagkaing nasa order na, may paalala na gamitin ang + sa order list.

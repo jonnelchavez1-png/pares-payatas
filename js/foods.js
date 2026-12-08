@@ -6,6 +6,7 @@ import { fmt } from './money.js';
 import { getMenu, adjustStock, setSoldOut, setMenuHidden, addStarterItems } from './db.js';
 import { FOOD_CATS, CAT_ICONS, foodState } from './sales.js';
 import { openFoodEditor } from './menu.js';
+import { productPhoto } from './product-images.js';
 import { requirePin } from './pin.js';
 import { T } from './text.js';
 
@@ -52,24 +53,37 @@ export async function renderFoods(root) {
     refresh();
   }
 
+  // One tap on a food opens its actions (add stock, sold out, hide, edit), so the list stays short and easy to scan.
+  function openActions(m) {
+    let next = null; // what to open once this pop-up is gone (opening one while another is closing would close the new one too)
+    const then = (fn) => { next = fn; closeTopSheet(); };
+    openSheet(
+      h('div', { class: 'sheet-body stack', id: 'food-actions' },
+        h('div', { class: 'row between' }, h('h2', null, m.name), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.menu.close)),
+        h('div', { class: 'row wrap tags' }, stockTag(m), m.hidden ? h('span', { class: 'tag partial' }, T.menu.hiddenTag) : null),
+        h('p', { class: 'muted num' }, fmt(m.priceC) + ' · ' + (m.costC == null ? T.menu.noCost : T.menu.costShort(fmt(m.costC)))),
+        h('button', { class: 'btn big wide', type: 'button', 'data-act': 'stock', onclick: () => then(() => openStock(m, refresh)) }, T.foods.stockBtn),
+        m.stock === 0 ? null : h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'out', onclick: async () => { await toggleOut(m); closeTopSheet(); } }, m.soldOut ? T.foods.backBtn : T.foods.outBtn),
+        h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'visibility', onclick: async () => { await toggleHidden(m); closeTopSheet(); } }, m.hidden ? T.foods.showInSell : T.foods.hideFromSell),
+        h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'edit', onclick: async () => { if (await requirePin()) then(() => openFoodEditor(m, refresh)); } }, T.foods.edit)),
+      { label: m.name, onClose: () => { if (next) setTimeout(next, 0); } });
+  }
+
   function paintList() {
     const q = search.trim().toLowerCase();
     const rows = menu.filter((m) => (catFilter === 'all' || m.cat === catFilter) && (!q || m.name.toLowerCase().includes(q)));
     countEl.textContent = T.foods.count(rows.length);
     list.replaceChildren(...(rows.length ? rows.map((m) => {
-      const st = foodState(m);
-      return h('div', { class: 'menu-row' + (m.hidden ? ' is-hidden' : ''), 'data-id': m.id },
-        h('span', { class: 'food-icon list-food-icon cat-icon-' + (m.cat || 'pares') }, icon(CAT_ICONS[m.cat || 'pares'], 21)),
-        h('div', { class: 'menu-info' },
-          h('strong', null, productLabel(m.name).name),
-          productLabel(m.name).variant ? h('small', { class: 'product-variant' }, productLabel(m.name).variant) : null,
-          h('span', { class: 'num' }, fmt(m.priceC) + ' · ', h('small', { class: 'muted' }, m.costC == null ? T.menu.noCost : T.menu.costShort(fmt(m.costC)))),
-          h('div', { class: 'row wrap tags' }, stockTag(m), m.hidden ? h('span', { class: 'tag partial' }, T.menu.hiddenTag) : null)),
-        h('div', { class: 'menu-btns wrap' },
-          h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'visibility', onclick: () => toggleHidden(m) }, m.hidden ? T.foods.showInSell : T.foods.hideFromSell),
-          h('button', { class: 'btn small', type: 'button', 'data-act': 'stock', onclick: () => openStock(m, refresh) }, T.foods.stockBtn),
-          m.stock === 0 ? null : h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'out', onclick: () => toggleOut(m) }, m.soldOut ? T.foods.backBtn : T.foods.outBtn),
-          h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'edit', onclick: async () => { if (await requirePin()) openFoodEditor(m, refresh); } }, T.foods.edit)));
+      const label = productLabel(m.name);
+      const photo = m.photo || productPhoto(m.name);
+      return h('button', { class: 'menu-row2' + (m.hidden ? ' is-hidden' : ''), type: 'button', 'data-id': m.id, 'aria-label': m.name, onclick: () => openActions(m) },
+        photo ? h('img', { class: 'menu-thumb', src: photo, alt: '', loading: 'lazy', decoding: 'async' })
+          : h('span', { class: 'menu-thumb menu-thumb-icon cat-icon-' + (m.cat || 'pares') }, icon(CAT_ICONS[m.cat || 'pares'], 22)),
+        h('span', { class: 'menu-main' },
+          h('strong', null, label.name, label.variant ? h('small', { class: 'product-variant' }, ' ' + label.variant) : null),
+          h('span', { class: 'num menu-price' }, fmt(m.priceC) + (m.hidden ? ' · ' + T.menu.hiddenTag : ''))),
+        m.stock == null && foodState(m) !== 'out' ? null : stockTag(m),
+        icon('chevron', 18));
     }) : [h('p', { class: 'empty-state' }, menu.length ? T.foods.noMatch : T.foods.none)]));
   }
 

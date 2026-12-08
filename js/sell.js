@@ -112,7 +112,7 @@ export async function renderSell(root) {
 
   // A menu tap adds an item only once. Quantity changes happen in the Order Summary stepper.
   function addFromMenu(id) {
-    if (cart.has(id)) return;
+    if (cart.has(id)) { toast(T.sell.alreadyIn); return; }
     add(id, 1);
   }
 
@@ -181,6 +181,9 @@ export async function renderSell(root) {
   const actionButtons = (prefix, run) => (target
     ? [h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-add', onclick: () => run(addToTable) }, T.hold.addTo(target.tag))]
     : [h('button', { class: 'btn secondary icon-btn act-clear-all', type: 'button', id: prefix + '-clear', 'aria-label': T.sell.clear, title: T.sell.clear, onclick: () => run(clearOrder) }, icon('trash', 22)),
+      // "Mesa" = the customer eats first and pays later. The order is saved on a table (see the Mesa part of Benta).
+      h('button', { class: 'btn secondary act-hold' + (prefix === 'bar' ? ' icon-btn' : ''), type: 'button', id: prefix + '-hold', 'aria-label': T.hold.button, title: T.hold.button, onclick: () => run(startHold) },
+        icon('receipt', 22), prefix === 'bar' ? null : h('span', null, T.hold.putOn)),
       h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-pay', onclick: () => run(startPayment) }, T.pay.title)]);
   const barActions = actionButtons('bar', (fn) => fn());
   const paneActions = actionButtons('pane', (fn) => fn());

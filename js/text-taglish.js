@@ -9,6 +9,7 @@ const BASE = {
   common: { back: 'Back', close: 'Close', yes: 'Yes', no: 'No', dialog: 'Pop-up' },
 
   sell: {
+    alreadyIn: 'Nasa order na ito. Gamitin ang + sa order list para dagdagan.',
     order: 'Order',
     emptyOrder: 'I-tap ang paninda para magsimula ng order.',
     total: 'Total',
@@ -70,8 +71,8 @@ const BASE = {
     alertSummary: (n) => `${n} paninda ang paubos o sold out`,
     from: 'From',
     to: 'To',
-    cards: { sales: 'Benta', cash: 'Cash na Natanggap', expenses: 'Gastos', profit: 'Estimated Profit', net: 'Estimated Net Income', count: 'Dami ng Benta', items: 'Items na Naibenta', owed: 'Utang Ngayon' },
-    hints: { sales: 'Pagkatapos ng refund', cash: 'Pumasok na cash, kasama ang bayad sa utang', owed: 'Lahat ng utang na hindi pa bayad', profit: 'Benta − puhunan ng nabentang paninda', net: 'Profit − gastos (maliban sa Sangkap at Grocery)' },
+    cards: { sales: 'Benta', cash: 'Pera na Pumasok', expenses: 'Gastos', profit: 'Estimated Profit', net: 'Estimated Net Income', count: 'Dami ng Benta', items: 'Items na Naibenta', owed: 'Utang Ngayon' },
+    hints: { sales: 'Pagkatapos ng refund', cash: 'Cash, online at bayad sa utang', owed: 'Lahat ng utang na hindi pa bayad', profit: 'Benta − puhunan ng nabentang paninda', net: 'Profit − gastos (maliban sa Sangkap at Grocery)' },
     incomplete: 'Hindi kumpleto',
     chartHour: 'Benta bawat oras',
     chartTop: 'Best Sellers',
@@ -100,6 +101,7 @@ const BASE = {
   },
 
   settings: {
+    needsBackup: 'Mag-backup na', qrOn: 'Naka-set', qrOff: 'Wala pa', installedShort: 'Installed',
     langTitle: 'Language',
     langText: 'Piliin ang language ng app. Mananatili ang mga pangalan ng paninda at ng mga customer.',
     pinText: 'Kailangan ang PIN sa Settings, sa pag-void, sa refund, sa pagbabago ng presyo at sa pagbura ng gastos. Hindi ito kailangan sa pagbebenta.',
@@ -125,7 +127,7 @@ const BASE = {
     noMatch: 'Walang nakitang paninda.',
     count: (n) => `${n} paninda`,
     left: (n) => `Stock: ${n}`,
-    notCounted: 'Hindi binibilang',
+    notCounted: 'Walang stock count',
     outTag: 'Sold out',
     lowTag: 'Paubos na',
     add: '+ Bagong Paninda',
@@ -200,6 +202,7 @@ const BASE = {
 const MORE = {
   sellNav: { label: 'Sections ng Benta', sell: 'Order', tables: 'Mesa', cash: 'Kaha' },
   hold: {
+    putOn: 'Ilagay sa Mesa',
     button: 'Pay Later', title: 'Pay Later', total: 'Total ngayon', pick: 'Anong mesa?', table: (n) => `Mesa ${n}`,
     busy: 'may order', orName: 'O ilagay ang name ng customer', namePlaceholder: 'Halimbawa: Mang Ben',
     merge: (t) => `May order na ang ${t}. Idadagdag ito doon.`, needTag: 'Pumili ng mesa o ilagay ang name.',
@@ -208,7 +211,7 @@ const MORE = {
   },
   tables: {
     summary: (n, total) => `${n} order na hindi pa bayad · ${total}`, noneTitle: 'Walang order na hindi pa bayad',
-    noneText: 'Kung kakain muna ang customer bago magbayad: gawin ang order, pindutin ang "Pay Later", at piliin ang mesa.',
+    noneText: 'Kung kakain muna ang customer bago magbayad: gawin ang order, pindutin ang button na "Mesa" sa tabi ng Bayad, at piliin ang mesa.',
     newOrder: 'Bagong Order', mins: (n) => `${n} min na`, hours: (n) => `${n} hr na`,
     pay: 'Bayad Na', add: '+ Dagdag', bill: 'Print Bill', kitchen: 'Kitchen Slip', remove: 'Cancel Item', minusOne: '− 1', cancelAll: 'I-cancel ang buong order',
     removeTitle: (n) => `Bakit aalisin: ${n}?`, removeConfirm: 'Alisin', reasons: ['Nagbago ang isip', 'Ubos na', 'Maling pindot', 'Hindi na tumuloy'],
@@ -238,7 +241,7 @@ const MORE = {
     title: 'Paano gamitin?',
     parts: [
       ['Bayad agad', ['Sa Order, i-tap ang paninda. Isang tap = isa.', 'May note? Buksan ang order at pindutin ang "Note sa kusina".', 'Pindutin ang "Bayad", ilagay ang pera, tapos CONFIRM.']],
-      ['Kain muna, bayad later', ['I-tap ang paninda, tapos "Pay Later".', 'Piliin ang mesa at i-save. May slip para sa kusina.', 'Kung magbabayad na: "Mesa" > "Bayad Na".', 'May dagdag na order: "Mesa" > "+ Dagdag".']],
+      ['Kain muna, bayad later', ['I-tap ang paninda, tapos "Ilagay sa Mesa".', 'Piliin ang mesa at i-save. May slip para sa kusina.', 'Kung magbabayad na: "Mesa" > "Bayad Na".', 'May dagdag na order: "Mesa" > "+ Dagdag".']],
       ['Kaha', ['Sa simula: "Kaha" > "Open Kaha" at ilagay ang barya.', 'Sa dulo: "Close Kaha" at bilangin ang pera.', 'Mag-send ng backup bago umuwi.']],
       ['Printer', ['I-on ang printer at Bluetooth.', 'Pindutin ang printer icon sa taas at piliin ang printer.', 'Berde ang tuldok = connected. Kung ayaw mag-print: i-off at i-on ang printer, tapos "Subukan ulit".']],
     ],
@@ -269,8 +272,8 @@ const MORE = {
   },
   records: { saleTitle: (n) => `Benta #${n}`, cash: 'Cash na binigay', debtor: 'May utang', receive: 'Tumanggap ng Bayad', balance: 'Natitirang utang', none: 'Walang benta sa date na ito.', noneAll: 'Wala pang benta.', noneUnpaid: 'Walang utang ngayon.', downloaded: 'Na-download na ang CSV. Buksan sa Excel o Google Sheets.' },
   dash: {
-    cards: { sales: 'Benta', cash: 'Cash na Natanggap', expenses: 'Gastos', profit: 'Estimated Profit', net: 'Estimated Net Income', count: 'Dami ng Benta', items: 'Items na Naibenta', owed: 'Utang Ngayon', qr: 'Bayad Online' },
-    hints: { qr: 'Kasama na ito sa Cash na Natanggap', sales: 'After ng refund', cash: 'Cash na pumasok, kasama ang bayad sa utang', owed: 'Lahat ng utang na hindi pa bayad', profit: 'Benta − puhunan ng nabentang items', net: 'Profit − gastos (maliban sa Sangkap at Grocery)' },
+    cards: { sales: 'Benta', cash: 'Pera na Pumasok', expenses: 'Gastos', profit: 'Estimated Profit', net: 'Estimated Net Income', count: 'Dami ng Benta', items: 'Items na Naibenta', owed: 'Utang Ngayon', qr: 'Bayad Online' },
+    hints: { qr: 'Kasama na ito sa Pera na Pumasok', sales: 'After ng refund', cash: 'Cash, online at bayad sa utang', owed: 'Lahat ng utang na hindi pa bayad', profit: 'Benta − puhunan ng nabentang items', net: 'Profit − gastos (maliban sa Sangkap at Grocery)' },
     noCosts: 'Wala pang puhunan ang mga item. Ilagay ang tinatayang puhunan sa Paninda para makita ang estimated profit.',
     netNote: 'Ang Sangkap at Grocery ay kasama na sa puhunan ng items, kaya hindi na ito ibinabawas ulit sa Estimated Net Income. Ang "estimated" ay hula lang, hindi eksaktong kita.',
     stockNone: 'Walang paubos na item.', none: 'Walang may utang. Galing!', alertSummary: (n) => `${n} item ang paubos o sold out`,

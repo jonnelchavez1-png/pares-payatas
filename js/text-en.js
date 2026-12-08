@@ -6,6 +6,7 @@ export const EN = {
   appName: 'Pares Payatas',
   sellNav: { label: 'Parts of Sell', sell: 'Order', tables: 'Tables', cash: 'Cash Drawer' },
   hold: {
+    putOn: 'Put on a table',
     button: 'Pay Later', title: 'Pay Later', total: 'This order', pick: 'Which table?', table: (n) => `Table ${n}`, busy: 'has order',
     orName: "Or type the customer's name", namePlaceholder: 'Example: Ben', merge: (n) => `${n} already has an order. This will be added to it.`,
     needTag: 'Pick a table or type a name.', save: 'Save Order', saved: 'Saved. Not paid yet.', added: 'Added. Not paid yet.', unpaid: (x) => `To pay: ${x}`,
@@ -13,7 +14,7 @@ export const EN = {
   },
   tables: {
     summary: (n, x) => `${n} unpaid order(s) · ${x}`, noneTitle: 'No orders waiting for payment',
-    noneText: 'When a customer eats first and pays later: pick the food, tap "Pay Later" and choose the table.', newOrder: 'New Order',
+    noneText: 'When a customer eats first and pays later: pick the food, tap "Put on a table" and choose the table.', newOrder: 'New Order',
     mins: (n) => `${n} min`, hours: (n) => `${n} h`, pay: 'Pay Now', add: '+ Add', bill: 'Print Bill', kitchen: 'Kitchen Slip', remove: 'Remove / Cancel',
     minusOne: 'Remove 1', cancelAll: 'Cancel the whole order', removeTitle: (n) => `Why remove: ${n}?`, removeConfirm: 'Remove',
     reasons: ['Changed mind', 'Sold out', 'Wrong tap', 'Left'], reasonPlaceholder: 'Write the reason', removed: 'Removed and recorded.',
@@ -42,7 +43,7 @@ export const EN = {
     title: 'How to use',
     parts: [
       ['Pay right away', ['On Order, tap the food. One tap = one.', 'For a note, open the order and tap "Note for the kitchen".', 'Tap "Payment", enter the cash, then CONFIRM.']],
-      ['Eat first, pay later', ['Tap the food, then "Pay Later".', 'Pick the table and save. A kitchen slip is available.', 'To pay: "Tables" > "Pay Now".', 'More food: "Tables" > "+ Add".']],
+      ['Eat first, pay later', ['Tap the food, then "Put on a table".', 'Pick the table and save. A kitchen slip is available.', 'To pay: "Tables" > "Pay Now".', 'More food: "Tables" > "+ Add".']],
       ['Cash drawer', ['Start: "Cash Drawer" > "Open Drawer" and enter the change.', 'End: "Close Drawer" and count the money.', 'Send a backup before going home.']],
       ['Printer', ['Turn on the printer and Bluetooth.', 'Tap "Printer" at the top and pick it.', 'If it does not print: turn the printer off and on, then "Try again".']],
     ],
@@ -61,6 +62,7 @@ export const EN = {
   top: { offline: 'No internet · still working', install: '⬇ Install the App', printerOn: 'Printer: Connected', printerWindow: 'Print window', printerOff: 'Printer: Not connected' },
 
   sell: {
+    alreadyIn: 'Already in the order. Use + in the order list to add more.',
     order: 'Order',
     orderLabel: 'Current order',
     emptyOrder: 'Tap a food to start an order.',
@@ -317,6 +319,7 @@ export const EN = {
   },
 
   settings: {
+    needsBackup: 'Back up now', qrOn: 'Saved', qrOff: 'Not set', installedShort: 'Installed',
     langTitle: 'Language',
     langText: 'Choose the language of the app. Food names and customer names stay as you typed them.',
     langNames: { fil: 'Filipino', taglish: 'Taglish', en: 'English' },

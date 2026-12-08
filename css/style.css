@@ -213,7 +213,8 @@ textarea.text-input.msg { min-height: 140px; resize: vertical; line-height: 1.4;
 .bar-total { font-size: 1.5rem; font-weight: 800; color: var(--abyss); line-height: 1.15; }
 .checkbar.empty .bar-total { color: var(--ink-soft); }
 .checkbar #bar-pay { flex: 0 0 38%; }
-.checkbar #bar-clear { flex: 0 0 48px; width: 48px; min-height: 48px; padding: 0; }
+.checkbar #bar-clear,
+.checkbar #bar-hold { flex: 0 0 48px; width: 48px; min-height: 48px; padding: 0; }
 .checkbar .act-clear-all { color: var(--danger, #b42318); border-color: var(--line-strong); background: var(--paper); }
 .checkbar .act-clear-all:active { background: var(--warn-bg, #fff1f0); }
 .checkbar #bar-clear.dim { opacity: .45; }
@@ -1379,7 +1380,8 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 }
 .bar-count { font-size: .8rem; }
 .bar-total { font-size: 1.35rem; color: #24170f; }
-.checkbar #bar-clear {
+.checkbar #bar-clear,
+.checkbar #bar-hold {
   width: 48px; flex-basis: 48px; min-height: 48px; border-radius: 50%;
   background: #fff; border: 1px solid #e1e6ed; color: #8a4b3d;
 }
@@ -1421,7 +1423,7 @@ button.pill.backup { background: var(--gold); color: var(--night); }
   .food-price { font-size: 1rem; }
   .checkbar { gap: 7px; padding: 7px 10px calc(7px + env(safe-area-inset-bottom)); }
   .checkbar #bar-pay { flex-basis: 34%; min-width: 104px; min-height: 52px; }
-  .checkbar #bar-clear { width: 44px; flex-basis: 44px; min-height: 44px; }
+  .checkbar #bar-clear, .checkbar #bar-hold { width: 44px; flex-basis: 44px; min-height: 44px; }
 }
 @media (max-width: 360px) {
   .brand span { font-size: .82rem; }
@@ -1622,3 +1624,43 @@ button.pill.backup { background: var(--gold); color: var(--night); }
   .home:not(.start) .login-badge { width: 72px; }
   .home:not(.start) .login-brand h1 { font-size: 1.15rem; }
 }
+
+
+/* ================= PANINDA: ONE LINE PER FOOD ================= */
+.menu-list { display: flex; flex-direction: column; gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.menu-row2 {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+}
+.menu-row2:last-child { border-bottom: 0; }
+.menu-row2:active { background: var(--foam); }
+.menu-row2.is-hidden { opacity: .6; }
+.menu-row2 > .icon { flex: none; color: var(--ink-soft); }
+.menu-thumb { flex: none; width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--foam); }
+.menu-thumb-icon { display: grid; place-items: center; color: var(--ink-soft); }
+.menu-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.menu-main strong { font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+.menu-price { font-size: .9rem; color: var(--ink-soft); }
+.menu-row2 .tag { flex: none; white-space: nowrap; }
+
+
+/* ================= SETTINGS: SECTIONS ================= */
+.set-sec .acc-sum { min-height: 60px; }
+.set-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--brand-soft, #f7efe6); color: var(--brand, #352116); }
+.set-sec .acc-right { font-size: .875rem; font-weight: 600; max-width: 45%; }
+.set-sec .acc-body { padding-top: 4px; }
+.set-sec .acc-body > .stack > * + *, .set-sec .acc-body > * + * { margin-top: var(--s3); }
+
+
+/* ================= REPORTS: BIG NUMBERS FIRST ================= */
+.kgrid .kcard.hero { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.kgrid .kcard.hero .kcard-val { margin-left: auto; }
+.kgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kgrid .kcard { min-height: 0; padding: 12px 14px; gap: 2px; }
+.kgrid .kcard.hero .kcard-val { font-size: clamp(1.7rem, 7vw, 2.2rem); }
+.kgrid .kcard-hint { font-size: .78rem; line-height: 1.3; }
+.kgrid .kcard.hero { box-shadow: inset 0 0 0 1px #d9c9a8; }
+
+.kgrid > .card-link { grid-column: 1 / -1; display: block; text-decoration: none; }
+.checkbar #bar-hold { flex: 0 0 48px; padding: 0; color: var(--brand, #352116); }
+.order-btns .act-hold { gap: 6px; }
