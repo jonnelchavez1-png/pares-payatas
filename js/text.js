@@ -207,6 +207,7 @@ export const FIL = {
   },
 
   done: {
+    queue: (q) => `Order #${q}`,
     kitchen: 'Slip sa Kusina',
     saved: (no) => `Naitala ang Benta #${no}`,
     change: 'SUKLI',
@@ -392,6 +393,7 @@ export const FIL = {
   },
 
   settings: {
+    storeTitle: 'Paraan ng Bentahan', tablesLabel: 'Gamitin ang Mesa (kakain muna, bayad mamaya)', tablesHint: 'Naka-off ito kung bayad muna bago gawin ang order. I-on lang kung may customer na kakain muna bago magbayad.', tablesOn: 'Mesa: On', tablesOff: 'Mesa: Off', saved: 'Na-save.',
     needsBackup: 'Mag-backup na', qrOn: 'Naka-set', qrOff: 'Wala pa', installedShort: 'Naka-install',
     langTitle: 'Wika',
     langText: 'Piliin ang wikang gagamitin ng app. Mananatili ang mga pangalan ng pagkain at ng mga customer.',
@@ -474,6 +476,7 @@ export const FIL = {
   order: { label: 'Uri ng order', dine: 'Dine-in', take: 'Take-out', tag: 'Mesa / Pangalan' },
 
   print: {
+    queueNo: (q) => `ORDER #${q}`,
     receiptNo: (n) => `Resibo #${n}`,
     total: 'Kabuuan',
     cash: 'Cash',

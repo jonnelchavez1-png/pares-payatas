@@ -2,11 +2,18 @@
 import { h } from './ui.js';
 import { icon } from './icons.js';
 import { T } from './text.js';
+import { getMeta, setMeta } from './db.js';
+
+// Mesa (eat first, pay later) is OFF by default: most stores here are pay-as-you-order. It always shows while a table is still open.
+let tablesFlag = false;
+export const tablesOn = () => tablesFlag;
+export async function loadTablesFlag() { try { tablesFlag = (await getMeta('useTables')) === true; } catch { tablesFlag = false; } }
+export async function setTablesFlag(v) { tablesFlag = v === true; await setMeta('useTables', tablesFlag); }
 
 const PARTS = [['sell', 'sell'], ['tables', 'receipt'], ['cash', 'cash']];
 
 export function sellSwitch(active, openCount = 0) {
-  return h('nav', { class: 'sell-switch', 'aria-label': T.sellNav.label }, PARTS.map(([id, ic]) =>
+  return h('nav', { class: 'sell-switch', 'aria-label': T.sellNav.label }, PARTS.filter(([id]) => id !== 'tables' || tablesFlag || openCount > 0 || active === 'tables').map(([id, ic]) =>
     h('a', { class: 'sw-link' + (active === id ? ' on' : ''), href: '#/' + id, 'data-view': id, 'aria-current': active === id ? 'page' : null },
       icon(ic, 20), h('span', null, T.sellNav[id]),
       id === 'tables' && openCount > 0 ? h('b', { class: 'sw-count', id: 'open-count' }, String(openCount)) : null)));

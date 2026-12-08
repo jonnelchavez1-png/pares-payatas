@@ -28,6 +28,7 @@ export function saleDoneNode(res, { totalC, cashC, method }) {
   const received = method === 'qr' ? totalC : owed ? res.paidC : cashC;
   return h('div', { class: 'sheet-body stack done-box', id: 'sale-done-box' },
     h('div', { class: 'done-head' }, h('span', { class: 'done-tick' }, icon('check', 26)), h('h2', null, D.saved(res.no))),
+    res.q ? h('div', { class: 'done-q', id: 'done-q' }, D.queue(res.q)) : null,
     h('div', { class: 'done-big ' + kind, role: 'status', id: 'done-big' }, big),
     note ? h('p', { class: 'done-note' }, note) : null,
     h('div', { class: 'done-rows' },

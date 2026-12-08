@@ -135,6 +135,7 @@ export const EN = {
   },
 
   done: {
+    queue: (q) => `Order #${q}`,
     kitchen: 'Kitchen Slip',
     saved: (no) => `Sale #${no} saved`,
     change: 'CHANGE',
@@ -319,6 +320,7 @@ export const EN = {
   },
 
   settings: {
+    storeTitle: 'How you sell', tablesLabel: 'Use tables (eat first, pay later)', tablesHint: 'Keep this off if customers pay first. Turn it on only if some customers eat before paying.', tablesOn: 'Tables: On', tablesOff: 'Tables: Off', saved: 'Saved.',
     needsBackup: 'Back up now', qrOn: 'Saved', qrOff: 'Not set', installedShort: 'Installed',
     langTitle: 'Language',
     langText: 'Choose the language of the app. Food names and customer names stay as you typed them.',
@@ -401,6 +403,7 @@ export const EN = {
   order: { label: 'Order type', dine: 'Dine-in', take: 'Take-out', tag: 'Table / Name' },
 
   print: {
+    queueNo: (q) => `ORDER #${q}`,
     receiptNo: (n) => `Receipt #${n}`,
     total: 'Total',
     cash: 'Cash',

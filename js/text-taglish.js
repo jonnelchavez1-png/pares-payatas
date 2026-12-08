@@ -264,7 +264,7 @@ const MORE = {
     qrSample: 'SAMPLE LANG ITO. Hindi ito totoong QR para sa bayad.', qrSampleNote: 'Wala pang naka-save na QR. Ilagay ang QR ng bank o e-wallet ninyo sa Settings.',
     qrSetup: 'Mag-set ng QR sa Settings', qrNeedSet: 'Hindi puwedeng gamitin ang sample. Mag-set muna ng totoong QR.',
   },
-  done: { kitchen: 'Kitchen Slip', saved: (no) => `Na-record ang Benta #${no}`, noChange: 'Exact ang bayad. Walang sukli.', online: 'NATANGGAP ONLINE', total: 'Total', received: 'Natanggap', print: 'I-print ang Resibo' },
+  done: { queue: (q) => `Order #${q}`, kitchen: 'Kitchen Slip', saved: (no) => `Na-record ang Benta #${no}`, noChange: 'Exact ang bayad. Walang sukli.', online: 'NATANGGAP ONLINE', total: 'Total', received: 'Natanggap', print: 'I-print ang Resibo' },
   qr: {
     title: 'Online Payment (QR)', text: 'I-upload ang QR ng bank o e-wallet ninyo. Kahit anong bank o e-wallet app ng customer ay puwedeng mag-scan kung QR Ph ang QR. Hangga\'t wala pang naka-save na QR, sample lang ang makikita at hindi ito magagamit.',
     labelLabel: 'Name (optional)', pick: 'Pumili ng picture ng QR', replace: 'Palitan ang picture', save: 'I-save ang QR', remove: 'Alisin ang QR', saved: 'Na-save ang QR. Makikita na ito sa Bayad.',
@@ -279,6 +279,7 @@ const MORE = {
     stockNone: 'Walang paubos na item.', none: 'Walang may utang. Galing!', alertSummary: (n) => `${n} item ang paubos o sold out`,
   },
   settings: {
+    storeTitle: 'Paraan ng Bentahan', tablesLabel: 'Gamitin ang Mesa (kakain muna, bayad mamaya)', tablesHint: 'Naka-off ito kung pay-as-you-order ang store: bayad muna bago gawin ang order. I-on lang kung may customer na kakain muna bago magbayad.', tablesOn: 'Mesa: On', tablesOff: 'Mesa: Off', saved: 'Na-save.',
     menuTitle: 'Menu at Puhunan', pinTitle: 'PIN', signOut: 'Sign out', installed: 'Naka-install na ang app sa device na ito.',
     installText: 'Ilagay ang Pares Payatas sa home screen para mabuksan na parang totoong app, kahit walang internet.', installBtn: 'I-install ang App',
     installing: 'Ini-install na. Hanapin ang Pares Payatas icon sa home screen.', ios: 'Sa iPhone o iPad: pindutin ang Share, tapos "Add to Home Screen".',
@@ -296,6 +297,7 @@ const MORE = {
     resetBackupFirst: 'Mag-backup muna', resetYes: 'Ituloy ang pagbura', resetNo: 'Huwag', resetSureTitle: 'Sigurado ka ba?', resetSureMsg: 'Huling tanong. Mabubura na ang lahat.', resetSureYes: 'Oo, burahin lahat', resetDone: 'Nabura na ang lahat. Bago ulit ang app.',
   },
   print: {
+    queueNo: (q) => `ORDER #${q}`,
     receiptNo: (n) => `Resibo #${n}`, total: 'Total', method: 'Payment', methodUtang: 'Utang', methodPartial: 'Hulog', paid: 'Bayad na', balance: 'Natitirang utang', customer: 'Name',
     voided: 'VOID', returned: 'Naibalik', summary: 'Sales Summary', period: 'Period', owedList: 'Listahan ng Utang', statement: 'Statement ng Utang', unpaidSales: 'Unpaid', payments: 'Mga bayad', totalOwed: 'Total na utang',
     printReceipt: 'I-print ang Resibo', printSummary: 'I-print ang Summary', printOwed: 'I-print ang Listahan', printStatement: 'I-print ang Statement', failed: 'Hindi mabuksan ang print. Subukan ulit.',

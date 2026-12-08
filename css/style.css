@@ -1664,3 +1664,9 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .kgrid > .card-link { grid-column: 1 / -1; display: block; text-decoration: none; }
 .checkbar #bar-hold { flex: 0 0 48px; padding: 0; color: var(--brand, #352116); }
 .order-btns .act-hold { gap: 6px; }
+
+
+/* ================= PAY-FIRST: ORDER NUMBER + OPTIONAL MESA ================= */
+.done-q { display: block; width: fit-content; margin: 4px auto; padding: 8px 26px; border-radius: 999px; background: #352116; color: #ffd34d; font-weight: 800; font-size: 1.6rem; letter-spacing: .04em; }
+.check-row { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; }
+.check-row input { width: 26px; height: 26px; flex: none; accent-color: #352116; }

@@ -222,8 +222,11 @@ export function saveSale(input) {
       r.onerror = () => rej(r.error);
     });
     const no = Math.max(counter ? counter.value : 0, last) + 1;
+    // Daily queue number (Order #1, #2 ... starts again every day) so the cook and the customer can call it out. Cancelled sales keep theirs.
+    const today = await rq(sales.index('date').getAll(sale.date));
+    const q = today.reduce((m, s) => Math.max(m, s.q || 0), 0) + 1;
     try {
-      await rq(sales.add({ ...sale, no }), true);
+      await rq(sales.add({ ...sale, no, q }), true);
     } catch (e) {
       if (e && e.name === 'ConstraintError') {
         const dup = await rq(sales.index('uid').get(sale.uid));
@@ -246,7 +249,7 @@ export function saveSale(input) {
       const old = await rq(store.get(ckey));
       await rq(store.put({ ckey, name: customer, phone: phone || (old && old.phone) || '' }));
     }
-    return { no, paidC, balanceC, changeC, customer: customer || null };
+    return { no, q, paidC, balanceC, changeC, customer: customer || null };
   });
 }
 

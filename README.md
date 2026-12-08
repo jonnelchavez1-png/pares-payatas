@@ -101,6 +101,11 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.8.0
+Para sa paresan na **bayad muna bago gawin ang order** (pay-as-you-order):
+- **Order # na pang-araw-araw**: 1, 2, 3... at nagre-reset kinabukasan. Lumalabas ito sa "Done" screen, sa resibo, at malaki sa Kitchen Slip. Ang dating resibo number (Benta #) ay nandoon pa rin sa records. Ang lumang benta na walang Order # ay gumagana pa rin.
+- **Mesa ay opsyonal at naka-off** sa simula. I-on sa Settings > Paraan ng Bentahan kung may kakain muna bago magbayad. Kung may bukas pang Mesa, lalabas pa rin ito para hindi malimutan.
+
 ## 3.7.0
 
 - **Mesa (bayad mamaya) naibalik:** sa Benta, may button na "Ilagay sa Mesa" sa tabi ng Bayad (sa bar sa baba at sa Order list). Doon makikita ang order sa tab na Mesa, puwedeng dagdagan, i-print ang bill, bayaran o i-cancel.

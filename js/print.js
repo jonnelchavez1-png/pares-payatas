@@ -55,7 +55,7 @@ export function kitchenNode(sale) {
   return h('div', { class: 'rc' },
     h('div', { class: 'rc-title' }, sale.title || T.print.kitchen),
     sale.tag ? h('div', { class: 'rc-huge' }, sale.tag) : null,
-    h('div', { class: sale.tag ? 'rc-title' : 'rc-huge' }, sale.label || `#${sale.no}`),
+    h('div', { class: sale.tag ? 'rc-title' : 'rc-huge' }, sale.label || `#${sale.q || sale.no}`),
     sale.orderType ? h('div', { class: 'rc-huge' }, sale.orderType === 'take' ? T.order.take : T.order.dine) : null,
     h('div', { class: 'rc-sub' }, `${sale.date} ${sale.time || ''}`.trim()),
     sale.status === 'cancelled' ? h('div', { class: 'rc-void' }, T.print.voided) : null,
@@ -68,6 +68,7 @@ export function receiptNode(sale, cfg) {
   const cancelled = sale.status === 'cancelled';
   return h('div', { class: 'rc' },
     head(cfg, T.print.receiptNo(sale.no), `${sale.date} ${sale.time || ''}`.trim()),
+    sale.q ? h('div', { class: 'rc-huge' }, T.print.queueNo(sale.q)) : null,
     cancelled ? h('div', { class: 'rc-void' }, T.print.voided) : null,
     orderLabel(sale) ? h('div', { class: 'rc-title' }, orderLabel(sale)) : null,
     hr(),

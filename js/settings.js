@@ -1,5 +1,6 @@
 // SETTING: locked with a 4-digit PIN. Inside: Menu at Puhunan, PIN, install the app, see how data is stored.
 // Also: Backup / Restore / Reset all, and printer settings.
+import { tablesOn, setTablesFlag } from './sellnav.js';
 import { h, toast, confirmSheet } from './ui.js';
 import { countSales, getMeta } from './db.js';
 import { runPinFlow, isUnlocked, onLock, lockNow, changePinFlow, newCodeFlow } from './pin.js';
@@ -133,6 +134,10 @@ export async function renderSettings(root) {
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn secondary', type: 'button', id: 'lock-now', onclick: () => lockNow() }, S.lockNow),
       h('button', { class: 'btn', type: 'button', id: 'sign-out', onclick: () => { signOut().then(() => { location.hash = '#/sell'; location.reload(); }); } }, S.signOut)));
+  const tablesIn = h('input', { type: 'checkbox', id: 'use-tables', checked: tablesOn(), onchange: async () => { try { await setTablesFlag(tablesIn.checked); toast(S.saved, 'ok'); } catch { toast(T.sell.saveFail, 'bad'); } } });
+  const storeCard = h('div', { class: 'stack' },
+    h('p', null, S.tablesHint),
+    h('label', { class: 'check-row' }, tablesIn, h('span', null, S.tablesLabel)));
   const dataCard = h('div', { class: 'stack' },
     h('p', null, S.dataText),
     h('div', { class: 'kv' }, h('span', null, S.salesSaved), h('strong', { class: 'num' }, String(count))),
@@ -145,6 +150,7 @@ export async function renderSettings(root) {
       section('backup', 'backup', T.backup.title, due ? S.needsBackup : times.lastBackup ? niceStamp(times.lastBackup) : '', bodyOf(backupCard), due),
       section('printer', 'print', T.print.title, '', bodyOf(printer)),
       section('qr', 'qr', Q.title, savedQr ? S.qrOn : S.qrOff, bodyOf(qrCard)),
+      section('store', 'sell', S.storeTitle, tablesOn() ? S.tablesOn : S.tablesOff, storeCard),
       section('pin', 'lock', S.pinTitle, '', pinCard),
       section('lang', 'edit', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
       section('install', 'install', S.installTitle, isInstalled() ? S.installedShort : '', installCard),
