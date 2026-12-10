@@ -134,7 +134,7 @@ export async function renderSettings(root) {
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn secondary', type: 'button', id: 'lock-now', onclick: () => lockNow() }, S.lockNow),
       h('button', { class: 'btn', type: 'button', id: 'sign-out', onclick: () => { signOut().then(() => { location.hash = '#/sell'; location.reload(); }); } }, S.signOut)));
-  const tablesIn = h('input', { type: 'checkbox', id: 'use-tables', checked: tablesOn(), onchange: async () => { try { await setTablesFlag(tablesIn.checked); toast(S.saved, 'ok'); } catch { toast(T.sell.saveFail, 'bad'); } } });
+  const tablesIn = h('input', { type: 'checkbox', id: 'use-tables', checked: tablesOn(), onchange: async () => { try { await setTablesFlag(tablesIn.checked); const rt = document.querySelector('#sec-store .acc-right'); if (rt) rt.textContent = tablesOn() ? S.tablesOn : S.tablesOff; toast(S.saved, 'ok'); } catch { toast(T.sell.saveFail, 'bad'); } } });
   const storeCard = h('div', { class: 'stack' },
     h('p', null, S.tablesHint),
     h('label', { class: 'check-row' }, tablesIn, h('span', null, S.tablesLabel)));

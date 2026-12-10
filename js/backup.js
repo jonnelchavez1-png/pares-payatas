@@ -7,7 +7,7 @@ const OLD_APPS = ['grace-paresan-pos', 'marisa-paresan-pos']; // earlier names o
 export const BACKUP_FORMAT = 1;
 export const BACKUP_DAYS = 1; // remind every day: sales live only on this device
 export const DATA_STORES = ['sales', 'menu', 'expenses', 'customers', 'payments', 'refunds', 'orders', 'cash'];
-export const SAVED_META = ['saleCounter', 'ticketCounter', 'print', 'qr']; // the only meta rows that travel in a backup
+export const SAVED_META = ['saleCounter', 'ticketCounter', 'print', 'qr', 'useTables']; // the only meta rows that travel in a backup
 const MAX_BYTES = 40 * 1024 * 1024;
 
 export function makeBackup({ stores, meta, version, now = Date.now() }) {
@@ -97,6 +97,7 @@ export function checkBackup(text) {
   if (new Set(S.sales.map((r) => r.no)).size !== S.sales.length || new Set(S.sales.map((r) => r.uid)).size !== S.sales.length) return { ok: false, why: 'sales' };
   const meta = {};
   if (isObj(data.meta)) for (const k of SAVED_META) if (k in data.meta) meta[k] = data.meta[k];
+  if ('useTables' in meta) meta.useTables = meta.useTables === true; // a setting, so only a real true counts
   if ('qr' in meta) { const q = cleanQr(meta.qr); if (q) meta.qr = q; else delete meta.qr; } // a damaged QR is left out, the rest is restored
   const counts = Object.fromEntries(DATA_STORES.map((n) => [n, S[n].length]));
   return { ok: true, counts, exportedAt: num(data.exportedAt) ? data.exportedAt : null, stores: S, meta };
