@@ -272,6 +272,7 @@ const MORE = {
   },
   records: { saleTitle: (n) => `Benta #${n}`, cash: 'Cash na binigay', debtor: 'May utang', receive: 'Tumanggap ng Bayad', balance: 'Natitirang utang', none: 'Walang benta sa date na ito.', noneAll: 'Wala pang benta.', noneUnpaid: 'Walang utang ngayon.', downloaded: 'Na-download na ang CSV. Buksan sa Excel o Google Sheets.' },
   dash: {
+    topTitle: 'Pinakamabenta', lowTitle: 'Paubos na', lowMore: (n) => `+${n} pa`,
     cards: { sales: 'Benta', cash: 'Pera na Pumasok', expenses: 'Gastos', profit: 'Estimated Profit', net: 'Estimated Net Income', count: 'Dami ng Benta', items: 'Items na Naibenta', owed: 'Utang Ngayon', qr: 'Bayad Online' },
     hints: { qr: 'Kasama na ito sa Pera na Pumasok', sales: 'After ng refund', cash: 'Cash, online at bayad sa utang', owed: 'Lahat ng utang na hindi pa bayad', profit: 'Benta − puhunan ng nabentang items', net: 'Profit − gastos (maliban sa Sangkap at Grocery)' },
     noCosts: 'Wala pang puhunan ang mga item. Ilagay ang tinatayang puhunan sa Paninda para makita ang estimated profit.',
@@ -335,6 +336,7 @@ const MORE = {
     recoveryEnterHint: 'Nasa papel na isinulat mo nang gumawa ka ng PIN.', recoveryWrong: 'Mali ang Recovery Code.', recoveryGo: 'Continue', newPinTitle: 'Gumawa ng bagong PIN', saved: 'Na-save ang PIN.', keyLabel: 'Number ng PIN', dotsLabel: 'Mga number na nailagay na',
   },
   foods: {
+    lowAtTitle: 'Kailan sasabihing paubos na?', lowAtHint: (n) => `Lalabas ang "Paubos na" kapag ito o mas kaunti na lang ang natitira. Iwanang walang laman para sa karaniwang ${n}.`, lowAtSave: 'I-save', lowAtSaved: (name, n) => `${name}: Paubos na kapag ${n} o mas kaunti`,
     intro: 'Dito makikita ang lahat ng paninda. Lahat ay puwedeng mag-add ng stock at mag-mark ng "Sold out". PIN ang kailangan sa pagpalit ng presyo at puhunan.', add: '+ Bagong Paninda', count: (n) => `${n} paninda`,
     starterHint: 'Idinadagdag ang paninda ng unang menu na nawala. Hindi nagdodoble at hindi binabago ang presyo ng meron na.', starterDone: (n) => `Nadagdag ang ${n} item. Palitan ang mga presyo.`,
     stockHint: 'Halimbawa: nagluto ng isang kaldero ng pares, mga 30 order. Pindutin ang 30.', stockCustom: 'Ibang bilang', stockSetHint: 'Gamitin ito kung mali ang bilang. Hindi nito binabago ang mga lumang benta.',
@@ -365,6 +367,11 @@ const MORE = {
     generic: 'Hindi mabuksan ng app ang naka-save na data. Isara ang app at buksan ulit. Kung paulit-ulit, sabihin sa taong nag-setup ng app. Hindi nabura ang mga benta mo.', retry: 'Subukan Ulit',
   },
   loading: 'Binubuksan…',
+  monthx: {
+    title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
+    btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',
+    colItem: 'Bilang', colValue: 'Halaga', month: 'Buwan', sales: 'Benta (after refund)', cash: 'Pera na Pumasok', expenses: 'Gastos', count: 'Dami ng Benta', items: 'Items na Naibenta', owed: 'Utang Ngayon',
+  },
 };
 MORE.daily = {
     title: 'Ulat ng Araw', send: 'Ipadala ang Araw na Ito', download: 'I-download ang Araw na Ito', backupOnly: 'Backup lang (i-download)',

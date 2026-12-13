@@ -1670,3 +1670,24 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .done-q { display: block; width: fit-content; margin: 4px auto; padding: 8px 26px; border-radius: 999px; background: #352116; color: #ffd34d; font-weight: 800; font-size: 1.6rem; letter-spacing: .04em; }
 .check-row { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; }
 .check-row input { width: 26px; height: 26px; flex: none; accent-color: #352116; }
+
+
+/* ================= REPORTS: BEST SELLERS + RUNNING LOW + MONTH EXPORT ================= */
+.hl-grid { display: grid; grid-template-columns: 1fr; gap: var(--s3); }
+@media (min-width: 560px) { .hl-grid:has(.hl-card + .hl-card) { grid-template-columns: 1fr 1fr; } }
+.hl-card { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); }
+.hl-card.warn { background: var(--warn-bg); border-color: #efd9a4; }
+.hl-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; font-weight: 800; color: var(--abyss); }
+.hl-card.warn .hl-title { color: var(--warn); }
+.hl-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.hl-list li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--line); }
+.hl-list li:first-child { border-top: 0; }
+.hl-card.warn .hl-list li { border-top-color: rgba(122,77,0,.15); }
+.hl-rank { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #ffd34d; font-size: .875rem; font-weight: 800; }
+.hl-list li:first-child .hl-rank { background: #ffd34d; color: var(--brand); }
+.hl-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.hl-val { flex: none; font-size: .875rem; color: var(--ink-soft); font-weight: 700; }
+.export-card { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s3); }
+.export-card h3 { margin: 0; font-size: 1rem; }
+.export-card p { margin: 0; }
+.export-card .btn { gap: 8px; }

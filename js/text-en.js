@@ -235,6 +235,7 @@ export const EN = {
   },
 
   dash: {
+    topTitle: 'Best Sellers', lowTitle: 'Running low', lowMore: (n) => `+${n} more`,
     allDates: 'All dates',
     chartCompare: 'How the business is doing',
     moreTitle: 'More numbers',
@@ -524,6 +525,7 @@ export const EN = {
   },
 
   foods: {
+    lowAtTitle: 'When is it "running low"?', lowAtHint: (n) => `"Running low" shows when this many or fewer are left. Leave empty for the usual ${n}.`, lowAtSave: 'Save', lowAtSaved: (name, n) => `${name}: running low at ${n} or fewer`,
     title: 'Foods and Drinks',
     intro: 'All foods and drinks are here. Anyone can add stock or mark "Sold out". Changing a price or cost needs the PIN.',
     search: 'Search for a food',
@@ -690,6 +692,11 @@ export const EN = {
     retry: 'Try Again',
   },
 
+  monthx: {
+    title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
+    btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',
+    colItem: 'Item', colValue: 'Amount', month: 'Month', sales: 'Sales (after refunds)', cash: 'Money received', expenses: 'Expenses', count: 'Number of sales', items: 'Items sold', owed: 'Owed now',
+  },
   csv: {
     sales: ['Sale No.', 'Date', 'Time', 'Status', 'Customer', 'Items', 'Total', 'Returned Value', 'Paid', 'Balance', 'Initial Amount Received', 'Change', 'Money Refunded', 'Cash Collected', 'QR Collected', 'Unclassified Collected', 'Cash Refunded', 'QR Refunded', 'Unclassified Refunded', 'Net Cash', 'Net QR', 'Net Unclassified', 'Initial Payment Method', 'Order Type', 'Table / Name'],
     expenses: ['Date', 'Type', 'Amount', 'Note'],

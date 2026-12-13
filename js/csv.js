@@ -50,7 +50,7 @@ function saleTender(sale, refunds = []) {
 // One row per sale. Tender columns reconcile initial payments, later collections and actual refunds.
 // Cancelled sales stay in the file, marked as cancelled.
 export function salesToCsv(sales, refunds = []) {
-  return build(T.csv.sales, sales.map((s) => {
+  return build([...T.csv.sales, T.csv.queue || 'Order #'], sales.map((s) => {
     const t = saleTender(s, refunds);
     const base = [s.no, s.date, s.time, T.records.state[saleState(s)], s.customer || '', s.items.map((i) => `${i.name} x${i.qty}`).join('; ')];
     const amounts = [s.totalC, s.returnedC || 0, s.paidC, s.balanceC, s.cashC, s.changeC, s.refundedC || 0,
@@ -58,7 +58,7 @@ export function salesToCsv(sales, refunds = []) {
       t.net.cash, t.net.qr, t.net.other];
     const method = s.method === 'qr' ? (s.via ? 'Online ' + s.via : 'Online') : s.method === 'cash' ? 'Cash' : 'Unclassified / Legacy';
     const type = s.orderType === 'take' ? T.order.take : s.orderType === 'dine' ? T.order.dine : '';
-    return [...base.map(safeCell), ...pesos(amounts).split(','), safeCell(method), safeCell(type), safeCell(s.tag || '')].join(',');
+    return [...base.map(safeCell), ...pesos(amounts).split(','), safeCell(method), safeCell(type), safeCell(s.tag || ''), s.q || ''].join(',');
   }));
 }
 

@@ -1,7 +1,7 @@
 // DASHBOARD (first part of Ulat): how the business is doing, in six cards and one simple graph.
 // Every number comes from stats.js (the same maths as the other two parts), nothing is typed in or kept separately.
 //   Benta = sales after refunds · Natanggap = money that came in · Gastos · Netong Kita = profit after gastos · Bilang ng Benta · Utang Ngayon
-import { h } from './ui.js';
+import { h, toast } from './ui.js';
 import { icon } from './icons.js';
 import { reportSwitch } from './reportnav.js';
 import { currentRange, rangeText, dateBar } from './period.js';
@@ -11,7 +11,8 @@ import { getUnpaidSales, getCustomers, getSales, getRefunds, getPaymentsBetween,
 import { groupUnpaid, foodState } from './sales.js';
 import { computeStats, salesSeries, topFoods, expensesByCategory } from './stats.js';
 import { columnChart, barList } from './charts.js';
-import { niceDate } from './dates.js';
+import { niceDate, isYmd } from './dates.js';
+import { exportMonth, monthLabel } from './monthexport.js';
 import { T } from './text.js';
 
 const openState = {}; // which folded sections are open (kept while the page redraws)
@@ -75,12 +76,31 @@ export async function renderDashboard(root) {
     barList({ title: T.dash.chartTop, id: 'chart-top', rows: topFoods(st.rows).map((r) => ({ key: r.id, label: r.name, value: r.qty, valueText: T.dash.chartTopUnit(r.qty), note: fmt(r.salesC) })) }),
     barList({ title: T.dash.chartExp, id: 'chart-exp', tone: 'orange', rows: expensesByCategory(expenses).map((e) => ({ key: e.category, label: T.exp.cats[e.category] || e.category, value: e.amountC, valueText: fmt(e.amountC) })) }));
 
-  // ----- foods that are running out (now, not only in this period) -----
+  // ----- foods that are running out (now, not only in this period) + the three best sellers: shown right under the cards -----
   const lowFoods = menu.filter((m) => !m.hidden && foodState(m) !== 'ok');
-  const stockBody = h('div', { id: 'stock-alert' },
-    lowFoods.length ? h('div', { class: 'hbars' }, lowFoods.map((m) => h('div', { class: 'kv', 'data-id': m.id },
-      h('span', null, m.name), foodState(m) === 'out' ? h('span', { class: 'tag out' }, T.dash.stockOut) : h('span', { class: 'tag low' }, T.dash.stockLow(m.stock)))))
-      : h('p', { class: 'muted' }, T.dash.stockNone));
+  const best = badRange ? [] : topFoods(st.rows, 3);
+  const bestCard = best.length ? h('div', { class: 'card hl-card', id: 'best-sellers' },
+    h('h3', { class: 'hl-title' }, icon('trend', 20), T.dash.topTitle),
+    h('ol', { class: 'hl-list' }, best.map((r, i) => h('li', { 'data-id': r.id },
+      h('b', { class: 'hl-rank' }, String(i + 1)), h('span', { class: 'hl-name' }, r.name), h('span', { class: 'hl-val num' }, T.dash.chartTopUnit(r.qty)))))) : null;
+  const lowCard = lowFoods.length ? h('div', { class: 'card hl-card warn', id: 'stock-alert' },
+    h('h3', { class: 'hl-title' }, icon('alert', 20), T.dash.lowTitle),
+    h('ul', { class: 'hl-list' }, lowFoods.slice(0, 5).map((m) => h('li', { 'data-id': m.id },
+      h('span', { class: 'hl-name' }, m.name), foodState(m) === 'out' ? h('span', { class: 'tag out' }, T.dash.stockOut) : h('span', { class: 'tag low' }, T.dash.stockLow(m.stock))))),
+    lowFoods.length > 5 ? h('small', { class: 'muted' }, T.dash.lowMore(lowFoods.length - 5)) : null) : null;
+  const highlights = bestCard || lowCard ? h('div', { class: 'hl-grid' }, bestCard, lowCard) : null;
+
+  // ----- the whole month in one ZIP, for the accountant -----
+  let exporting = false;
+  async function doExport() {
+    if (exporting) return;
+    exporting = true;
+    try { const r = await exportMonth(to); toast(r.ok ? T.monthx.done : T.monthx.none, r.ok ? 'ok' : undefined); } catch { toast(T.monthx.fail, 'bad'); }
+    exporting = false;
+  }
+  const exportCard = badRange || !isYmd(to) ? null : h('div', { class: 'card export-card', id: 'month-export' },
+    h('h3', null, T.monthx.title), h('p', { class: 'muted small' }, T.monthx.hint),
+    h('button', { class: 'btn secondary wide', type: 'button', id: 'export-month', onclick: doExport }, icon('download', 20), T.monthx.btn(monthLabel(to))));
 
   // ----- quiet extra numbers (folded) -----
   const metric = (id, label, value, hint, cls = '') => h('div', { class: 'stat metric ' + cls, 'data-card': id },
@@ -111,17 +131,16 @@ export async function renderDashboard(root) {
     return d;
   }
 
-  const stockRight = lowFoods.length ? T.dash.alertSummary(lowFoods.length) : '';
   root.replaceChildren(h('section', { class: 'page report' },
     reportSwitch('dashboard'),
     dateBar(rng, refresh),
     h('div', { class: 'row between period-row' },
       h('p', { class: 'period-label', role: 'status' }, h('span', { class: 'muted' }, T.dash.periodLabel + ': '), h('strong', null, when)),
       h('button', { class: 'btn secondary small', type: 'button', id: 'print-summary', onclick: () => safePrint((cfg) => summaryNode({ st, owedC: all.total, label: when }, cfg)) }, icon('print', 20), T.print.printSummary)),
-    cards, compare, ...notes,
+    cards, highlights, compare, ...notes,
     h('div', { class: 'folds' },
-      fold('stock', T.dash.stockTitle, stockRight, stockBody, lowFoods.length ? 'alert' : ''),
       graphs ? fold('graphs', T.dash.graphsTitle, '', graphs) : null,
       fold('more', T.dash.moreTitle, '', more),
-      fold('foods', T.dash.perFood, '', table))));
+      fold('foods', T.dash.perFood, '', table)),
+    exportCard));
 }

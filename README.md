@@ -101,6 +101,12 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.9.0
+- **Reports > Buod**: ang **Pinakamabenta** (top 3) at **Paubos na** ay nasa itaas na, hindi na nakatago sa fold.
+- **Sariling "Paubos na" na bilang kada putahe**: Paninda > pindutin ang putahe > Add Stock > "Kailan sasabihing paubos na?". Iwanang walang laman para sa karaniwang 5. Hindi ito nawawala kapag ine-edit ang putahe at kasama sa Backup.
+- **I-download ang Buwan** (Reports > Buod, sa ibaba): isang ZIP na may `buod.csv`, `benta.csv`, `refund.csv`, `gastos.csv`, `bayad-sa-utang.csv` at `may-utang-ngayon.csv` para sa accountant. Para ito sa pagbabasa lang; ang Backup pa rin ang pang-restore.
+- Ang `benta.csv` ay may **Order #** na column na.
+
 ## 3.8.0
 Para sa paresan na **bayad muna bago gawin ang order** (pay-as-you-order):
 - **Order # na pang-araw-araw**: 1, 2, 3... at nagre-reset kinabukasan. Lumalabas ito sa "Done" screen, sa resibo, at malaki sa Kitchen Slip. Ang dating resibo number (Benta #) ay nandoon pa rin sa records. Ang lumang benta na walang Order # ay gumagana pa rin.

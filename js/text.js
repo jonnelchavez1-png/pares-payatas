@@ -308,6 +308,7 @@ export const FIL = {
   },
 
   dash: {
+    topTitle: 'Pinakamabenta', lowTitle: 'Paubos na', lowMore: (n) => `+${n} pa`,
     allDates: 'Lahat ng petsa',
     chartCompare: 'Takbo ng Negosyo',
     moreTitle: 'Iba pang bilang',
@@ -594,6 +595,7 @@ export const FIL = {
   },
 
   foods: {
+    lowAtTitle: 'Kailan sasabihing paubos na?', lowAtHint: (n) => `Lalabas ang "Paubos na" kapag ito o mas kaunti na lang ang natitira. Iwanang walang laman para sa karaniwang ${n}.`, lowAtSave: 'I-save', lowAtSaved: (name, n) => `${name}: Paubos na kapag ${n} o mas kaunti`,
     title: 'Paninda',
     intro: 'Dito makikita ang lahat ng pagkain at inumin. Ang pagdagdag ng stock at "Ubos na" ay puwede sa lahat. Ang pagbabago ng presyo at puhunan ay kailangan ang PIN.',
     search: 'Hanapin ang pagkain',
@@ -760,6 +762,11 @@ export const FIL = {
     retry: 'Subukan Ulit',
   },
 
+  monthx: {
+    title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
+    btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',
+    colItem: 'Bilang', colValue: 'Halaga', month: 'Buwan', sales: 'Benta (pagkatapos ng refund)', cash: 'Perang Pumasok', expenses: 'Gastos', count: 'Dami ng Benta', items: 'Naibentang Item', owed: 'Utang Ngayon',
+  },
   csv: {
     sales: ['Blg. ng Benta', 'Petsa', 'Oras', 'Katayuan', 'May Utang', 'Mga Item', 'Kabuuan', 'Naibalik na Halaga', 'Nabayaran', 'Natitira', 'Paunang Halagang Natanggap', 'Sukli', 'Na-refund na Pera', 'Cash na Natanggap', 'QR na Natanggap', 'Unclassified na Natanggap', 'Cash na Na-refund', 'QR na Na-refund', 'Unclassified na Na-refund', 'Net Cash', 'Net QR', 'Net Unclassified', 'Paunang Paraan ng Bayad', 'Uri ng Order', 'Mesa / Pangalan'],
     expenses: ['Petsa', 'Uri', 'Halaga', 'Paalala'],

@@ -3,8 +3,8 @@
 import { h, openSheet, closeTopSheet, toast } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
-import { getMenu, adjustStock, setSoldOut, setMenuHidden, addStarterItems } from './db.js';
-import { FOOD_CATS, CAT_ICONS, foodState } from './sales.js';
+import { getMenu, adjustStock, setSoldOut, setMenuHidden, addStarterItems, setLowAt } from './db.js';
+import { FOOD_CATS, CAT_ICONS, foodState, lowLimit, LOW_STOCK } from './sales.js';
 import { openFoodEditor } from './menu.js';
 import { productPhoto } from './product-images.js';
 import { requirePin } from './pin.js';
@@ -132,8 +132,16 @@ function openStock(m, done) {
     const n = parseInt(s, 10);
     return run(async () => { m = await adjustStock({ id: m.id, set: n }); }, () => T.foods.stockDone(m.name, m.stock));
   }
+  const lowInput = h('input', { id: 's-low', class: 'text-input num', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: String(LOW_STOCK), value: Number.isInteger(m.lowAt) ? String(m.lowAt) : '' });
+  function doLow() {
+    const s = lowInput.value.trim();
+    if (s !== '' && !/^\d{1,4}$/.test(s)) { err.textContent = T.foods.needNumberSet; lowInput.focus(); return; }
+    const n = s === '' ? null : parseInt(s, 10);
+    return run(async () => { m = await setLowAt(m.id, n); }, () => T.foods.lowAtSaved(m.name, lowLimit(m)));
+  }
   function doStop() { return run(async () => { await adjustStock({ id: m.id, set: null }); }, () => T.foods.stockStopped(m.name)); }
   addInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+  lowInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doLow(); } });
   setInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doSet(); } });
 
   openSheet(
@@ -149,7 +157,11 @@ function openStock(m, done) {
         h('h3', null, T.foods.stockSetTitle),
         h('p', { class: 'muted' }, T.foods.stockSetHint),
         h('div', { class: 'row wrap' }, setInput, h('button', { class: 'btn secondary', type: 'button', id: 's-set-go', onclick: doSet }, T.foods.stockSet)),
-        m.stock != null ? h('button', { class: 'btn secondary danger-text', type: 'button', onclick: doStop }, T.foods.stockStop) : null)),
+        m.stock != null ? h('button', { class: 'btn secondary danger-text', type: 'button', onclick: doStop }, T.foods.stockStop) : null),
+      m.stock == null ? null : h('div', { class: 'card stack', id: 'low-card' },
+        h('h3', null, T.foods.lowAtTitle),
+        h('p', { class: 'muted' }, T.foods.lowAtHint(LOW_STOCK)),
+        h('div', { class: 'row wrap' }, lowInput, h('button', { class: 'btn secondary', type: 'button', id: 's-low-go', onclick: doLow }, T.foods.lowAtSave)))),
     { label: T.foods.stockTitle(m.name), onClose: done });
   addInput.focus();
 }

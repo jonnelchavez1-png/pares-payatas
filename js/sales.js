@@ -35,9 +35,10 @@ export function guessCat(name) {
   return 'pares';
 }
 // ok | low | out  (a food that is not counted is "ok" unless marked Ubos na)
+export const lowLimit = (m) => (Number.isInteger(m.lowAt) && m.lowAt >= 0 ? m.lowAt : LOW_STOCK); // this food's own number, or the usual 5
 export function foodState(m) {
   if (m.soldOut || m.stock === 0) return 'out';
-  if (m.stock != null && m.stock <= LOW_STOCK) return 'low';
+  if (m.stock != null && m.stock <= lowLimit(m)) return 'low';
   return 'ok';
 }
 

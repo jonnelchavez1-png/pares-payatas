@@ -421,6 +421,19 @@ export function adjustStock({ id, add, set }) {
   });
 }
 
+// The "Paubos na" number for one food (null = use the usual one).
+export function setLowAt(id, lowAt) {
+  return run(['menu'], 'readwrite', async (t) => {
+    const store = t.objectStore('menu');
+    const row = await rq(store.get(id));
+    if (!row) throw new Error('NOT_FOUND');
+    if (lowAt !== null && (!Number.isInteger(lowAt) || lowAt < 0 || lowAt > MAX_STOCK)) throw new Error('BAD_STOCK');
+    const out = { ...upgradeMenuItem(row), lowAt };
+    await rq(store.put(out));
+    return out;
+  });
+}
+
 // "Ubos na" on or off for one food (for foods that are not counted, or to stop selling what is left).
 export function setSoldOut(id, soldOut) {
   return run(['menu'], 'readwrite', async (t) => {
@@ -749,8 +762,9 @@ function cleanMenuItem(m) {
   if (!Number.isInteger(m.priceC) || m.priceC <= 0 || m.priceC > 99999999) throw new Error('BAD_PRICE');
   if (m.costC != null && (!Number.isInteger(m.costC) || m.costC < 0 || m.costC > 99999999)) throw new Error('BAD_COST');
   if (m.stock !== undefined && m.stock !== null && (!Number.isInteger(m.stock) || m.stock < 0 || m.stock > MAX_STOCK)) throw new Error('BAD_STOCK');
+  if (m.lowAt != null && (!Number.isInteger(m.lowAt) || m.lowAt < 0 || m.lowAt > MAX_STOCK)) throw new Error('BAD_STOCK');
   const cat = FOOD_CATS.includes(m.cat) ? m.cat : guessCat(name);
-  return { id: m.id, name, priceC: m.priceC, costC: m.costC ?? null, hidden: !!m.hidden, sort: m.sort, cat, stock: m.stock, soldOut: !!m.soldOut, photo: cleanPhoto(m.photo) };
+  return { id: m.id, name, priceC: m.priceC, costC: m.costC ?? null, hidden: !!m.hidden, sort: m.sort, cat, stock: m.stock, lowAt: m.lowAt, soldOut: !!m.soldOut, photo: cleanPhoto(m.photo) };
 }
 
 export function saveMenuItem(m) {
@@ -763,6 +777,7 @@ export function saveMenuItem(m) {
     else if (row.sort == null) row.sort = all.find((x) => x.id === row.id).sort;
     const old = all.find((x) => x.id === row.id);
     if (row.stock === undefined) row.stock = old && old.stock !== undefined ? old.stock : null; // not given = keep what is saved
+    if (row.lowAt === undefined) row.lowAt = old && old.lowAt !== undefined ? old.lowAt : null; // same for the "paubos na" number
     await rq(store.put(row));
     return row;
   });
