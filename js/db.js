@@ -12,7 +12,7 @@
 // Version 2 upgrade: sales saved by version 1 get the new fields filled in; nothing is lost.
 
 import { cleanPhoto } from './photo.js';
-import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp } from './sales.js';
+import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES } from './sales.js';
 import { isYmd } from './dates.js';
 import { DATA_STORES, SAVED_META } from './backup.js';
 import { FOOD_CATS, guessCat } from './sales.js';
@@ -205,7 +205,18 @@ export function saveSale(input) {
   const deliv = input.orderType === 'deliv';
   const platform = deliv ? cleanPlatform(input.platform) : '';
   if (deliv && (balanceC > 0 || !platform || input.orderId)) return Promise.reject(new Error('BAD_AMOUNT')); // a delivery is paid in full by the platform: no utang, no table
+  // Senior/PWD discount: the total must be exactly the items minus 20% of the covered part, so nothing can be saved out of step.
+  const discType = DISC_TYPES.includes(input.discType) ? input.discType : '';
+  let discExtra = {};
+  if (discType) {
+    const grossC = sumC(input.items);
+    const baseC = Math.min(grossC, Number.isInteger(input.discBaseC) && input.discBaseC > 0 ? input.discBaseC : grossC);
+    const discC = discountC(baseC);
+    if (deliv || input.orderId || discC <= 0 || totalC !== grossC - discC) return Promise.reject(new Error('BAD_AMOUNT'));
+    discExtra = { discType, discC, grossC, discBaseC: baseC, discId: cleanPlatform(input.discId) };
+  }
   const sale = {
+    ...discExtra,
     uid: input.uid, ts: input.ts, date: input.date, time: input.time,
     items: input.items.map((i) => (i.note ? { ...i, note: cleanNote(i.note) } : i)),
     totalC, cashC, changeC, paidC, balanceC, customer: customer || null, ckey, payments: [],

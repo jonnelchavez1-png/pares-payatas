@@ -368,7 +368,7 @@ const MORE = {
   },
   loading: 'Binubuksan…',
   deliv: {
-    pick: 'Aling app?', ref: 'Order # ng app', price: 'Presyo ng order', comm: (pct) => `Komisyon ng app (${pct}%)`, net: 'Matatanggap mo',
+    pick: 'Aling app?', ref: 'Order #', price: 'Presyo ng order', comm: (pct) => `Komisyon ng app (${pct}%)`, net: 'Matatanggap mo',
     hint: (name, net) => `Si ${name} ang magbabayad sa iyo mamaya. Hindi ito cash sa kaha. Matatanggap mo: ${net}.`,
     noRate: (name) => `Wala pang komisyon na naka-set para sa ${name}. I-set sa Settings > Delivery para tama ang tubo.`,
     confirm: 'I-save ang Delivery', doneLabel: (name) => `Delivery · ${name}`, paidBy: (name) => `Bayad ng ${name || 'app'}`,
@@ -380,6 +380,12 @@ const MORE = {
       nameLabel: 'Pangalan ng app', namePh: 'hal. GrabFood', pctLabel: 'Komisyon', note: 'Bawat benta ay may sariling komisyon na naka-save, kaya hindi nagbabago ang lumang benta kapag binago mo ito. Iwanang blangko ang pangalan para tanggalin.',
       save: 'I-save', saved: 'Na-save ang Delivery.', badPct: 'Maglagay ng komisyon mula 0 hanggang 100.', dup: 'May dalawang app na magkapareho ang pangalan.', needOne: 'Maglagay ng kahit isang delivery app.',
     },
+  },
+  disc: {
+    label: 'Discount', none: 'Wala', senior: 'Senior', pwd: 'PWD',
+    line: (t) => `${t === 'pwd' ? 'PWD' : 'Senior'} discount (20%)`, pays: 'Babayaran', subtotal: 'Subtotal',
+    baseLabel: 'Halaga ng order ng Senior/PWD', basePh: 'Buong order (blangko)', idLabel: 'ID no. o pangalan (optional)', idPh: 'ID no. o pangalan', idShort: (id) => `ID: ${id}`,
+    given: 'Discount (Senior/PWD)', givenHint: (n) => `${n} benta. Bawas na ito sa Benta.`,
   },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',

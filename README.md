@@ -101,6 +101,15 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.11.0
+**Senior / PWD discount (20%)**:
+- Sa **Bayad** may bagong **Discount** na pili: Wala, Senior, o PWD. Awtomatikong bumababa ang babayaran. Kung isang tao lang ang Senior/PWD sa grupo, ilagay ang halaga ng order niya sa "Halaga ng order ng Senior/PWD"; ang iwanang blangko ay buong order. May lalagyan din para sa ID no. o pangalan (puwede wala).
+- Hindi puwede ang discount sa **Delivery** at sa Mesa (bayad mamaya).
+- Nasa **resibo** ang Subtotal, ang diskwento at ang ID, at nasa Done screen, Records at `benta.csv` (mga column na **Diskwento**, **Uri ng Diskwento**, **ID**).
+- Ang Benta sa Reports ay ang perang talagang binayaran na (bawas na ang diskwento). Sa **Buod > Higit pang numero** may **Discount (Senior/PWD)** na nagpapakita kung magkano ang naibigay, at kasama ito sa Summary print at sa buwanang ZIP.
+- **Return** sa diskwentong benta: ang halaga ng ibabalik ay ang katumbas na bahagi ng binayad, at kapag ang huling piraso, eksaktong natitira, kaya laging tama ang sentimo.
+- Bawat benta ay nagtatago ng sarili nitong diskwento, kaya hindi nagbabago ang lumang benta.
+
 ## 3.10.0
 **Delivery (GrabFood, Foodpanda at iba pa)** para hindi mukhang mas malaki ang kita kaysa sa totoo:
 - Sa **Bayad** may bagong **Delivery** na pindutan (katabi ng Dine-in at Take-out). Piliin ang app, at makikita agad ang **komisyon** at ang **Matatanggap mo**. Puwedeng ilagay ang Order # ng app sa tabi.

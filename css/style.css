@@ -1712,4 +1712,14 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .dv-pct { display: flex; align-items: center; gap: 6px; }
 .dv-pct input { min-width: 0; width: 100%; text-align: right; }
 @media (max-width: 380px) { .deliv-row { font-size: .8125rem; gap: 4px; } }
-.order-type.three { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.order-type.three { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); }
+.order-type.three .seg-btn { padding-inline: 6px; font-size: .875rem; }
+
+/* ================= SENIOR / PWD DISCOUNT ================= */
+.disc-row { display: flex; align-items: center; gap: var(--s2); }
+.disc-row .label { flex: none; }
+.disc-row .seg { flex: 1; margin: 0; }
+.pay .disc-row .seg-btn { flex-direction: row; min-height: 44px; text-transform: none; letter-spacing: 0; font-size: .9375rem; }
+.disc-box { padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.disc-sum { display: flex; flex-direction: column; }
+.disc-sum .kv.total strong { color: var(--brand); }

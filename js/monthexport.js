@@ -28,6 +28,7 @@ export async function exportMonth(ymd) {
   const st = computeStats({ sales, refunds, payments, expenses, menu, owedNowC: owed.total });
   const D = T.monthx;
   const rows = [[D.colItem, D.colValue], [D.month, monthLabel(ymd)], [D.sales, plain(st.salesC)], [D.cash, plain(st.cashC)], [D.expenses, plain(st.expensesC)],
+    ...(st.discountC ? [[T.disc.given, plain(st.discountC)]] : []),
     ...(st.commissionC || st.deliverySalesC ? [[T.deliv.cardTitle + ' - ' + T.deliv.salesLabel, plain(st.deliverySalesC)], [T.deliv.commLabel, plain(st.commissionC)]] : []),
     [D.count, st.count], [D.items, st.items], [D.owed, plain(owed.total)]];
   const buod = '﻿' + rows.map((r) => r.map(safeCell).join(',')).join('\r\n') + '\r\n';

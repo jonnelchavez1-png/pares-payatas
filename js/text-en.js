@@ -401,7 +401,7 @@ export const EN = {
     resetDone: 'Everything was erased. The app is new again.',
   },
 
-  order: { label: 'Order type', dine: 'Dine-in', take: 'Take-out', deliv: 'Delivery', tag: 'Table / Name' },
+  order: { label: 'Order type', dine: 'Dine-in', take: 'Take-out', deliv: 'Delivery', tag: 'Table / Name', tagShort: 'Name' },
 
   print: {
     queueNo: (q) => `ORDER #${q}`,
@@ -693,7 +693,7 @@ export const EN = {
   },
 
   deliv: {
-    pick: 'Which app?', ref: 'App order #', price: 'Order price', comm: (pct) => `App commission (${pct}%)`, net: 'You receive',
+    pick: 'Which app?', ref: 'Order #', price: 'Order price', comm: (pct) => `App commission (${pct}%)`, net: 'You receive',
     hint: (name, net) => `${name} pays you later. This is not cash in the drawer. You receive: ${net}.`,
     noRate: (name) => `No commission is set for ${name}. Add it in Settings > Delivery so the profit is right.`,
     confirm: 'Save Delivery', doneLabel: (name) => `Delivery · ${name}`, paidBy: (name) => `Paid by ${name || 'app'}`,
@@ -705,6 +705,12 @@ export const EN = {
       nameLabel: 'App name', namePh: 'e.g. GrabFood', pctLabel: 'Commission', note: 'Each sale keeps its own commission, so old sales do not change when you change it here. Leave a name blank to remove it.',
       save: 'Save', saved: 'Delivery saved.', badPct: 'Enter a commission from 0 to 100.', dup: 'Two apps have the same name.', needOne: 'Keep at least one delivery app.',
     },
+  },
+  disc: {
+    label: 'Discount', none: 'None', senior: 'Senior', pwd: 'PWD',
+    line: (t) => `${t === 'pwd' ? 'PWD' : 'Senior'} discount (20%)`, pays: 'To pay', subtotal: 'Subtotal',
+    baseLabel: 'Senior/PWD part of the order', basePh: 'Whole order (blank)', idLabel: 'ID no. or name (optional)', idPh: 'ID no. or name', idShort: (id) => `ID: ${id}`,
+    given: 'Discount (Senior/PWD)', givenHint: (n) => `${n} sale(s). Already taken off Sales.`,
   },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
@@ -718,6 +724,6 @@ export const EN = {
     owed: ['Name', 'Balance Owed', 'Number of Sales', 'Oldest Date', 'Phone'],
     refunds: ['Date', 'Time', 'Sale No.', 'Type', 'Customer', 'Items', 'Returned Items Value', 'Cash Refunded', 'QR Refunded', 'Unclassified Refunded', 'Total Refunded', 'Reason'],
     refundReturn: 'Return', refundVoid: 'Void',
-    platform: 'Delivery App', commission: 'App Commission',
+    platform: 'Delivery App', commission: 'App Commission', discount: 'Discount', discType: 'Discount Type', discId: 'ID',
   },
 };

@@ -7,7 +7,7 @@
 //  Tinatayang Tubo    = Benta − puhunan (estimated cost) of the food sold − komisyon
 //  Netong Kita        = Tubo − gastos, EXCEPT Sangkap and Grocery (already inside the puhunan)
 //  A food with no puhunan is never treated as 0: the profit is "hindi kumpleto" instead.
-import { IN_FOOD_COST, commissionC, isDeliv } from './sales.js';
+import { IN_FOOD_COST, commissionC, isDeliv, isDisc } from './sales.js';
 
 // sales: sales dated in the period (any status)   refunds: refund events dated in the period
 // payments: utang payments received in the period  expenses: expenses dated in the period
@@ -60,6 +60,9 @@ export function computeStats({ sales = [], refunds = [], payments = [], expenses
     const p = plat(r.platform);
     p.salesC -= r.valueC; p.commissionC -= commissionC(r.valueC, r.commBp);
   }
+  // Senior/PWD discounts given (already out of the sales total; shown so the owner can see what it cost)
+  let discountC = 0; let discountCount = 0;
+  for (const s of live) if (isDisc(s)) { discountC += s.discC; discountCount += 1; }
   const delivery = [...platforms.values()].sort((a, b) => b.salesC - a.salesC || a.name.localeCompare(b.name));
   const deliverySalesC = delivery.reduce((n, p) => n + p.salesC, 0);
   const commC = delivery.reduce((n, p) => n + p.commissionC, 0);
@@ -107,7 +110,7 @@ export function computeStats({ sales = [], refunds = [], payments = [], expenses
     .sort((a, b) => b.salesC - a.salesC || a.name.localeCompare(b.name));
 
   return {
-    salesC, commissionC: commC, deliverySalesC, delivery, cashC, qrC, cashOnlyC, unclassifiedC, returnedC, handedBackC: handedBack, refundCount: returns.length, voidCount, expensesC, expensesForNetC, profitC, netC, owedNowC,
+    salesC, discountC, discountCount, commissionC: commC, deliverySalesC, delivery, cashC, qrC, cashOnlyC, unclassifiedC, returnedC, handedBackC: handedBack, refundCount: returns.length, voidCount, expensesC, expensesForNetC, profitC, netC, owedNowC,
     count: live.length, items, rows,
     complete, anyCostSet, missing: [...missing].sort(),
     noSalesYet: live.length === 0 && returns.length === 0,

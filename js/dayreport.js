@@ -34,6 +34,7 @@ export function summaryText({ shop, date, st, owedC, owedPeople, mesa, shift, fi
   if (st.unclassifiedC) add(M.other, fmt(st.unclassifiedC));
   add(C.cash, fmt(st.cashC));
   add(C.expenses, fmt(st.expensesC));
+  if (st.discountC) add(T.disc.given, fmt(st.discountC));
   if (st.commissionC) add(T.deliv.commLabel, '−' + fmt(st.commissionC));
   add(C.profit, st.profitC == null ? T.dash.incomplete : fmt(st.profitC));
   add(C.net, st.netC == null ? T.dash.incomplete : fmt(st.netC));

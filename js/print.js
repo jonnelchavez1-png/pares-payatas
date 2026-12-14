@@ -1,6 +1,7 @@
 // Receipts and reports. The same paper block is used two ways:
 //  - direct (Bluetooth / USB / RawBT): turned into ESC/POS bytes (escpos.js, printer-connection.js)
 //  - device print window: shown in a hidden block and printed with window.print() (any installed printer, or PDF)
+import { isDisc } from './sales.js';
 import { h, toast, openSheet, closeTopSheet } from './ui.js';
 import { fmt } from './money.js';
 import { getMeta, setMeta, getSale, localParts } from './db.js';
@@ -77,6 +78,7 @@ export function receiptNode(sale, cfg) {
     hr(),
     sale.items.map((i) => [line(`${i.qty} × ${i.name}`, fmt(i.priceC * i.qty)), i.note ? h('div', { class: 'rc-note' }, i.note) : null]),
     hr(),
+    isDisc(sale) ? [line(T.disc.subtotal, fmt(sale.grossC)), line(T.disc.line(sale.discType), '−' + fmt(sale.discC)), sale.discId ? h('div', { class: 'rc-note' }, T.disc.idShort(sale.discId)) : null] : null,
     line(T.print.total, fmt(sale.totalC), 'rc-big'),
     line(T.print.method, saleMethodText(sale)),
     sale.returnedC > 0 ? line(T.print.returned, '−' + fmt(sale.returnedC)) : null,
@@ -99,6 +101,7 @@ export function summaryNode({ st, owedC, label }, cfg) {
     line(C.count, String(st.count)), line(C.items, String(st.items)),
     hr(),
     line(T.records.method.cash, fmt(st.cashOnlyC)), line(T.records.method.qr, fmt(st.qrC)), st.unclassifiedC ? line(T.records.method.other, fmt(st.unclassifiedC)) : null, line(C.expenses, fmt(st.expensesC)),
+    st.discountC ? line(T.disc.given, '−' + fmt(st.discountC)) : null,
     st.commissionC ? line(T.deliv.commShort, '−' + fmt(st.commissionC)) : null,
     line(C.profit, profit), line(C.net, net),
     hr(),

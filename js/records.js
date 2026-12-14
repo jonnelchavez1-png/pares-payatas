@@ -3,7 +3,7 @@ import { h, openSheet, closeTopSheet, toast } from './ui.js';
 import { fmt } from './money.js';
 import { getSales, getUnpaidSales, getCustomers, getRefunds, getPaymentsBetween } from './db.js';
 import { salesToCsv, refundsToCsv, downloadText } from './csv.js';
-import { saleState, groupUnpaid, saleCommissionC } from './sales.js';
+import { saleState, groupUnpaid, saleCommissionC, isDisc } from './sales.js';
 import { computeStats } from './stats.js';
 import { currentRange, rangeText, dateBar } from './period.js';
 import { niceDate, niceTime } from './dates.js';
@@ -121,6 +121,8 @@ function showSale(s, refresh) {
           h('span', { class: 'muted num' }, fmt(i.priceC) + ' ' + T.records.each),
           h('strong', { class: 'num' }, fmt(i.priceC * i.qty))))),
       h('div', { class: 'detail-sum' },
+        isDisc(s) ? h('div', { id: 'detail-gross' }, h('span', null, T.disc.subtotal), h('strong', { class: 'num' }, fmt(s.grossC))) : null,
+        isDisc(s) ? h('div', { id: 'detail-disc' }, h('span', null, T.disc.line(s.discType) + (s.discId ? ' · ' + s.discId : '')), h('strong', { class: 'num' }, '−' + fmt(s.discC))) : null,
         h('div', null, h('span', null, T.records.total2), h('strong', { class: 'num' }, fmt(s.totalC))),
         s.returnedC > 0 ? h('div', null, h('span', null, T.records.returned), h('strong', { class: 'num' }, '−' + fmt(s.returnedC))) : null,
         s.method === 'qr'

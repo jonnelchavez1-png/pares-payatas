@@ -4,7 +4,7 @@ import { h, toast, openSheet, closeTopSheet } from './ui.js';
 import { fmt, toCentavos, plain } from './money.js';
 import { icon } from './icons.js';
 import { keypadEl, nextAmount, attachKeyboard } from './keypad.js';
-import { cleanName, customerKey, commissionC } from './sales.js';
+import { cleanName, customerKey, commissionC, discountC } from './sales.js';
 import { T } from './text.js';
 
 const QUICK = [50, 100, 200, 500, 1000];   // part payments (utang)
@@ -15,7 +15,11 @@ const CASH_QUICK = [100, 500, 1000];       // cash shortcuts: always these three
 // confirm({ cashC, customer, phone, method, via }, { show }): async, saves the sale. Then it either closes the sheet or calls show(node) to put the "saved" window in this same sheet.
 // customers: people who owed before (names for suggestions, phone numbers).
 // platforms: [{ name, bp }] shows the Delivery choice (GrabFood, Foodpanda ...). Empty = no Delivery choice (a table order is never a delivery).
-export function openPayment(totalC, confirm, { customers = [], qr = null, orderType: startType = 'dine', tag: startTag = '', platforms = [] } = {}) {
+// discount: show the Senior/PWD 20% choice (not for table orders). The amount due can drop below grossC, so it is passed back to confirm as dueC.
+export function openPayment(grossC, confirm, { customers = [], qr = null, orderType: startType = 'dine', tag: startTag = '', platforms = [], discount = false } = {}) {
+  let totalC = grossC;  // what the customer pays (after any Senior/PWD discount)
+  let discType = '';    // '' | 'senior' | 'pwd'
+  let discC = 0;
   let cash = '';        // what the cashier typed, as text
   let busy = false;     // true while saving: blocks a second tap
   let utang = false;    // false = bayad nang buo, true = hulog / utang
@@ -55,7 +59,7 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
       for (const b of typeBtns) { const on = b.id === 'type-' + t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
       layout();
     } }, T.order[t]));
-  const tagInput = h('input', { class: 'text-input', id: 'order-tag', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: T.order.tag, 'aria-label': T.order.tag, value: startTag,
+  const tagInput = h('input', { class: 'text-input', id: 'order-tag', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: delivOn ? T.order.tagShort : T.order.tag, 'aria-label': T.order.tag, value: startTag,
     onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } });
 
   const modeBtn = (id, ic, text, on) => h('button', { class: 'seg-btn' + (on ? ' on' : ''), type: 'button', id: 'mode-' + id, 'aria-pressed': String(!!on), onclick: () => setMode(id) }, icon(ic, 22), h('span', null, text));
@@ -65,8 +69,44 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
   const qrBtn = modeBtn('qr', 'qr', T.pay.modeQr, false);
   const utangBtn = modeBtn('utang', 'utang', T.pay.modeUtang, false);
 
+  // Senior / PWD: 20% off the part of the order that is theirs (the whole order unless a smaller amount is typed)
+  const discBaseInput = h('input', { class: 'text-input', id: 'disc-base', type: 'text', inputmode: 'decimal', maxlength: '9', autocomplete: 'off', placeholder: T.disc.basePh, 'aria-label': T.disc.baseLabel, oninput: () => recalc() });
+  const discIdInput = h('input', { class: 'text-input', id: 'disc-id', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: T.disc.idPh, 'aria-label': T.disc.idLabel });
+  const discSum = h('div', { class: 'disc-sum', id: 'disc-sum', role: 'status' });
+  const discBox = h('div', { class: 'disc-box stack', id: 'disc-box', hidden: true },
+    h('div', { class: 'field' }, h('label', { for: 'disc-base', class: 'label' }, T.disc.baseLabel), discBaseInput),
+    h('div', { class: 'field' }, h('label', { for: 'disc-id', class: 'label' }, T.disc.idLabel), discIdInput),
+    discSum);
+  const discBtns = discount ? [['', T.disc.none], ['senior', T.disc.senior], ['pwd', T.disc.pwd]].map(([t, text]) => h('button', { class: 'seg-btn' + (t === '' ? ' on' : ''), type: 'button', id: 'disc-' + (t || 'none'), 'aria-pressed': String(t === ''),
+    onclick: () => {
+      if (busy) return;
+      discType = t;
+      for (const b of discBtns) { const on = b.id === 'disc-' + (t || 'none'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+      recalc();
+    } }, text)) : [];
+  const discRow = discount ? h('div', { class: 'disc-row', id: 'disc-row' }, h('span', { class: 'label' }, T.disc.label), h('div', { class: 'seg', role: 'group', 'aria-label': T.disc.label }, discBtns)) : null;
+  const dueEl = h('strong', { class: 'num', id: 'due-amt' }, fmt(grossC));
+  const qrAskEl = h('p', { class: 'qr-ask' }, T.pay.qrAsk(fmt(grossC)));
+
+  // works out the discount and the new amount due, then refreshes everything that shows it
+  function recalc() {
+    const on = discount && discType && !isDeliv();
+    const typed = discBaseInput.value.trim() === '' ? null : toCentavos(discBaseInput.value);
+    const baseC = on ? Math.min(grossC, typed && typed > 0 ? typed : grossC) : 0;
+    discC = on ? discountC(baseC) : 0;
+    totalC = grossC - discC;
+    discBox.hidden = !on;
+    if (on) discSum.replaceChildren(
+      h('div', { class: 'kv' }, h('span', null, T.disc.line(discType)), h('strong', { class: 'num' }, '− ' + fmt(discC))),
+      h('div', { class: 'kv total' }, h('span', null, T.disc.pays), h('strong', { class: 'num' }, fmt(totalC))));
+    dueEl.textContent = fmt(totalC);
+    qrAskEl.textContent = T.pay.qrAsk(fmt(totalC));
+    renderQuick();
+    paint();
+  }
+
   const qrBox = h('div', { class: 'qr-box' + (sample ? ' is-sample' : ''), id: 'qr-box', hidden: true },
-    sample ? h('p', { class: 'qr-sample', role: 'alert' }, icon('alert', 20), h('span', null, T.pay.qrSample)) : h('p', { class: 'qr-ask' }, T.pay.qrAsk(fmt(totalC))),
+    sample ? h('p', { class: 'qr-sample', role: 'alert' }, icon('alert', 20), h('span', null, T.pay.qrSample)) : qrAskEl,
     h('img', { class: 'qr-img' + (sample ? ' sample' : ''), src: shown.img, alt: sample ? T.pay.qrSampleAlt : T.pay.qrAlt }),
     sample ? h('p', { class: 'qr-ask' }, T.pay.qrSampleNote) : null,
     sample ? h('button', { class: 'btn secondary small', type: 'button', id: 'qr-setup', onclick: () => { window.addEventListener('popstate', () => { location.hash = '#/settings'; }, { once: true }); closeTopSheet(); } }, T.pay.qrSetup) : null,
@@ -96,7 +136,9 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
     qrBox.hidden = d || !byQr;
     for (const el of [cashLabelEl, cashEl, quickRow, keys]) el.hidden = d || byQr;
     delivBox.hidden = !d;
-    tagInput.placeholder = d ? T.deliv.ref : T.order.tag;
+    if (discRow) discRow.hidden = d;
+    if (discBtns.length) recalc(); // a delivery has no discount; the amount due follows
+    tagInput.placeholder = d ? T.deliv.ref : delivOn ? T.order.tagShort : T.order.tag;
     tagInput.setAttribute('aria-label', tagInput.placeholder);
     paint();
   }
@@ -183,7 +225,10 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
         : byQr
         ? { cashC: totalC, customer: '', phone: '', method: 'qr', via: shown.label || '' }
         : { cashC: cashC(), customer: utang ? cleanName(name) : '', phone: utang ? phone : '' };
-      await confirm({ ...how, orderType, tag: tagInput.value }, { show });
+      const on = discount && discType && !isDeliv() && discC > 0;
+      const typed = discBaseInput.value.trim() === '' ? null : toCentavos(discBaseInput.value);
+      const disc = on ? { discType, discBaseC: Math.min(grossC, typed && typed > 0 ? typed : grossC), discId: discIdInput.value } : {};
+      await confirm({ ...how, ...disc, dueC: totalC, orderType, tag: tagInput.value }, { show });
     } catch (e) {
       busy = false;
       paint();
@@ -202,8 +247,10 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
         h('h2', null, T.pay.title),
         h('button', { class: 'btn secondary', type: 'button', onclick: () => { if (!busy) closeTopSheet(); } }, T.common.back)),
       h('div', { class: 'pay-info' },
-        h('div', { class: 'due' }, h('span', null, T.pay.due), h('strong', { class: 'num' }, fmt(totalC))),
+        h('div', { class: 'due' }, h('span', null, T.pay.due), dueEl),
         h('div', { class: 'order-type' + (delivOn ? ' three' : '') }, h('div', { class: 'seg', role: 'group', 'aria-label': T.order.label }, typeBtns), tagInput),
+        discRow,
+        discBox,
         modeRow,
         utangBox),
       h('div', { class: 'pay-entry' },

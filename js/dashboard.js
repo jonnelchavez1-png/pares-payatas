@@ -122,6 +122,7 @@ export async function renderDashboard(root) {
   const more = h('div', { class: 'metrics' },
     metric('cashonly', T.dash.cashOnly, fmt(st.cashOnlyC), ''),
     metric('qr', C.qr, fmt(st.qrC), Hn.qr),
+    ...(st.discountC ? [metric('discount', T.disc.given, '−' + fmt(st.discountC), T.disc.givenHint(st.discountCount))] : []),
     ...(st.commissionC ? [metric('commission', T.deliv.commLabel, '−' + fmt(st.commissionC), T.deliv.commHint)] : []),
     metric('profit', C.profit, profitTxt, Hn.profit, st.profitC == null ? 'incomplete' : st.profitC < 0 ? 'neg' : ''),
     metric('items', C.items, String(st.items), ''));

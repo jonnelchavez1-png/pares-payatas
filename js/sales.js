@@ -76,6 +76,12 @@ export function planReturn(sale, picks) {
     if (item.costC == null) costKnown = false; else costC += item.costC * p.qty;
   }
   const returnedBefore = sale.returnedC || 0;
+  // A discounted sale (Senior/PWD) was paid less than its items add up to, so a return is worth the same share of what was paid.
+  // The last piece gives back exactly what is left, so the centavos always add up.
+  if (sale.grossC && sale.grossC !== sale.totalC) {
+    const left = sale.items.every((i) => i.qty - returnedQty(sale, i.id) - (picks.find((p) => p.id === i.id)?.qty || 0) === 0);
+    valueC = left ? sale.totalC - returnedBefore : Math.min(Math.round(valueC * sale.totalC / sale.grossC), sale.totalC - returnedBefore);
+  }
   const net = sale.totalC - returnedBefore - valueC;   // what the sale is worth after this refund
   const owedBefore = Math.max(0, sale.totalC - returnedBefore - sale.paidC);
   const owed = net - sale.paidC;                       // negative = they paid more than the sale is now worth
@@ -163,3 +169,10 @@ export const isDeliv = (s) => !!s && s.orderType === 'deliv';
 // Commission still kept by the platform on one sale, after returns (same rounding as the Buod numbers).
 export const saleCommissionC = (s) => (isDeliv(s)
   ? commissionC(s.totalC, s.commBp) - (s.returns || []).reduce((n, r) => n + commissionC(r.valueC, s.commBp), 0) : 0);
+
+// ---------- Senior / PWD discount (20%, by law) ----------
+export const DISCOUNT_BP = 2000;
+export const DISC_TYPES = ['senior', 'pwd'];
+// Discount on the part of the order that belongs to the Senior/PWD (base, in centavos).
+export const discountC = (baseC) => Math.round((baseC || 0) * DISCOUNT_BP / 10000);
+export const isDisc = (s) => !!s && DISC_TYPES.includes(s.discType) && s.discC > 0;

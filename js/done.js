@@ -8,7 +8,7 @@ import { printSale } from './print.js';
 import { T } from './text.js';
 
 // res: what saveSale gave back. cashC: cash the customer handed over. method: 'qr' for an online payment.
-export function saleDoneNode(res, { totalC, cashC, method, platform = '', commBp = 0 }) {
+export function saleDoneNode(res, { totalC, cashC, method, platform = '', commBp = 0, discC = 0, discType = '' }) {
   const D = T.done;
   const owed = res.balanceC > 0;
   let kind, big, note;
@@ -38,6 +38,7 @@ export function saleDoneNode(res, { totalC, cashC, method, platform = '', commBp
     h('div', { class: 'done-big ' + kind, role: 'status', id: 'done-big' }, big),
     note ? h('p', { class: 'done-note' }, note) : null,
     h('div', { class: 'done-rows' },
+      discC > 0 ? h('div', { id: 'done-disc' }, h('span', null, T.disc.line(discType)), h('strong', { class: 'num' }, '− ' + fmt(discC))) : null,
       h('div', null, h('span', null, D.total), h('strong', { class: 'num' }, fmt(totalC))),
       deliv ? h('div', { id: 'done-comm' }, h('span', null, T.deliv.comm(commBp / 100)), h('strong', { class: 'num' }, commC ? '− ' + fmt(commC) : fmt(0))) : null,
       deliv ? h('div', { id: 'done-net' }, h('span', null, T.deliv.net), h('strong', { class: 'num' }, fmt(totalC - commC))) : null,
