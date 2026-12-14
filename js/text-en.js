@@ -401,7 +401,7 @@ export const EN = {
     resetDone: 'Everything was erased. The app is new again.',
   },
 
-  order: { label: 'Order type', dine: 'Dine-in', take: 'Take-out', tag: 'Table / Name' },
+  order: { label: 'Order type', dine: 'Dine-in', take: 'Take-out', deliv: 'Delivery', tag: 'Table / Name' },
 
   print: {
     queueNo: (q) => `ORDER #${q}`,
@@ -692,6 +692,20 @@ export const EN = {
     retry: 'Try Again',
   },
 
+  deliv: {
+    pick: 'Which app?', ref: 'App order #', price: 'Order price', comm: (pct) => `App commission (${pct}%)`, net: 'You receive',
+    hint: (name, net) => `${name} pays you later. This is not cash in the drawer. You receive: ${net}.`,
+    noRate: (name) => `No commission is set for ${name}. Add it in Settings > Delivery so the profit is right.`,
+    confirm: 'Save Delivery', doneLabel: (name) => `Delivery · ${name}`, paidBy: (name) => `Paid by ${name || 'app'}`,
+    commShort: 'Delivery app commission', commLabel: 'Commission', commHint: 'Already taken off Estimated Profit and Net Income.',
+    cardTitle: 'Delivery', colApp: 'App', colNet: 'Net', salesLabel: 'Sales', totalLabel: 'Total',
+    cardNote: 'You receive = Sales − Commission. That is what the app pays you, not the full price.',
+    set: {
+      title: 'Delivery', text: 'Add the delivery apps you use and the commission each one keeps (see your contract or the app). Delivery orders then take the commission off your profit automatically.',
+      nameLabel: 'App name', namePh: 'e.g. GrabFood', pctLabel: 'Commission', note: 'Each sale keeps its own commission, so old sales do not change when you change it here. Leave a name blank to remove it.',
+      save: 'Save', saved: 'Delivery saved.', badPct: 'Enter a commission from 0 to 100.', dup: 'Two apps have the same name.', needOne: 'Keep at least one delivery app.',
+    },
+  },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',
@@ -704,5 +718,6 @@ export const EN = {
     owed: ['Name', 'Balance Owed', 'Number of Sales', 'Oldest Date', 'Phone'],
     refunds: ['Date', 'Time', 'Sale No.', 'Type', 'Customer', 'Items', 'Returned Items Value', 'Cash Refunded', 'QR Refunded', 'Unclassified Refunded', 'Total Refunded', 'Reason'],
     refundReturn: 'Return', refundVoid: 'Void',
+    platform: 'Delivery App', commission: 'App Commission',
   },
 };

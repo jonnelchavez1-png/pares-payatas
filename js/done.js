@@ -3,15 +3,21 @@
 import { h, toast, closeTopSheet } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
+import { commissionC } from './sales.js';
 import { printSale } from './print.js';
 import { T } from './text.js';
 
 // res: what saveSale gave back. cashC: cash the customer handed over. method: 'qr' for an online payment.
-export function saleDoneNode(res, { totalC, cashC, method }) {
+export function saleDoneNode(res, { totalC, cashC, method, platform = '', commBp = 0 }) {
   const D = T.done;
   const owed = res.balanceC > 0;
   let kind, big, note;
-  if (owed) {
+  const deliv = !!platform && !owed;
+  const commC = deliv ? commissionC(totalC, commBp) : 0;
+  if (deliv) {
+    kind = 'online';
+    big = [h('span', { class: 'done-label' }, T.deliv.doneLabel(platform)), h('strong', { class: 'num done-amt' }, fmt(totalC))];
+  } else if (owed) {
     kind = 'owed';
     big = [h('span', { class: 'done-label' }, D.owed), h('strong', { class: 'num done-amt' }, fmt(res.balanceC)), h('span', { class: 'done-sub' }, D.owedBy(res.customer || ''))];
     note = res.paidC > 0 ? D.partial(fmt(res.paidC), fmt(res.balanceC)) : '';
@@ -33,7 +39,9 @@ export function saleDoneNode(res, { totalC, cashC, method }) {
     note ? h('p', { class: 'done-note' }, note) : null,
     h('div', { class: 'done-rows' },
       h('div', null, h('span', null, D.total), h('strong', { class: 'num' }, fmt(totalC))),
-      received > 0 ? h('div', null, h('span', null, D.received), h('strong', { class: 'num' }, fmt(received))) : null),
+      deliv ? h('div', { id: 'done-comm' }, h('span', null, T.deliv.comm(commBp / 100)), h('strong', { class: 'num' }, commC ? '− ' + fmt(commC) : fmt(0))) : null,
+      deliv ? h('div', { id: 'done-net' }, h('span', null, T.deliv.net), h('strong', { class: 'num' }, fmt(totalC - commC))) : null,
+      !deliv && received > 0 ? h('div', null, h('span', null, D.received), h('strong', { class: 'num' }, fmt(received))) : null),
     h('div', { class: 'done-btns' },
       h('button', { class: 'btn secondary big', type: 'button', id: 'sale-print', onclick: () => { printSale(res.no).catch(() => toast(T.print.failed, 'bad')); } }, icon('print', 20), T.done.print),
       h('button', { class: 'btn secondary big', type: 'button', id: 'sale-kitchen', onclick: () => { printSale(res.no, { receipt: false, kitchen: true }).catch(() => toast(T.print.failed, 'bad')); } }, icon('print', 20), T.done.kitchen),

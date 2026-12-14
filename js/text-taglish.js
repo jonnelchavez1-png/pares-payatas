@@ -367,6 +367,20 @@ const MORE = {
     generic: 'Hindi mabuksan ng app ang naka-save na data. Isara ang app at buksan ulit. Kung paulit-ulit, sabihin sa taong nag-setup ng app. Hindi nabura ang mga benta mo.', retry: 'Subukan Ulit',
   },
   loading: 'Binubuksan…',
+  deliv: {
+    pick: 'Aling app?', ref: 'Order # ng app', price: 'Presyo ng order', comm: (pct) => `Komisyon ng app (${pct}%)`, net: 'Matatanggap mo',
+    hint: (name, net) => `Si ${name} ang magbabayad sa iyo mamaya. Hindi ito cash sa kaha. Matatanggap mo: ${net}.`,
+    noRate: (name) => `Wala pang komisyon na naka-set para sa ${name}. I-set sa Settings > Delivery para tama ang tubo.`,
+    confirm: 'I-save ang Delivery', doneLabel: (name) => `Delivery · ${name}`, paidBy: (name) => `Bayad ng ${name || 'app'}`,
+    commShort: 'Komisyon ng delivery app', commLabel: 'Komisyon', commHint: 'Bawas na ito sa Tinatayang Tubo at Netong Kita.',
+    cardTitle: 'Delivery', colApp: 'App', colNet: 'Net', salesLabel: 'Benta', totalLabel: 'Total',
+    cardNote: 'Matatanggap mo = Benta − Komisyon. Ito ang ipapasok ng app sa iyo, hindi ang buong presyo.',
+    set: {
+      title: 'Delivery', text: 'Ilagay ang mga delivery app na gamit mo at ang komisyon na kinukuha nila (tingnan sa contract o sa app). Sa bawat Delivery order, automatic na ibabawas ang komisyon sa tubo.',
+      nameLabel: 'Pangalan ng app', namePh: 'hal. GrabFood', pctLabel: 'Komisyon', note: 'Bawat benta ay may sariling komisyon na naka-save, kaya hindi nagbabago ang lumang benta kapag binago mo ito. Iwanang blangko ang pangalan para tanggalin.',
+      save: 'I-save', saved: 'Na-save ang Delivery.', badPct: 'Maglagay ng komisyon mula 0 hanggang 100.', dup: 'May dalawang app na magkapareho ang pangalan.', needOne: 'Maglagay ng kahit isang delivery app.',
+    },
+  },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',

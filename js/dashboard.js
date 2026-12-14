@@ -90,6 +90,17 @@ export async function renderDashboard(root) {
     lowFoods.length > 5 ? h('small', { class: 'muted' }, T.dash.lowMore(lowFoods.length - 5)) : null) : null;
   const highlights = bestCard || lowCard ? h('div', { class: 'hl-grid' }, bestCard, lowCard) : null;
 
+  // ----- Delivery: what each app (GrabFood ...) sold, what it kept, and what the shop really gets -----
+  const delivCard = badRange || !st.delivery.length ? null : h('div', { class: 'card deliv-card', id: 'delivery-card' },
+    h('h3', { class: 'hl-title' }, icon('sell', 20), T.deliv.cardTitle),
+    h('div', { class: 'deliv-table' },
+      h('div', { class: 'deliv-row head' }, h('span', null, T.deliv.colApp), h('span', { class: 'r' }, T.deliv.salesLabel), h('span', { class: 'r' }, T.deliv.commLabel), h('span', { class: 'r' }, T.deliv.colNet)),
+      ...st.delivery.map((p) => h('div', { class: 'deliv-row', 'data-platform': p.name },
+        h('span', { class: 'deliv-name' }, p.name), h('span', { class: 'r num' }, fmt(p.salesC)), h('span', { class: 'r num' }, '−' + fmt(p.commissionC)), h('strong', { class: 'r num' }, fmt(p.salesC - p.commissionC)))),
+      st.delivery.length > 1 ? h('div', { class: 'deliv-row total' },
+        h('span', null, T.deliv.totalLabel), h('span', { class: 'r num' }, fmt(st.deliverySalesC)), h('span', { class: 'r num' }, '−' + fmt(st.commissionC)), h('strong', { class: 'r num' }, fmt(st.deliverySalesC - st.commissionC))) : null),
+    h('small', { class: 'muted' }, T.deliv.cardNote));
+
   // ----- the whole month in one ZIP, for the accountant -----
   let exporting = false;
   async function doExport() {
@@ -111,6 +122,7 @@ export async function renderDashboard(root) {
   const more = h('div', { class: 'metrics' },
     metric('cashonly', T.dash.cashOnly, fmt(st.cashOnlyC), ''),
     metric('qr', C.qr, fmt(st.qrC), Hn.qr),
+    ...(st.commissionC ? [metric('commission', T.deliv.commLabel, '−' + fmt(st.commissionC), T.deliv.commHint)] : []),
     metric('profit', C.profit, profitTxt, Hn.profit, st.profitC == null ? 'incomplete' : st.profitC < 0 ? 'neg' : ''),
     metric('items', C.items, String(st.items), ''));
 
@@ -137,7 +149,7 @@ export async function renderDashboard(root) {
     h('div', { class: 'row between period-row' },
       h('p', { class: 'period-label', role: 'status' }, h('span', { class: 'muted' }, T.dash.periodLabel + ': '), h('strong', null, when)),
       h('button', { class: 'btn secondary small', type: 'button', id: 'print-summary', onclick: () => safePrint((cfg) => summaryNode({ st, owedC: all.total, label: when }, cfg)) }, icon('print', 20), T.print.printSummary)),
-    cards, highlights, compare, ...notes,
+    cards, highlights, delivCard, compare, ...notes,
     h('div', { class: 'folds' },
       graphs ? fold('graphs', T.dash.graphsTitle, '', graphs) : null,
       fold('more', T.dash.moreTitle, '', more),

@@ -4,7 +4,7 @@ import { h, toast, openSheet, closeTopSheet } from './ui.js';
 import { fmt, toCentavos, plain } from './money.js';
 import { icon } from './icons.js';
 import { keypadEl, nextAmount, attachKeyboard } from './keypad.js';
-import { cleanName, customerKey } from './sales.js';
+import { cleanName, customerKey, commissionC } from './sales.js';
 import { T } from './text.js';
 
 const QUICK = [50, 100, 200, 500, 1000];   // part payments (utang)
@@ -14,7 +14,8 @@ const CASH_QUICK = [100, 500, 1000];       // cash shortcuts: always these three
 // qr: { label, img } when the owner saved a payment QR. The "Online" choice ALWAYS shows. With no saved QR it shows a labelled SAMPLE picture and cannot be confirmed.
 // confirm({ cashC, customer, phone, method, via }, { show }): async, saves the sale. Then it either closes the sheet or calls show(node) to put the "saved" window in this same sheet.
 // customers: people who owed before (names for suggestions, phone numbers).
-export function openPayment(totalC, confirm, { customers = [], qr = null, orderType: startType = 'dine', tag: startTag = '' } = {}) {
+// platforms: [{ name, bp }] shows the Delivery choice (GrabFood, Foodpanda ...). Empty = no Delivery choice (a table order is never a delivery).
+export function openPayment(totalC, confirm, { customers = [], qr = null, orderType: startType = 'dine', tag: startTag = '', platforms = [] } = {}) {
   let cash = '';        // what the cashier typed, as text
   let busy = false;     // true while saving: blocks a second tap
   let utang = false;    // false = bayad nang buo, true = hulog / utang
@@ -22,6 +23,9 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
   let name = '';
   let phone = '';
   let orderType = startType === 'take' ? 'take' : 'dine';
+  let platIdx = 0;      // which delivery app is picked
+  const delivOn = platforms.length > 0;
+  const isDeliv = () => orderType === 'deliv';
 
   const cashC = () => toCentavos(cash) || 0;
 
@@ -44,11 +48,12 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
       h('datalist', { id: 'cust-names' }, customers.map((c) => h('option', { value: c.name })))),
     h('div', { class: 'field' }, h('label', { for: 'cust-phone', class: 'label' }, T.pay.phoneLabel), phoneInput));
 
-  const typeBtns = ['dine', 'take'].map((t) => h('button', { class: 'seg-btn' + (t === orderType ? ' on' : ''), type: 'button', id: 'type-' + t, 'aria-pressed': String(t === orderType),
+  const typeBtns = ['dine', 'take', ...(delivOn ? ['deliv'] : [])].map((t) => h('button', { class: 'seg-btn' + (t === orderType ? ' on' : ''), type: 'button', id: 'type-' + t, 'aria-pressed': String(t === orderType),
     onclick: () => {
       if (busy) return;
       orderType = t;
       for (const b of typeBtns) { const on = b.id === 'type-' + t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+      layout();
     } }, T.order[t]));
   const tagInput = h('input', { class: 'text-input', id: 'order-tag', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: T.order.tag, 'aria-label': T.order.tag, value: startTag,
     onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } });
@@ -69,16 +74,40 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
   const cashLabelEl = h('div', { class: 'label' }, T.pay.cashLabel);
   const keys = keypadEl(press);
 
+  // Delivery: the app (GrabFood ...) pays the shop later, after keeping its commission. No cash is typed here.
+  const platBtns = platforms.map((p, i) => h('button', { class: 'seg-btn' + (i === 0 ? ' on' : ''), type: 'button', id: 'plat-' + i, 'aria-pressed': String(i === 0),
+    onclick: () => {
+      if (busy) return;
+      platIdx = i;
+      for (const b of platBtns) { const on = b.id === 'plat-' + i; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+      paint();
+    } }, p.name));
+  const delivBox = h('div', { class: 'deliv-box stack', id: 'deliv-box', hidden: true },
+    h('div', { class: 'label' }, T.deliv.pick),
+    h('div', { class: 'seg wrap', role: 'group', 'aria-label': T.deliv.pick }, platBtns),
+    h('div', { class: 'deliv-sum', id: 'deliv-sum', role: 'status' }));
+  const modeRow = h('div', { class: 'seg', role: 'group', 'aria-label': T.pay.modeLabel }, fullBtn, qrBtn, utangBtn);
+
+  // shows only what the chosen way of paying needs
+  function layout() {
+    const d = isDeliv();
+    modeRow.hidden = d;
+    utangBox.hidden = d || !utang;
+    qrBox.hidden = d || !byQr;
+    for (const el of [cashLabelEl, cashEl, quickRow, keys]) el.hidden = d || byQr;
+    delivBox.hidden = !d;
+    tagInput.placeholder = d ? T.deliv.ref : T.order.tag;
+    tagInput.setAttribute('aria-label', tagInput.placeholder);
+    paint();
+  }
+
   function setMode(next) {
     if (busy || next === (byQr ? 'qr' : utang ? 'utang' : 'cash')) return;
     utang = next === 'utang';
     byQr = next === 'qr';
     for (const [b, on] of [[fullBtn, next === 'cash'], [qrBtn, byQr], [utangBtn, utang]]) if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
-    utangBox.hidden = !utang;
-    qrBox.hidden = !byQr;
-    for (const el of [cashLabelEl, cashEl, quickRow, keys]) el.hidden = byQr; // no cash is typed when they pay by QR
     renderQuick();
-    paint();
+    layout(); // shows or hides the utang box, the QR picture and the cash keypad
   }
 
   function renderQuick() {
@@ -95,7 +124,19 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
     cashEl.textContent = '₱ ' + (cash || '0');
     const who = cleanName(name);
     let ready;
-    if (byQr && sample) {
+    if (isDeliv()) {
+      const p = platforms[platIdx];
+      const comm = commissionC(totalC, p.bp);
+      const sum = delivBox.querySelector('#deliv-sum');
+      sum.replaceChildren(
+        h('div', { class: 'kv' }, h('span', null, T.deliv.price), h('strong', { class: 'num' }, fmt(totalC))),
+        h('div', { class: 'kv' }, h('span', null, T.deliv.comm(p.bp / 100)), h('strong', { class: 'num' }, comm ? '− ' + fmt(comm) : fmt(0))),
+        h('div', { class: 'kv total' }, h('span', null, T.deliv.net), h('strong', { class: 'num' }, fmt(totalC - comm))));
+      changeEl.className = p.bp ? 'change verify' : 'change short';
+      changeEl.replaceChildren(icon('alert', 20), h('span', null, p.bp ? T.deliv.hint(p.name, fmt(totalC - comm)) : T.deliv.noRate(p.name)));
+      confirmBtn.textContent = T.deliv.confirm;
+      ready = true;
+    } else if (byQr && sample) {
       changeEl.className = 'change short';
       changeEl.textContent = T.pay.qrNeedSet;
       confirmBtn.textContent = T.pay.qrConfirm;
@@ -121,23 +162,25 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
   }
 
   function press(key) {
-    if (busy || byQr) return;
+    if (busy || byQr || isDeliv()) return;
     cash = nextAmount(cash, key);
     paint();
   }
 
   function setCash(c) {
-    if (busy || byQr) return;
+    if (busy || byQr || isDeliv()) return;
     cash = c % 100 ? plain(c) : String(c / 100);
     paint();
   }
 
   async function go() {
-    if (busy || confirmBtn.disabled || (byQr && sample)) return;
+    if (busy || confirmBtn.disabled || (!isDeliv() && byQr && sample)) return;
     busy = true;
     paint();
     try {
-      const how = byQr
+      const how = isDeliv()
+        ? { cashC: totalC, customer: '', phone: '', method: 'qr', via: platforms[platIdx].name, platform: platforms[platIdx].name, commBp: platforms[platIdx].bp }
+        : byQr
         ? { cashC: totalC, customer: '', phone: '', method: 'qr', via: shown.label || '' }
         : { cashC: cashC(), customer: utang ? cleanName(name) : '', phone: utang ? phone : '' };
       await confirm({ ...how, orderType, tag: tagInput.value }, { show });
@@ -160,10 +203,11 @@ export function openPayment(totalC, confirm, { customers = [], qr = null, orderT
         h('button', { class: 'btn secondary', type: 'button', onclick: () => { if (!busy) closeTopSheet(); } }, T.common.back)),
       h('div', { class: 'pay-info' },
         h('div', { class: 'due' }, h('span', null, T.pay.due), h('strong', { class: 'num' }, fmt(totalC))),
-        h('div', { class: 'order-type' }, h('div', { class: 'seg', role: 'group', 'aria-label': T.order.label }, typeBtns), tagInput),
-        h('div', { class: 'seg', role: 'group', 'aria-label': T.pay.modeLabel }, fullBtn, qrBtn, utangBtn),
+        h('div', { class: 'order-type' + (delivOn ? ' three' : '') }, h('div', { class: 'seg', role: 'group', 'aria-label': T.order.label }, typeBtns), tagInput),
+        modeRow,
         utangBox),
       h('div', { class: 'pay-entry' },
+        delivBox,
         qrBox,
         cashLabelEl,
         cashEl,

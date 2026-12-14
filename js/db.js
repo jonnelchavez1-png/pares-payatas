@@ -12,7 +12,7 @@
 // Version 2 upgrade: sales saved by version 1 get the new fields filled in; nothing is lost.
 
 import { cleanPhoto } from './photo.js';
-import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS } from './sales.js';
+import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp } from './sales.js';
 import { isYmd } from './dates.js';
 import { DATA_STORES, SAVED_META } from './backup.js';
 import { FOOD_CATS, guessCat } from './sales.js';
@@ -202,13 +202,17 @@ export function saveSale(input) {
   if (balanceC > 0 && !customer) return Promise.reject(new Error('CUSTOMER_REQUIRED'));
   const ckey = customer ? customerKey(customer) : null;
   const phone = cleanPhone(input.phone);
+  const deliv = input.orderType === 'deliv';
+  const platform = deliv ? cleanPlatform(input.platform) : '';
+  if (deliv && (balanceC > 0 || !platform || input.orderId)) return Promise.reject(new Error('BAD_AMOUNT')); // a delivery is paid in full by the platform: no utang, no table
   const sale = {
     uid: input.uid, ts: input.ts, date: input.date, time: input.time,
     items: input.items.map((i) => (i.note ? { ...i, note: cleanNote(i.note) } : i)),
     totalC, cashC, changeC, paidC, balanceC, customer: customer || null, ckey, payments: [],
-    method: input.method === 'qr' && balanceC === 0 ? 'qr' : 'cash', via: input.method === 'qr' && balanceC === 0 ? String(input.via || '').slice(0, 30) : '',
+    method: deliv || (input.method === 'qr' && balanceC === 0) ? 'qr' : 'cash', via: deliv ? platform : input.method === 'qr' && balanceC === 0 ? String(input.via || '').slice(0, 30) : '',
     payC0: paidC, returns: [], returnedC: 0, refundedC: 0,
-    orderType: input.orderType === 'take' ? 'take' : input.orderType === 'dine' ? 'dine' : '',
+    orderType: deliv ? 'deliv' : input.orderType === 'take' ? 'take' : input.orderType === 'dine' ? 'dine' : '',
+    ...(deliv ? { platform, commBp: cleanBp(input.commBp) } : {}),
     tag: String(input.tag || '').replace(/\s+/g, ' ').trim().slice(0, 30),
     unpaid: status === 'ok' && balanceC > 0 ? 1 : 0, status,
   };
@@ -672,7 +676,7 @@ export function returnItems({ saleNo, picks, reason, uid, restock = false }) {
     sale.returns = [...sale.returns, { uid, ts, date, time, items: plan.lines, valueC: plan.valueC, refundC: plan.refundC, ...tender, reason: why, restock: !!restock }];
     await rq(sales.put(sale));
     if (restock) await giveStock(t.objectStore('menu'), plan.lines);
-    await rq(refunds.add({ uid, kind: 'return', saleNo, customer: sale.customer, method: null, ...tender, ts, date, time, items: plan.lines, valueC: plan.valueC, costC: plan.costC, refundC: plan.refundC, reason: why }));
+    await rq(refunds.add({ uid, kind: 'return', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ts, date, time, items: plan.lines, valueC: plan.valueC, costC: plan.costC, refundC: plan.refundC, reason: why }));
     return { no: saleNo, refundC: plan.refundC, valueC: plan.valueC, owedAfterC: plan.owedAfterC, debtCutC: plan.debtCutC };
   });
 }
@@ -705,7 +709,7 @@ export function voidSale({ saleNo, reason, uid }) {
     sale.unpaid = 0;
     await rq(sales.put(sale));
     await giveStock(t.objectStore('menu'), sale.items); // a cancelled sale: the food was not really sold
-    await rq(refunds.add({ uid, kind: 'void', saleNo, customer: sale.customer, method: null, ...tender, ts, date, time, items: [], valueC: 0, costC: 0, refundC, reason: why }));
+    await rq(refunds.add({ uid, kind: 'void', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ts, date, time, items: [], valueC: 0, costC: 0, refundC, reason: why }));
     return { no: saleNo, refundC };
   });
 }

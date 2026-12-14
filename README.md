@@ -101,6 +101,15 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.10.0
+**Delivery (GrabFood, Foodpanda at iba pa)** para hindi mukhang mas malaki ang kita kaysa sa totoo:
+- Sa **Bayad** may bagong **Delivery** na pindutan (katabi ng Dine-in at Take-out). Piliin ang app, at makikita agad ang **komisyon** at ang **Matatanggap mo**. Puwedeng ilagay ang Order # ng app sa tabi.
+- Ang Delivery ay **hindi cash sa kaha**: hindi ito nakakaapekto sa Kaha. Ang app ang magbabayad sa iyo mamaya. Walang utang at walang Mesa sa Delivery.
+- **Settings > Delivery**: hanggang 4 na app, bawat isa ay may sariling % ng komisyon. Ang bawat benta ay nagtatago ng sarili nitong komisyon kaya hindi nagbabago ang lumang benta kapag binago ang %. Kasama ito sa Backup.
+- Ang komisyon ay **ibinabawas na** sa Tinatayang Tubo at Netong Kita. Kapag may Return, ibinabalik din ang katumbas na bahagi ng komisyon.
+- **Reports > Buod**: may **Delivery** na card (Benta, Komisyon, Net kada app). Ang Pera na Pumasok ay buong presyo pa rin (nasa QR/Online).
+- Kitchen Slip at resibo: nakasulat ang **Delivery** at ang app. Ang komisyon ay hindi nakasulat sa resibo ng customer. Nasa Records ang platform, komisyon at net, at may bagong columns na **Delivery App** at **Komisyon ng App** sa `benta.csv`.
+
 ## 3.9.0
 - **Reports > Buod**: ang **Pinakamabenta** (top 3) at **Paubos na** ay nasa itaas na, hindi na nakatago sa fold.
 - **Sariling "Paubos na" na bilang kada putahe**: Paninda > pindutin ang putahe > Add Stock > "Kailan sasabihing paubos na?". Iwanang walang laman para sa karaniwang 5. Hindi ito nawawala kapag ine-edit ang putahe at kasama sa Backup.

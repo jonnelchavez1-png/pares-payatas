@@ -129,3 +129,37 @@ export function reminderText({ lang = 'en', name = '', owedC = 0, shop = 'Pares 
   }
   return `Hi${who ? ' ' + who : ''}, this is a friendly reminder from ${shop}: you have an unpaid balance of ${amount}. Please let us know when you can settle it. Thank you!`;
 }
+
+// ---------- Delivery (GrabFood, Foodpanda ...) ----------
+// The platform keeps a commission, so the shop does not really earn the full price. Each delivery sale remembers its own rate
+// (commBp, in basis points: 1 500 = 15%) so changing the rate later never changes old sales.
+export const MAX_PLATFORMS = 4;
+export const DEFAULT_DELIVERY = [{ name: 'GrabFood', pct: 0 }, { name: 'Foodpanda', pct: 0 }, { name: 'Iba pa', pct: 0 }];
+export const cleanPlatform = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
+export const cleanBp = (v) => (Number.isInteger(v) && v >= 0 && v <= 10000 ? v : 0);
+// "15", "15.5", "15,5" -> basis points. null when it is not a number from 0 to 100.
+export function pctToBp(text) {
+  const t = String(text ?? '').trim().replace(',', '.');
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(t)) return null;
+  const bp = Math.round(parseFloat(t) * 100);
+  return bp >= 0 && bp <= 10000 ? bp : null;
+}
+export const bpToPct = (bp) => String(cleanBp(bp) / 100);
+// Commission in centavos for an amount at a rate. Always a whole number.
+export const commissionC = (amountC, bp) => Math.round((amountC || 0) * cleanBp(bp) / 10000);
+// Whatever was saved (or restored from a backup) becomes a short, safe list: [{ name, bp }], at least one.
+export function cleanDelivery(v) {
+  const list = Array.isArray(v) ? v : [];
+  const out = [];
+  for (const p of list.slice(0, MAX_PLATFORMS)) {
+    if (!p || typeof p !== 'object') continue;
+    const name = cleanPlatform(p.name);
+    if (!name || out.some((o) => o.name.toLowerCase() === name.toLowerCase())) continue;
+    out.push({ name, bp: cleanBp(p.bp) });
+  }
+  return out.length ? out : DEFAULT_DELIVERY.map((p) => ({ name: p.name, bp: p.pct }));
+}
+export const isDeliv = (s) => !!s && s.orderType === 'deliv';
+// Commission still kept by the platform on one sale, after returns (same rounding as the Buod numbers).
+export const saleCommissionC = (s) => (isDeliv(s)
+  ? commissionC(s.totalC, s.commBp) - (s.returns || []).reduce((n, r) => n + commissionC(r.valueC, s.commBp), 0) : 0);

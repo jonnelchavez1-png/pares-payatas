@@ -474,7 +474,7 @@ export const FIL = {
     resetDone: 'Nabura na ang lahat. Bago ulit ang app.',
   },
 
-  order: { label: 'Uri ng order', dine: 'Dine-in', take: 'Take-out', tag: 'Mesa / Pangalan' },
+  order: { label: 'Uri ng order', dine: 'Dine-in', take: 'Take-out', deliv: 'Delivery', tag: 'Mesa / Pangalan' },
 
   print: {
     queueNo: (q) => `ORDER #${q}`,
@@ -762,6 +762,20 @@ export const FIL = {
     retry: 'Subukan Ulit',
   },
 
+  deliv: {
+    pick: 'Aling app?', ref: 'Order # ng app', price: 'Presyo ng order', comm: (pct) => `Komisyon ng app (${pct}%)`, net: 'Matatanggap mo',
+    hint: (name, net) => `Ang ${name} ang magbabayad sa iyo mamaya. Hindi ito pera sa kaha. Matatanggap mo: ${net}.`,
+    noRate: (name) => `Walang komisyon na naka-set para sa ${name}. Ilagay ito sa Settings > Delivery para tama ang tubo.`,
+    confirm: 'I-save ang Delivery', doneLabel: (name) => `Delivery · ${name}`, paidBy: (name) => `Bayad ng ${name || 'app'}`,
+    commShort: 'Komisyon ng delivery app', commLabel: 'Komisyon', commHint: 'Ibinawas na sa Tinatayang Tubo at Netong Kita.',
+    cardTitle: 'Delivery', colApp: 'App', colNet: 'Net', salesLabel: 'Benta', totalLabel: 'Kabuuan',
+    cardNote: 'Matatanggap mo = Benta − Komisyon. Ito ang ipapasok ng app sa iyo, hindi ang buong presyo.',
+    set: {
+      title: 'Delivery', text: 'Ilagay ang mga delivery app na ginagamit mo at ang komisyon na kinukuha nila (tingnan sa kontrata o sa app). Kapag may Delivery na order, awtomatikong ibabawas ang komisyon sa tubo.',
+      nameLabel: 'Pangalan ng app', namePh: 'hal. GrabFood', pctLabel: 'Komisyon', note: 'Ang bawat benta ay nagtatago ng sarili nitong komisyon, kaya hindi nagbabago ang lumang benta kapag binago mo ito. Iwanang blangko ang pangalan para alisin.',
+      save: 'I-save', saved: 'Na-save ang Delivery.', badPct: 'Maglagay ng komisyon mula 0 hanggang 100.', dup: 'May dalawang app na magkapareho ang pangalan.', needOne: 'Maglagay ng kahit isang delivery app.',
+    },
+  },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',
@@ -774,6 +788,7 @@ export const FIL = {
     owed: ['Pangalan', 'Natitirang Utang', 'Bilang ng Benta', 'Pinakamatandang Petsa', 'Telepono'],
     refunds: ['Petsa', 'Oras', 'Blg. ng Benta', 'Uri', 'Pangalan', 'Mga Item', 'Halaga ng Binalik na Item', 'Cash na Na-refund', 'QR na Na-refund', 'Unclassified na Na-refund', 'Kabuuang Na-refund', 'Dahilan'],
     refundReturn: 'Return', refundVoid: 'Void',
+    platform: 'Delivery App', commission: 'Komisyon ng App',
   },
 };
 

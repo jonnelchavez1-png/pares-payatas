@@ -33,12 +33,14 @@ const foot = (cfg) => [hr(), cfg.footer ? h('div', { class: 'rc-center' }, cfg.f
 // Cash, Online, Utang (nothing paid) or Hulog (part paid)
 function saleMethodText(sale) {
   if (sale.customer && sale.balanceC > 0) return sale.paidC > 0 ? T.print.methodPartial : T.print.methodUtang;
+  if (sale.orderType === 'deliv') return T.order.deliv;
   if (sale.method === 'qr') return T.print.methodOnline;
   if (sale.method === 'cash') return T.print.methodCash;
   return T.records.method.other;
 }
 
 function saleTenderText(sale) {
+  if (sale.orderType === 'deliv') return T.deliv.paidBy(sale.platform || sale.via);
   if (sale.method === 'qr') return T.print.viaQr(sale.via);
   if (sale.method === 'cash') return T.print.cash;
   return T.records.method.other;
@@ -46,8 +48,8 @@ function saleTenderText(sale) {
 
 // "DINE-IN - Mesa 3", "TAKE-OUT - Ana"
 export function orderLabel(sale) {
-  const type = sale.orderType === 'take' ? T.order.take : sale.orderType === 'dine' ? T.order.dine : '';
-  return [type, sale.tag].filter(Boolean).join(' - ');
+  const type = sale.orderType === 'take' ? T.order.take : sale.orderType === 'dine' ? T.order.dine : sale.orderType === 'deliv' ? T.order.deliv : '';
+  return [type, sale.orderType === 'deliv' ? sale.platform : '', sale.tag].filter(Boolean).join(' - ');
 }
 
 // The slip for the cook: big order number and food, no prices.
@@ -56,7 +58,8 @@ export function kitchenNode(sale) {
     h('div', { class: 'rc-title' }, sale.title || T.print.kitchen),
     sale.tag ? h('div', { class: 'rc-huge' }, sale.tag) : null,
     h('div', { class: sale.tag ? 'rc-title' : 'rc-huge' }, sale.label || `#${sale.q || sale.no}`),
-    sale.orderType ? h('div', { class: 'rc-huge' }, sale.orderType === 'take' ? T.order.take : T.order.dine) : null,
+    sale.orderType ? h('div', { class: 'rc-huge' }, sale.orderType === 'take' ? T.order.take : sale.orderType === 'deliv' ? T.order.deliv : T.order.dine) : null,
+    sale.orderType === 'deliv' && sale.platform ? h('div', { class: 'rc-title' }, sale.platform) : null,
     h('div', { class: 'rc-sub' }, `${sale.date} ${sale.time || ''}`.trim()),
     sale.status === 'cancelled' ? h('div', { class: 'rc-void' }, T.print.voided) : null,
     hr(),
@@ -96,6 +99,7 @@ export function summaryNode({ st, owedC, label }, cfg) {
     line(C.count, String(st.count)), line(C.items, String(st.items)),
     hr(),
     line(T.records.method.cash, fmt(st.cashOnlyC)), line(T.records.method.qr, fmt(st.qrC)), st.unclassifiedC ? line(T.records.method.other, fmt(st.unclassifiedC)) : null, line(C.expenses, fmt(st.expensesC)),
+    st.commissionC ? line(T.deliv.commShort, '−' + fmt(st.commissionC)) : null,
     line(C.profit, profit), line(C.net, net),
     hr(),
     line(C.owed, fmt(owedC), 'rc-big'),

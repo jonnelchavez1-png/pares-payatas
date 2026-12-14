@@ -1,6 +1,6 @@
 // Turns saved sales into a CSV file that opens correctly in Excel and Google Sheets.
 import { plain } from './money.js';
-import { saleState } from './sales.js';
+import { saleState, saleCommissionC } from './sales.js';
 import { T } from './text.js';
 
 // A cell that starts with = + - @ can run as a formula in Excel. Put an apostrophe in front so it stays plain text.
@@ -50,15 +50,15 @@ function saleTender(sale, refunds = []) {
 // One row per sale. Tender columns reconcile initial payments, later collections and actual refunds.
 // Cancelled sales stay in the file, marked as cancelled.
 export function salesToCsv(sales, refunds = []) {
-  return build([...T.csv.sales, T.csv.queue || 'Order #'], sales.map((s) => {
+  return build([...T.csv.sales, T.csv.queue || 'Order #', T.csv.platform || 'Platform', T.csv.commission || 'Komisyon'], sales.map((s) => {
     const t = saleTender(s, refunds);
     const base = [s.no, s.date, s.time, T.records.state[saleState(s)], s.customer || '', s.items.map((i) => `${i.name} x${i.qty}`).join('; ')];
     const amounts = [s.totalC, s.returnedC || 0, s.paidC, s.balanceC, s.cashC, s.changeC, s.refundedC || 0,
       t.received.cash, t.received.qr, t.received.other, t.refunded.cash, t.refunded.qr, t.refunded.other,
       t.net.cash, t.net.qr, t.net.other];
     const method = s.method === 'qr' ? (s.via ? 'Online ' + s.via : 'Online') : s.method === 'cash' ? 'Cash' : 'Unclassified / Legacy';
-    const type = s.orderType === 'take' ? T.order.take : s.orderType === 'dine' ? T.order.dine : '';
-    return [...base.map(safeCell), ...pesos(amounts).split(','), safeCell(method), safeCell(type), safeCell(s.tag || ''), s.q || ''].join(',');
+    const type = s.orderType === 'take' ? T.order.take : s.orderType === 'dine' ? T.order.dine : s.orderType === 'deliv' ? T.order.deliv : '';
+    return [...base.map(safeCell), ...pesos(amounts).split(','), safeCell(method), safeCell(type), safeCell(s.tag || ''), s.q || '', safeCell(s.orderType === 'deliv' ? s.platform || '' : ''), s.orderType === 'deliv' ? plain(saleCommissionC(s)) : ''].join(',');
   }));
 }
 

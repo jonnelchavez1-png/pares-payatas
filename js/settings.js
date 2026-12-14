@@ -1,6 +1,7 @@
 // SETTING: locked with a 4-digit PIN. Inside: Menu at Puhunan, PIN, install the app, see how data is stored.
 // Also: Backup / Restore / Reset all, and printer settings.
-import { tablesOn, setTablesFlag } from './sellnav.js';
+import { tablesOn, setTablesFlag, deliveryList, setDeliveryList } from './sellnav.js';
+import { MAX_PLATFORMS, pctToBp, bpToPct, cleanPlatform } from './sales.js';
 import { h, toast, confirmSheet } from './ui.js';
 import { countSales, getMeta } from './db.js';
 import { runPinFlow, isUnlocked, onLock, lockNow, changePinFlow, newCodeFlow } from './pin.js';
@@ -138,6 +139,37 @@ export async function renderSettings(root) {
   const storeCard = h('div', { class: 'stack' },
     h('p', null, S.tablesHint),
     h('label', { class: 'check-row' }, tablesIn, h('span', null, S.tablesLabel)));
+  // ----- Delivery apps and the commission each one keeps -----
+  const DV = T.deliv.set;
+  const savedDeliv = deliveryList();
+  const rowCount = Math.min(MAX_PLATFORMS, savedDeliv.length + 1);
+  const delivRows = Array.from({ length: rowCount }, (_, i) => {
+    const p = savedDeliv[i];
+    return { name: h('input', { class: 'text-input', id: 'dv-name-' + i, type: 'text', maxlength: '30', autocomplete: 'off', placeholder: DV.namePh, 'aria-label': DV.nameLabel, value: p ? p.name : '' }),
+      pct: h('input', { class: 'text-input', id: 'dv-pct-' + i, type: 'text', inputmode: 'decimal', maxlength: '6', autocomplete: 'off', placeholder: '0', 'aria-label': DV.pctLabel, value: p ? bpToPct(p.bp) : '' }) };
+  });
+  const delivSave = h('button', { class: 'btn wide', type: 'button', id: 'dv-save', onclick: async () => {
+    const list = [];
+    for (const r of delivRows) {
+      const name = cleanPlatform(r.name.value);
+      if (!name) continue;
+      const bp = r.pct.value.trim() === '' ? 0 : pctToBp(r.pct.value);
+      if (bp == null) { r.pct.focus(); toast(DV.badPct, 'bad'); return; }
+      if (list.some((x) => x.name.toLowerCase() === name.toLowerCase())) { r.name.focus(); toast(DV.dup, 'bad'); return; }
+      list.push({ name, bp });
+    }
+    if (!list.length) { toast(DV.needOne, 'bad'); return; }
+    try { await setDeliveryList(list); } catch { toast(T.sell.saveFail, 'bad'); return; }
+    toast(DV.saved, 'ok');
+    if (root.isConnected) renderSettings(root);
+  } }, DV.save);
+  const delivCard = h('div', { class: 'stack', id: 'deliv-settings' },
+    h('p', null, DV.text),
+    h('div', { class: 'dv-grid' },
+      h('span', { class: 'label' }, DV.nameLabel), h('span', { class: 'label' }, DV.pctLabel),
+      ...delivRows.flatMap((r) => [r.name, h('span', { class: 'dv-pct' }, r.pct, h('b', null, '%'))])),
+    h('p', { class: 'muted small' }, DV.note),
+    delivSave);
   const dataCard = h('div', { class: 'stack' },
     h('p', null, S.dataText),
     h('div', { class: 'kv' }, h('span', null, S.salesSaved), h('strong', { class: 'num' }, String(count))),
@@ -151,6 +183,7 @@ export async function renderSettings(root) {
       section('printer', 'print', T.print.title, '', bodyOf(printer)),
       section('qr', 'qr', Q.title, savedQr ? S.qrOn : S.qrOff, bodyOf(qrCard)),
       section('store', 'sell', S.storeTitle, tablesOn() ? S.tablesOn : S.tablesOff, storeCard),
+      section('delivery', 'sell', T.deliv.set.title, savedDeliv.map((p) => p.name).join(', '), delivCard),
       section('pin', 'lock', S.pinTitle, '', pinCard),
       section('lang', 'edit', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
       section('install', 'install', S.installTitle, isInstalled() ? S.installedShort : '', installCard),

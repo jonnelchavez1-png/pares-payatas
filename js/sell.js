@@ -12,7 +12,7 @@ import { openHold, showSlipDone, newUid, stockMessage } from './orders.js';
 import { getQr } from './qr.js';
 import { saleDoneNode } from './done.js';
 import { autoPrint } from './print.js';
-import { sellSwitch, tablesOn } from './sellnav.js';
+import { sellSwitch, tablesOn, deliveryList } from './sellnav.js';
 import { T } from './text.js';
 import { productPhoto } from './product-images.js';
 
@@ -268,12 +268,12 @@ export async function renderSell(root) {
     let customers = [];
     try { customers = await getCustomers(); } catch { /* suggestions are optional */ }
     const qr = await getQr(); // null when the owner has not saved a QR
-    openPayment(totalC, async ({ cashC, customer, phone, method, via, orderType, tag }, { show }) => {
+    openPayment(totalC, async ({ cashC, customer, phone, method, via, orderType, tag, platform, commBp }, { show }) => {
       const ts = Date.now();
       const { date, time } = localParts(ts);
       let res;
       try {
-        res = await saveSale({ uid, ts, date, time, items: sold, totalC, cashC, customer, phone, method, via, orderType, tag, status: 'ok' });
+        res = await saveSale({ uid, ts, date, time, items: sold, totalC, cashC, customer, phone, method, via, orderType, tag, platform, commBp, status: 'ok' });
       } catch (e) {
         if (e && e.message === 'OUT_OF_STOCK') { // someone else sold the last portions: nothing was saved
           closeTopSheet();
@@ -286,9 +286,9 @@ export async function renderSell(root) {
       emptyCart();
       redraw(); // stock numbers changed
       if (res.duplicate) { closeTopSheet(); return; }
-      show(saleDoneNode(res, { totalC, cashC, method })); // the "saved" window: big sukli, print, DONE
+      show(saleDoneNode(res, { totalC, cashC, method, platform, commBp })); // the "saved" window: big sukli, print, DONE
       autoPrint(res.no); // only when turned on in Setting > Printer; a printing problem never undoes the sale
-    }, { customers, qr });
+    }, { customers, qr, platforms: deliveryList() });
   }
 
   const banner = target ? h('div', { class: 'adding-banner', role: 'status', id: 'adding-banner' },

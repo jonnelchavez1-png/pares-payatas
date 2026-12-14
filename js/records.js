@@ -3,7 +3,7 @@ import { h, openSheet, closeTopSheet, toast } from './ui.js';
 import { fmt } from './money.js';
 import { getSales, getUnpaidSales, getCustomers, getRefunds, getPaymentsBetween } from './db.js';
 import { salesToCsv, refundsToCsv, downloadText } from './csv.js';
-import { saleState, groupUnpaid } from './sales.js';
+import { saleState, groupUnpaid, saleCommissionC } from './sales.js';
 import { computeStats } from './stats.js';
 import { currentRange, rangeText, dateBar } from './period.js';
 import { niceDate, niceTime } from './dates.js';
@@ -67,7 +67,7 @@ export async function renderRecords(root) {
         h('small', { class: 'muted' }, when + (s.customer && sst !== 'paid' ? ' · ' + s.customer : '') + (sst === 'cancelled' ? ' · ' + R.state.cancelled : ''))),
       h('span', { class: 'sale-amts' },
         h('strong', { class: 'num sale-total' }, fmt(sst === 'cancelled' ? s.totalC : s.totalC - (s.returnedC || 0))),
-        s.method === 'qr' ? h('span', { class: 'tag qr' }, R.tagQr) : null,
+        s.orderType === 'deliv' ? h('span', { class: 'tag qr' }, s.platform || T.order.deliv) : s.method === 'qr' ? h('span', { class: 'tag qr' }, R.tagQr) : null,
         s.returnedC > 0 ? h('span', { class: 'tag refunded' }, R.refunded(fmt(s.returnedC))) : null,
         sst === 'partial' || sst === 'unpaid' ? h('span', { class: 'tag ' + sst }, R.state[sst] + ' ' + fmt(s.balanceC)) : null));
   });
@@ -126,6 +126,8 @@ function showSale(s, refresh) {
         s.method === 'qr'
           ? h('div', null, h('span', null, T.records.viaQr(s.via)), h('strong', { class: 'num' }, fmt(s.cashC)))
           : h('div', null, h('span', null, T.records.cash), h('strong', { class: 'num' }, fmt(s.cashC))),
+        s.orderType === 'deliv' ? h('div', { id: 'detail-comm' }, h('span', null, T.deliv.comm((s.commBp || 0) / 100)), h('strong', { class: 'num' }, '−' + fmt(saleCommissionC(s)))) : null,
+        s.orderType === 'deliv' ? h('div', { id: 'detail-net' }, h('span', null, T.deliv.net), h('strong', { class: 'num' }, fmt(s.totalC - (s.returnedC || 0) - saleCommissionC(s)))) : null,
         s.changeC > 0 ? h('div', null, h('span', null, T.records.change), h('strong', { class: 'num' }, fmt(s.changeC))) : null,
         s.customer ? h('div', null, h('span', null, T.records.debtor), h('strong', null, s.customer)) : null,
         s.customer ? h('div', null, h('span', null, T.records.paid), h('strong', { class: 'num' }, fmt(s.paidC))) : null,

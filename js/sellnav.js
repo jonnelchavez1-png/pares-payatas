@@ -3,12 +3,19 @@ import { h } from './ui.js';
 import { icon } from './icons.js';
 import { T } from './text.js';
 import { getMeta, setMeta } from './db.js';
+import { cleanDelivery } from './sales.js';
 
 // Mesa (eat first, pay later) is OFF by default: most stores here are pay-as-you-order. It always shows while a table is still open.
 let tablesFlag = false;
 export const tablesOn = () => tablesFlag;
 export async function loadTablesFlag() { try { tablesFlag = (await getMeta('useTables')) === true; } catch { tablesFlag = false; } }
 export async function setTablesFlag(v) { tablesFlag = v === true; await setMeta('useTables', tablesFlag); }
+
+// Delivery platforms the shop sells through, with the commission each one keeps: [{ name, bp }]. Saved on this device and in backups.
+let deliveryFlag = cleanDelivery(null);
+export const deliveryList = () => deliveryFlag;
+export async function loadDeliveryList() { try { deliveryFlag = cleanDelivery(await getMeta('delivery')); } catch { deliveryFlag = cleanDelivery(null); } }
+export async function setDeliveryList(list) { deliveryFlag = cleanDelivery(list); await setMeta('delivery', deliveryFlag); return deliveryFlag; }
 
 const PARTS = [['sell', 'sell'], ['tables', 'receipt'], ['cash', 'cash']];
 

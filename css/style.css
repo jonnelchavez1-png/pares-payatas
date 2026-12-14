@@ -1691,3 +1691,25 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .export-card h3 { margin: 0; font-size: 1rem; }
 .export-card p { margin: 0; }
 .export-card .btn { gap: 8px; }
+
+
+/* ================= DELIVERY (GrabFood, Foodpanda ...) ================= */
+.deliv-box { padding: var(--s2) 0; }
+.deliv-box .seg { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.pay .deliv-box .seg-btn { flex-direction: row; min-height: 52px; text-transform: none; letter-spacing: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.deliv-sum { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); padding: 2px var(--s3); background: var(--paper); }
+.deliv-sum .kv:first-child { border-top: 0; }
+.deliv-sum .kv.total { font-size: 1.125rem; }
+.deliv-sum .kv.total strong { color: var(--brand); }
+.deliv-card { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); margin-top: var(--s3); }
+.deliv-table { display: flex; flex-direction: column; }
+.deliv-row { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+.deliv-row.head { min-height: 30px; border-top: 0; font-size: .75rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .03em; }
+.deliv-row .r { text-align: right; }
+.deliv-row .deliv-name { font-weight: 700; overflow-wrap: anywhere; }
+.deliv-row.total { font-weight: 800; border-top: 2px solid var(--line); }
+.dv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; align-items: center; }
+.dv-pct { display: flex; align-items: center; gap: 6px; }
+.dv-pct input { min-width: 0; width: 100%; text-align: right; }
+@media (max-width: 380px) { .deliv-row { font-size: .8125rem; gap: 4px; } }
+.order-type.three { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }

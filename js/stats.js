@@ -3,10 +3,11 @@
 //
 //  Benta              = full value of the sales in the period − value of items returned in the period (void sales are left out)
 //  Natanggap na Pera  = money paid at the sale + utang payments received − money handed back (refunds and voids)
-//  Tinatayang Tubo    = Benta − puhunan (estimated cost) of the food sold
+//  Komisyon           = what the delivery platforms (GrabFood, Foodpanda ...) keep from delivery sales; it is NOT the shop's income
+//  Tinatayang Tubo    = Benta − puhunan (estimated cost) of the food sold − komisyon
 //  Netong Kita        = Tubo − gastos, EXCEPT Sangkap and Grocery (already inside the puhunan)
 //  A food with no puhunan is never treated as 0: the profit is "hindi kumpleto" instead.
-import { IN_FOOD_COST } from './sales.js';
+import { IN_FOOD_COST, commissionC, isDeliv } from './sales.js';
 
 // sales: sales dated in the period (any status)   refunds: refund events dated in the period
 // payments: utang payments received in the period  expenses: expenses dated in the period
@@ -42,6 +43,26 @@ export function computeStats({ sales = [], refunds = [], payments = [], expenses
     }
   }
   const salesC = soldC - returnedC;
+
+  // Delivery: each platform keeps a commission, worked out with the rate saved on the sale itself. A return gives back its share.
+  const platforms = new Map(); // name -> { name, count, salesC, commissionC }
+  const plat = (name) => {
+    if (!platforms.has(name)) platforms.set(name, { name, count: 0, salesC: 0, commissionC: 0 });
+    return platforms.get(name);
+  };
+  for (const s of live) {
+    if (!isDeliv(s)) continue;
+    const p = plat(s.platform || '—');
+    p.count += 1; p.salesC += s.totalC; p.commissionC += commissionC(s.totalC, s.commBp);
+  }
+  for (const r of returns) {
+    if (!r.platform) continue;
+    const p = plat(r.platform);
+    p.salesC -= r.valueC; p.commissionC -= commissionC(r.valueC, r.commBp);
+  }
+  const delivery = [...platforms.values()].sort((a, b) => b.salesC - a.salesC || a.name.localeCompare(b.name));
+  const deliverySalesC = delivery.reduce((n, p) => n + p.salesC, 0);
+  const commC = delivery.reduce((n, p) => n + p.commissionC, 0);
   const missing = new Set([...foods.values()].filter((f) => f.qty > 0 && f.unknownCostQty > 0).map((f) => f.name));
 
   const initialByTender = sales.reduce((a, s) => {
@@ -78,7 +99,7 @@ export function computeStats({ sales = [], refunds = [], payments = [], expenses
 
   const anyCostSet = menu.some((m) => m.costC != null);
   const complete = missing.size === 0;
-  const profitC = complete ? salesC - costC : null;
+  const profitC = complete ? salesC - costC - commC : null;
   const netC = complete ? profitC - expensesForNetC : null;
 
   const rows = [...foods.values()].filter((f) => f.qty !== 0 || f.salesC !== 0)
@@ -86,7 +107,7 @@ export function computeStats({ sales = [], refunds = [], payments = [], expenses
     .sort((a, b) => b.salesC - a.salesC || a.name.localeCompare(b.name));
 
   return {
-    salesC, cashC, qrC, cashOnlyC, unclassifiedC, returnedC, handedBackC: handedBack, refundCount: returns.length, voidCount, expensesC, expensesForNetC, profitC, netC, owedNowC,
+    salesC, commissionC: commC, deliverySalesC, delivery, cashC, qrC, cashOnlyC, unclassifiedC, returnedC, handedBackC: handedBack, refundCount: returns.length, voidCount, expensesC, expensesForNetC, profitC, netC, owedNowC,
     count: live.length, items, rows,
     complete, anyCostSet, missing: [...missing].sort(),
     noSalesYet: live.length === 0 && returns.length === 0,
