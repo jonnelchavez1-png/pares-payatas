@@ -1,0 +1,18 @@
+import os
+from playwright.sync_api import sync_playwright
+U=os.environ.get('BASE','http://localhost:8801/'); ok=[]
+def chk(n,c): ok.append(c); print('PASS' if c else 'FAIL',n)
+with sync_playwright() as p:
+    b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844}); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(U); pg.wait_for_selector('#sign-in'); pg.click('#sign-in'); pg.wait_for_selector('#login-box .keypad'); pg.wait_for_timeout(300)
+    for _ in range(2):
+        for d in '1357': pg.keyboard.press(d)
+        pg.wait_for_timeout(700)
+    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('#home',state='detached'); pg.wait_for_selector('.food')
+    pg.click('.tab[data-tab="settings"]'); pg.wait_for_selector('#sec-store'); pg.click('#sec-store summary'); pg.click('#use-tables'); pg.wait_for_timeout(500)
+    print('label:', pg.inner_text('#sec-store summary').replace('\n',' | '))
+    pg.click('.tab[data-tab="sell"]'); pg.wait_for_timeout(500)
+    chk('tab visible after toggle on', pg.locator('a[data-view="tables"]').count()==1)
+    pg.reload(); pg.wait_for_selector('.food'); pg.wait_for_timeout(500)
+    chk('flag persists after reload', pg.locator('a[data-view="tables"]').count()==1)
+    chk('no errors', not errs)

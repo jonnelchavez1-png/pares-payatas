@@ -101,6 +101,11 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.11.1
+- Inayos: sa Filipino mode, blangko ang dalawang linya sa ilalim ng pangalan sa login screen. Kumpleto na ang text.
+- Bago: `privacy.html` (Privacy Policy, English at Filipino) na gumagana rin offline.
+- Bago sa repo para sa mga developer: `tests/` (unit at browser tests), `npm test`, GitHub Actions (`.github/workflows/ci.yml`), `docs/ARCHITECTURE.md` at `docs/STORES.md`.
+
 ## 3.11.0
 **Senior / PWD discount (20%)**:
 - Sa **Bayad** may bagong **Discount** na pili: Wala, Senior, o PWD. Awtomatikong bumababa ang babayaran. Kung isang tao lang ang Senior/PWD sa grupo, ilagay ang halaga ng order niya sa "Halaga ng order ng Senior/PWD"; ang iwanang blangko ay buong order. May lalagyan din para sa ID no. o pangalan (puwede wala).

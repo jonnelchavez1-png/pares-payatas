@@ -1,0 +1,10 @@
+/* Plain pages (privacy). Same colours as the app, no scripts. */
+:root { --bg: #fff; --ink: #1d1612; --soft: #5c4d44; --brand: #a3330f; --line: #e6dcd5; }
+@media (prefers-color-scheme: dark) { :root { --bg: #120d0a; --ink: #f3ebe5; --soft: #bfaea3; --brand: #ff8a5c; --line: #3a2d26; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 42rem; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 8px 0 4px; color: var(--brand); }
+h2 { font-size: 1.2rem; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+p, li { color: var(--ink); } .soft { color: var(--soft); font-size: .9rem; }
+a { color: var(--brand); } ul { padding-left: 1.25rem; }
+nav { display: flex; gap: 16px; margin: 12px 0 8px; }

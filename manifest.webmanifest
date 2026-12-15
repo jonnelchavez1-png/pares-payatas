@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Pares Payatas",
   "short_name": "Pares Payatas",
-  "description": "Order at benta ng Pares Payatas",
+  "description": "Offline na bentahan, resibo, kaha at ulat para sa paresan at maliliit na kainan.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -28,5 +28,12 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "lang": "fil",
+  "dir": "ltr",
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
   ]
 }

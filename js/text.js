@@ -560,7 +560,7 @@ export const FIL = {
   },
 
   home: {
-    tagline: 'Araw-araw mong babalikan!', back: 'Bumalik',
+    subtitle: 'Pares · Bulalo Pata · Mami', tagline: 'Araw-araw mong babalikan!', subtag: 'Lutong sulit, mainit ang sabaw, at presyong pang-masa.', back: 'Bumalik',
     morning: 'Magandang umaga', afternoon: 'Magandang hapon', evening: 'Magandang gabi', welcome: 'Maligayang pagdating',
     signIn: 'Mag-sign in',
     enterHint: 'Ilagay ang 4 na numero (PIN) para makapasok.',
