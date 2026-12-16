@@ -4,7 +4,7 @@ import { h, openSheet, closeTopSheet, toast } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
 import { getMenu, adjustStock, setSoldOut, setMenuHidden, addStarterItems, setLowAt } from './db.js';
-import { FOOD_CATS, CAT_ICONS, foodState, lowLimit, LOW_STOCK } from './sales.js';
+import { FOOD_CATS, CAT_ICONS, foodState, lowLimit, LOW_STOCK, effectiveMenu, isCombo } from './sales.js';
 import { openFoodEditor } from './menu.js';
 import { productPhoto } from './product-images.js';
 import { requirePin } from './pin.js';
@@ -20,7 +20,7 @@ function productLabel(name) {
 
 export async function renderFoods(root) {
   const refresh = () => renderFoods(root);
-  const menu = await getMenu();
+  const menu = effectiveMenu(await getMenu()); // a combo shows the stock and cost that follow from its parts
   const usedCats = FOOD_CATS.filter((c) => menu.some((m) => m.cat === c));
   if (catFilter !== 'all' && !usedCats.includes(catFilter)) catFilter = 'all';
   const list = h('div', { class: 'menu-list' });
@@ -60,9 +60,9 @@ export async function renderFoods(root) {
     openSheet(
       h('div', { class: 'sheet-body stack', id: 'food-actions' },
         h('div', { class: 'row between' }, h('h2', null, m.name), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.menu.close)),
-        h('div', { class: 'row wrap tags' }, stockTag(m), m.hidden ? h('span', { class: 'tag partial' }, T.menu.hiddenTag) : null),
+        h('div', { class: 'row wrap tags' }, isCombo(m) ? h('span', { class: 'tag soft' }, T.combo.tag) : null, stockTag(m), m.hidden ? h('span', { class: 'tag partial' }, T.menu.hiddenTag) : null),
         h('p', { class: 'muted num' }, fmt(m.priceC) + ' · ' + (m.costC == null ? T.menu.noCost : T.menu.costShort(fmt(m.costC)))),
-        h('button', { class: 'btn big wide', type: 'button', 'data-act': 'stock', onclick: () => then(() => openStock(m, refresh)) }, T.foods.stockBtn),
+        isCombo(m) ? h('p', { class: 'muted', id: 'combo-parts' }, T.combo.has(m.parts.map((p) => (menu.find((f) => f.id === p.id) || { name: '?' }).name + (p.qty > 1 ? ' ×' + p.qty : '')).join(' + '))) : h('button', { class: 'btn big wide', type: 'button', 'data-act': 'stock', onclick: () => then(() => openStock(m, refresh)) }, T.foods.stockBtn),
         m.stock === 0 ? null : h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'out', onclick: async () => { await toggleOut(m); closeTopSheet(); } }, m.soldOut ? T.foods.backBtn : T.foods.outBtn),
         h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'visibility', onclick: async () => { await toggleHidden(m); closeTopSheet(); } }, m.hidden ? T.foods.showInSell : T.foods.hideFromSell),
         h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'edit', onclick: async () => { if (await requirePin()) then(() => openFoodEditor(m, refresh)); } }, T.foods.edit)),
@@ -82,7 +82,7 @@ export async function renderFoods(root) {
         h('span', { class: 'menu-main' },
           h('strong', null, label.name, label.variant ? h('small', { class: 'product-variant' }, ' ' + label.variant) : null),
           h('span', { class: 'num menu-price' }, fmt(m.priceC) + (m.hidden ? ' · ' + T.menu.hiddenTag : ''))),
-        m.stock == null && foodState(m) !== 'out' ? null : stockTag(m),
+        m.stock == null && foodState(m) !== 'out' ? (isCombo(m) ? h('span', { class: 'tag soft' }, T.combo.tag) : null) : stockTag(m),
         icon('chevron', 18));
     }) : [h('p', { class: 'empty-state' }, menu.length ? T.foods.noMatch : T.foods.none)]));
   }

@@ -712,6 +712,13 @@ export const EN = {
     baseLabel: 'Senior/PWD part of the order', basePh: 'Whole order (blank)', idLabel: 'ID no. or name (optional)', idPh: 'ID no. or name', idShort: (id) => `ID: ${id}`,
     given: 'Discount (Senior/PWD)', givenHint: (n) => `${n} sale(s). Already taken off Sales.`,
   },
+  combo: {
+    tag: 'Combo', toggle: 'Combo: several foods for one price', toggleUsed: 'Combo (not possible: this food is part of another combo)',
+    partsLabel: 'What is in the combo?', partsHint: (n) => `Tap + on each food (up to ${n}). Each one's stock goes down when the combo is sold.`,
+    cost: (c) => `Combo cost (automatic): ${c}`, costUnknown: 'Cost is not complete yet: give every food inside a cost.',
+    needParts: 'Pick at least two foods (or one food with a count of two or more).', tooMany: (n) => `At most ${n} foods in one combo.`,
+    badParts: 'A food in the combo is gone or is a combo itself. Pick again.', has: (list) => `Contains: ${list}`,
+  },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',

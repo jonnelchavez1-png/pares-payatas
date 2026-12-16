@@ -387,6 +387,13 @@ const MORE = {
     baseLabel: 'Halaga ng order ng Senior/PWD', basePh: 'Buong order (blangko)', idLabel: 'ID no. o pangalan (optional)', idPh: 'ID no. o pangalan', idShort: (id) => `ID: ${id}`,
     given: 'Discount (Senior/PWD)', givenHint: (n) => `${n} benta. Bawas na ito sa Benta.`,
   },
+  combo: {
+    tag: 'Combo', toggle: 'Combo: ilang putahe sa isang presyo', toggleUsed: 'Combo (hindi puwede: part na ito ng ibang combo)',
+    partsLabel: 'Ano ang laman ng combo?', partsHint: (n) => `Tap ang + sa bawat putahe (hanggang ${n}). Ibabawas ang stock ng bawat isa kapag nabenta.`,
+    cost: (c) => `Puhunan ng combo (auto): ${c}`, costUnknown: 'Hindi pa kumpleto ang puhunan: lagyan ng puhunan ang bawat putahe sa loob.',
+    needParts: 'Pumili ng kahit dalawang putahe (o isang putahe na dalawa o higit pa ang bilang).', tooMany: (n) => `Hanggang ${n} putahe lang sa isang combo.`,
+    badParts: 'May putahe sa combo na wala na o combo rin. Pumili ulit.', has: (list) => `Laman: ${list}`,
+  },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',

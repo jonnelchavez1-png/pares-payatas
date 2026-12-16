@@ -12,7 +12,7 @@
 // Version 2 upgrade: sales saved by version 1 get the new fields filled in; nothing is lost.
 
 import { cleanPhoto } from './photo.js';
-import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES } from './sales.js';
+import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo } from './sales.js';
 import { isYmd } from './dates.js';
 import { DATA_STORES, SAVED_META } from './backup.js';
 import { FOOD_CATS, guessCat } from './sales.js';
@@ -274,7 +274,7 @@ const cleanNote = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').
 const cleanTag = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, 30);
 const sumC = (items) => items.reduce((n, i) => n + i.priceC * i.qty, 0);
 const cleanItems = (items) => items.filter((i) => Number.isInteger(i.qty) && i.qty > 0)
-  .map((i) => ({ id: i.id, name: i.name, priceC: i.priceC, costC: i.costC ?? null, qty: i.qty, note: cleanNote(i.note) }));
+  .map((i) => ({ id: i.id, name: i.name, priceC: i.priceC, costC: i.costC ?? null, qty: i.qty, note: cleanNote(i.note), ...(cleanParts(i.parts) ? { parts: cleanParts(i.parts) } : {}) }));
 
 // One line per food. A food ordered again keeps its first price; both notes are kept.
 function mergeItems(base, extra) {
@@ -392,7 +392,12 @@ export function saveShift(row) {
 async function takeStock(menu, items) {
   const short = [];
   const rows = [];
-  for (const it of items) {
+  for (const it of items) { // a combo that the owner marked "Ubos na" itself is also refused
+    if (!cleanParts(it.parts)) continue;
+    const row = await rq(menu.get(it.id));
+    if (row && row.soldOut) short.push({ name: row.name, left: 0 });
+  }
+  for (const it of stockLines(items.map((i) => ({ ...i, parts: cleanParts(i.parts) })))) { // a combo takes the stock of each of its parts
     const row = await rq(menu.get(it.id));
     if (!row) continue; // food was removed from the menu: the sale still goes through
     const m = upgradeMenuItem(row);
@@ -406,7 +411,7 @@ async function takeStock(menu, items) {
 
 // Gives stock back (void, or a refund the owner chose to put back). Foods that are no longer counted or no longer exist are skipped.
 async function giveStock(menu, lines) {
-  for (const it of lines) {
+  for (const it of stockLines(lines.map((i) => ({ ...i, parts: cleanParts(i.parts) })))) {
     const row = await rq(menu.get(it.id));
     if (!row) continue;
     const m = upgradeMenuItem(row);
@@ -779,7 +784,8 @@ function cleanMenuItem(m) {
   if (m.stock !== undefined && m.stock !== null && (!Number.isInteger(m.stock) || m.stock < 0 || m.stock > MAX_STOCK)) throw new Error('BAD_STOCK');
   if (m.lowAt != null && (!Number.isInteger(m.lowAt) || m.lowAt < 0 || m.lowAt > MAX_STOCK)) throw new Error('BAD_STOCK');
   const cat = FOOD_CATS.includes(m.cat) ? m.cat : guessCat(name);
-  return { id: m.id, name, priceC: m.priceC, costC: m.costC ?? null, hidden: !!m.hidden, sort: m.sort, cat, stock: m.stock, lowAt: m.lowAt, soldOut: !!m.soldOut, photo: cleanPhoto(m.photo) };
+  const parts = cleanParts(m.parts, m.id); // a combo: its cost and stock come from its parts, so none are kept on the combo itself
+  return { id: m.id, name, priceC: m.priceC, costC: parts ? null : m.costC ?? null, hidden: !!m.hidden, sort: m.sort, cat, stock: parts ? null : m.stock, lowAt: parts ? null : m.lowAt, soldOut: !!m.soldOut, photo: cleanPhoto(m.photo), ...(parts ? { parts } : {}) };
 }
 
 export function saveMenuItem(m) {
@@ -788,6 +794,11 @@ export function saveMenuItem(m) {
     const row = cleanMenuItem(m);
     const all = await rq(store.getAll());
     if (all.some((x) => x.id !== row.id && x.name.toLowerCase() === row.name.toLowerCase())) throw new Error('DUP_NAME');
+    if (row.parts) { // every part must be an existing food that is not a combo itself (no combo inside a combo), and a combo with parts must have at least 2 pieces in all
+      const bad = row.parts.some((p) => { const f = all.find((x) => x.id === p.id); return !f || isCombo(f); });
+      if (bad || (row.parts.length === 1 && row.parts[0].qty < 2)) throw new Error('BAD_PARTS');
+    }
+    if (row.parts && all.some((x) => x.id !== row.id && isCombo(x) && x.parts.some((p) => p.id === row.id))) throw new Error('BAD_PARTS'); // a food used inside a combo cannot become a combo
     if (!all.some((x) => x.id === row.id)) row.sort = Math.max(0, ...all.map((x) => x.sort)) + 1; // new items go to the end
     else if (row.sort == null) row.sort = all.find((x) => x.id === row.id).sort;
     const old = all.find((x) => x.id === row.id);

@@ -97,3 +97,42 @@ test('returns: bad requests are refused', () => {
   assert.throws(() => planReturn(sale(), [{ id: 'a', qty: 1 }, { id: 'a', qty: 1 }]), /BAD_QTY/);
   assert.equal(returnedQty(sale(), 'a'), 0);
 });
+
+// ---------- combos ----------
+import { cleanParts, isCombo, comboCostC, effectiveMenu, stockLines } from '../../js/sales.js';
+
+test('combo: parts are cleaned to a short safe list', () => {
+  assert.deepEqual(cleanParts([{ id: 'a', qty: 1 }, { id: 'a', qty: 2 }, { id: 'b', qty: 2 }, { id: 'self', qty: 1 }, { id: 'c', qty: 0 }, { id: 'd', qty: 99 }, null, { qty: 1 }], 'self'), [{ id: 'a', qty: 1 }, { id: 'b', qty: 2 }]);
+  assert.equal(cleanParts([]), null);
+  assert.equal(cleanParts('x'), null);
+  assert.equal(cleanParts(Array.from({ length: 12 }, (_, i) => ({ id: 'p' + i, qty: 1 }))).length, 6);
+  assert.equal(isCombo({ parts: [{ id: 'a', qty: 1 }] }), true);
+  assert.equal(isCombo({ parts: [] }), false);
+});
+
+const food = (id, stock, costC, over = {}) => ({ id, name: id, priceC: 5000, costC, stock, soldOut: false, ...over });
+test('combo: cost is the sum of the parts, and unknown when any part has no cost', () => {
+  const byId = new Map([food('a', 5, 3000), food('b', 3, 1000), food('c', null, null)].map((f) => [f.id, f]));
+  assert.equal(comboCostC({ parts: [{ id: 'a', qty: 1 }, { id: 'b', qty: 2 }] }, byId), 5000);
+  assert.equal(comboCostC({ parts: [{ id: 'a', qty: 1 }, { id: 'c', qty: 1 }] }, byId), null);
+  assert.equal(comboCostC({ parts: [{ id: 'zzz', qty: 1 }] }, byId), null);
+});
+
+test('combo: how many are left follows the scarcest part; sold out when any part is', () => {
+  const menu = [food('a', 5, 3000), food('b', 3, 1000), food('r', null, 500), { ...food('combo', null, null), priceC: 9000, parts: [{ id: 'a', qty: 2 }, { id: 'b', qty: 1 }, { id: 'r', qty: 1 }] }];
+  const c = effectiveMenu(menu).find((m) => m.id === 'combo');
+  assert.equal(c.stock, 2); // a: floor(5/2) = 2, b: 3
+  assert.equal(c.costC, 7500); // 2 x 3000 + 1000 + 500
+  assert.equal(c.soldOut, false);
+  const out = effectiveMenu([food('a', 1, 3000), { ...food('combo', null, null), parts: [{ id: 'a', qty: 2 }] }]).find((m) => m.id === 'combo');
+  assert.equal(out.soldOut, true);
+  const gone = effectiveMenu([{ ...food('combo', null, null), parts: [{ id: 'nope', qty: 1 }] }])[0];
+  assert.equal(gone.soldOut, true);
+  const uncounted = effectiveMenu([food('a', null, 1), { ...food('combo', null, null), parts: [{ id: 'a', qty: 2 }] }]).find((m) => m.id === 'combo');
+  assert.equal(uncounted.stock, null);
+});
+
+test('combo: a sale line becomes the stock of its parts, added together with plain lines', () => {
+  const lines = [{ id: 'combo', qty: 2, parts: [{ id: 'a', qty: 1 }, { id: 'b', qty: 2 }] }, { id: 'a', qty: 3 }];
+  assert.deepEqual(stockLines(lines).sort((x, y) => x.id.localeCompare(y.id)), [{ id: 'a', qty: 5 }, { id: 'b', qty: 4 }]);
+});

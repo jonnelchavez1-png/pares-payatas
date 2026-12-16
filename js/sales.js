@@ -71,7 +71,7 @@ export function planReturn(sale, picks) {
     if (!item) throw new Error('NOT_IN_SALE');
     if (!Number.isInteger(p.qty) || p.qty <= 0) throw new Error('BAD_QTY');
     if (p.qty > item.qty - returnedQty(sale, p.id)) throw new Error('TOO_MANY');
-    lines.push({ id: item.id, name: item.name, priceC: item.priceC, costC: item.costC ?? null, qty: p.qty });
+    lines.push({ id: item.id, name: item.name, priceC: item.priceC, costC: item.costC ?? null, qty: p.qty, ...(item.parts ? { parts: item.parts } : {}) });
     valueC += item.priceC * p.qty;
     if (item.costC == null) costKnown = false; else costC += item.costC * p.qty;
   }
@@ -176,3 +176,53 @@ export const DISC_TYPES = ['senior', 'pwd'];
 // Discount on the part of the order that belongs to the Senior/PWD (base, in centavos).
 export const discountC = (baseC) => Math.round((baseC || 0) * DISCOUNT_BP / 10000);
 export const isDisc = (s) => !!s && DISC_TYPES.includes(s.discType) && s.discC > 0;
+
+// ---------- Combo (several foods sold together for one price) ----------
+// A combo is a menu item with parts: [{ id, qty }]. Its price is its own; its cost and "left" come from its parts, and a sale takes the
+// stock of every part. A sale line keeps a copy of the parts (so history and returns do not depend on later menu changes).
+export const MAX_PARTS = 6;
+export const MAX_PART_QTY = 20;
+export const isCombo = (m) => !!m && Array.isArray(m.parts) && m.parts.length > 0;
+// Whatever comes in becomes a short, safe list, or null when there is nothing usable. A combo cannot contain itself.
+export function cleanParts(parts, selfId = null) {
+  if (!Array.isArray(parts)) return null;
+  const out = [];
+  for (const p of parts.slice(0, MAX_PARTS)) {
+    if (!p || typeof p.id !== 'string' || !p.id || p.id === selfId || out.some((o) => o.id === p.id)) continue;
+    if (!Number.isInteger(p.qty) || p.qty < 1 || p.qty > MAX_PART_QTY) continue;
+    out.push({ id: p.id, qty: p.qty });
+  }
+  return out.length ? out : null;
+}
+// Cost of one combo = what its parts cost. null when any part is missing or has no cost yet (so profit shows "incomplete", never wrong).
+export function comboCostC(m, byId) {
+  let sum = 0;
+  for (const p of m.parts) {
+    const f = byId.get(p.id);
+    if (!f || f.costC == null) return null;
+    sum += f.costC * p.qty;
+  }
+  return sum;
+}
+// The menu as the Sell screen needs it: each combo gets the stock, sold-out flag and cost that follow from its parts.
+export function effectiveMenu(menu) {
+  const byId = new Map(menu.map((m) => [m.id, m]));
+  return menu.map((m) => {
+    if (!isCombo(m)) return m;
+    let left = null; let out = false;
+    for (const p of m.parts) {
+      const f = byId.get(p.id);
+      if (!f || isCombo(f) || f.soldOut || f.stock === 0 || (f.stock != null && f.stock < p.qty)) { out = true; continue; }
+      if (f.stock != null) { const n = Math.floor(f.stock / p.qty); left = left == null ? n : Math.min(left, n); }
+    }
+    return { ...m, costC: comboCostC(m, byId), soldOut: out || !!m.soldOut, stock: out ? 0 : left };
+  });
+}
+// Sale lines -> the foods whose stock really moves: a combo line becomes its parts. Same food from several lines is added together.
+export function stockLines(lines) {
+  const need = new Map();
+  for (const it of lines) {
+    for (const [id, qty] of isCombo(it) ? it.parts.map((p) => [p.id, p.qty * it.qty]) : [[it.id, it.qty]]) need.set(id, (need.get(id) || 0) + qty);
+  }
+  return [...need].map(([id, qty]) => ({ id, qty }));
+}

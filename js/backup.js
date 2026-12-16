@@ -1,9 +1,9 @@
 // Backup file: build it, check it, and know when a new one is due. No screens and no database here (so it is easy to test).
 // The PIN is NOT saved in a backup (the file may be shared by chat). Restore keeps the PIN of this device.
 
-import { cleanDelivery } from './sales.js';
+import { cleanDelivery, cleanParts } from './sales.js';
 
-export const APP_VERSION = '3.11.1';
+export const APP_VERSION = '3.12.0';
 export const BACKUP_APP = 'pares-payatas-pos';
 const OLD_APPS = ['grace-paresan-pos', 'marisa-paresan-pos']; // earlier names of this app: still restorable
 export const BACKUP_FORMAT = 1;
@@ -90,6 +90,7 @@ export function checkBackup(text) {
   if (bad(S.sales, (r) => Number.isInteger(r.no) && r.no > 0 && str(r.uid) && str(r.date) && Array.isArray(r.items) && num(r.totalC) && num(r.paidC) && num(r.balanceC)
     && r.items.every((i) => isObj(i) && str(i.name) && num(i.priceC) && num(i.qty)))) return { ok: false, why: 'sales' };
   if (bad(S.menu, (r) => str(r.id) && str(r.name) && num(r.priceC))) return { ok: false, why: 'menu' };
+  for (const r of S.menu) if ('parts' in r) { const c = cleanParts(r.parts, r.id); if (c) r.parts = c; else delete r.parts; } // a damaged combo becomes a normal food
   if (bad(S.expenses, (r) => str(r.id) && num(r.amountC) && str(r.date))) return { ok: false, why: 'expenses' };
   if (bad(S.customers, (r) => str(r.ckey) && str(r.name))) return { ok: false, why: 'customers' };
   if (bad(S.payments, (r) => str(r.uid) && num(r.amountC))) return { ok: false, why: 'payments' };

@@ -1723,3 +1723,12 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .disc-box { padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .disc-sum { display: flex; flex-direction: column; }
 .disc-sum .kv.total strong { color: var(--brand); }
+
+/* ================= COMBO ================= */
+.combo-box { padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.part-list { display: flex; flex-direction: column; max-height: 260px; overflow-y: auto; margin: var(--s2) 0; border-top: 1px solid var(--line); }
+.part-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 32px auto; align-items: center; gap: 8px; min-height: 48px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.part-row.on .part-name { font-weight: 800; color: var(--brand); }
+.part-name { overflow-wrap: anywhere; }
+.part-qty { text-align: center; font-weight: 800; }
+.part-row .btn.small { min-width: 44px; min-height: 40px; }

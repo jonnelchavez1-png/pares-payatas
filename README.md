@@ -101,6 +101,14 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.12.0
+**Combo** (ilang putahe sa isang presyo, hal. Pares + Inumin):
+- **Paninda > (putahe) > I-edit**: lagyan ng tsek ang **Combo**, pindutin ang **+** sa bawat putahe na kasama (hanggang 6, may bilang bawat isa), at ilagay ang presyo ng combo.
+- Ang **puhunan ng combo** ay kusang kinukuwenta mula sa puhunan ng mga laman. Kapag may putahe sa loob na walang puhunan, sinasabing hindi pa kumpleto, hindi maling tubo.
+- Kapag nabenta ang combo, **ibinabawas ang stock ng bawat laman**. Ang "natitira" ng combo ay sumusunod sa pinakakaunting laman; kapag may laman na ubos na, "Ubos na" din ang combo. Ibinabalik ang stock ng mga laman sa Void at sa Return na may restock.
+- Hindi puwedeng combo sa loob ng combo. Ang mga lumang benta ay hindi nagbabago, at nasa Backup ang mga combo.
+- Ang mga **add-ons** (dagdag kanin, itlog at iba pa) ay nasa kategoryang **Add-ons** na dati pa, kaya walang bago doon.
+
 ## 3.11.1
 - Inayos: sa Filipino mode, blangko ang dalawang linya sa ilalim ng pangalan sa login screen. Kumpleto na ang text.
 - Bago: `privacy.html` (Privacy Policy, English at Filipino) na gumagana rin offline.

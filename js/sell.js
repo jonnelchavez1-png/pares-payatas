@@ -6,7 +6,7 @@ import { h, toast, openSheet, closeTopSheet, confirmSheet } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
 import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts } from './db.js';
-import { FOOD_CATS, CAT_ICONS, foodState } from './sales.js';
+import { FOOD_CATS, CAT_ICONS, foodState, effectiveMenu, isCombo } from './sales.js';
 import { openPayment } from './pay.js';
 import { openHold, showSlipDone, newUid, stockMessage } from './orders.js';
 import { getQr } from './qr.js';
@@ -52,7 +52,7 @@ export async function renderSell(root) {
   const openOrders = orders.filter((o) => o.status === 'open');
   if (target && !openOrders.some((o) => o.id === target.id)) { target = null; extra.clear(); }
   const cart = target ? extra : draft;
-  const menu = rawMenu.filter((m) => !m.hidden).sort((a, b) => (a.sort || 0) - (b.sort || 0));
+  const menu = effectiveMenu(rawMenu).filter((m) => !m.hidden).sort((a, b) => (a.sort || 0) - (b.sort || 0));
   const byId = new Map(menu.map((m) => [m.id, m]));
   for (const [id, l] of [...cart]) { // the menu may have changed since the order was started
     const m = byId.get(id);
@@ -63,7 +63,7 @@ export async function renderSell(root) {
 
   const lines = () => [...cart].map(([id, l]) => ({ m: byId.get(id), qty: l.qty, note: l.note }));
   const total = () => lines().reduce((sum, l) => sum + l.m.priceC * l.qty, 0);
-  const items = () => lines().map(({ m, qty, note }) => ({ id: m.id, name: m.name, priceC: m.priceC, costC: m.costC ?? null, qty, ...(note ? { note } : {}) }));
+  const items = () => lines().map(({ m, qty, note }) => ({ id: m.id, name: m.name, priceC: m.priceC, costC: m.costC ?? null, qty, ...(isCombo(m) ? { parts: m.parts } : {}), ...(note ? { note } : {}) }));
 
   const catOf = (m) => (FOOD_CATS.includes(m.cat) ? m.cat : 'iba');
   const usedCats = FOOD_CATS.filter((c) => menu.some((m) => catOf(m) === c));
@@ -81,7 +81,7 @@ export async function renderSell(root) {
 
   function foodButton(m) {
     const state = foodState(m);
-    const note = state === 'out' ? T.sell.out : m.stock != null ? (state === 'low' ? T.sell.stockLow(m.stock) : T.sell.stockLeft(m.stock)) : '';
+    const note = state === 'out' ? T.sell.out : m.stock != null ? (state === 'low' ? T.sell.stockLow(m.stock) : T.sell.stockLeft(m.stock)) : isCombo(m) ? T.combo.tag : '';
     const cat = catOf(m);
     const photo = m.photo || productPhoto(m.name);
     return h('button', { class: 'food cat-' + cat + (photo ? ' has-photo' : '') + (state === 'out' ? ' out' : state === 'low' ? ' low' : ''), type: 'button', 'data-id': m.id, 'aria-disabled': state === 'out' ? 'true' : null, onclick: () => addFromMenu(m.id) },

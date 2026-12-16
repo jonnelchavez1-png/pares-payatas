@@ -34,6 +34,8 @@ text         text.js, text-en.js, text-taglish.js
 * **Delivery** (`orderType: 'deliv'`): `platform`, `commBp`. The commission rate is stored **on the sale**, so changing the rate later never changes history. A delivery sale never enters the cash drawer, has no utang and no table. Returns copy `platform` / `commBp`, so a return gives back its share of the commission.
 * **Senior/PWD discount**: `discType`, `discC`, `grossC`, `discBaseC`, `discId`. `saveSale` re-computes the discount from the items and refuses a total that does not match (`BAD_AMOUNT`). A return is worth the same share of what was paid, and the last piece returns exactly what is left, so centavos always add up.
 
+* **Combo**: a menu item with `parts: [{ id, qty }]`. Cost and "left" are derived (`effectiveMenu` in `sales.js`), and a sale line keeps a copy of `parts`, so `takeStock` / `giveStock` move the stock of the parts and history never depends on later menu changes. No combo inside a combo.
+
 ## Where the numbers on the Buod screen come from
 
 `stats.js → computeStats` (pure): Sales = sold − returned. Profit = Sales − food cost − delivery commission. Net = Profit − expenses. The Senior/PWD discount is already out of `totalC`, so it is only *reported* (not subtracted again). If any food has no cost, profit is shown as incomplete instead of a wrong number.
