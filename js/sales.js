@@ -172,9 +172,17 @@ export const saleCommissionC = (s) => (isDeliv(s)
 
 // ---------- Senior / PWD discount (20%, by law) ----------
 export const DISCOUNT_BP = 2000;
-export const DISC_TYPES = ['senior', 'pwd'];
+export const DISC_TYPES = ['senior', 'pwd', 'promo'];
 // Discount on the part of the order that belongs to the Senior/PWD (base, in centavos).
 export const discountC = (baseC) => Math.round((baseC || 0) * DISCOUNT_BP / 10000);
+// Promo / voucher / owner's own discount on the WHOLE order: a percent (basis points, 1..9900) or a fixed peso amount (centavos).
+// 0 when the value is not usable or would make the order free. Senior/PWD stay at 20%.
+export const PROMO_MODES = ['pct', 'flat'];
+export function promoC(grossC, mode, val) {
+  if (!Number.isInteger(grossC) || grossC <= 0 || !Number.isInteger(val) || val <= 0) return 0;
+  const d = mode === 'pct' ? (val <= 9900 ? Math.round(grossC * val / 10000) : 0) : mode === 'flat' ? val : 0;
+  return d > 0 && d < grossC ? d : 0;
+}
 export const isDisc = (s) => !!s && DISC_TYPES.includes(s.discType) && s.discC > 0;
 
 // ---------- Combo (several foods sold together for one price) ----------

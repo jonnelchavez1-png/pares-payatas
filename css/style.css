@@ -1741,3 +1741,7 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .cashier-chips .chip { min-height: 40px; flex: 0 0 auto; }
 .cashier-table .deliv-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, .6fr) minmax(0, 1fr); }
 #cashier-settings .text-input + .text-input { margin-top: 8px; }
+
+/* ----- Promo / voucher discount ----- */
+.promo-line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+.promo-line .seg-btn { min-width: 52px; }

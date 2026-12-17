@@ -268,12 +268,12 @@ export async function renderSell(root) {
     let customers = [];
     try { customers = await getCustomers(); } catch { /* suggestions are optional */ }
     const qr = await getQr(); // null when the owner has not saved a QR
-    openPayment(totalC, async ({ cashC, customer, phone, method, via, orderType, tag, platform, commBp, discType, discBaseC, discId, dueC }, { show }) => {
+    openPayment(totalC, async ({ cashC, customer, phone, method, via, orderType, tag, platform, commBp, discType, discBaseC, discMode, discVal, discId, dueC }, { show }) => {
       const ts = Date.now();
       const { date, time } = localParts(ts);
       let res;
       try {
-        res = await saveSale({ uid, ts, date, time, items: sold, totalC: dueC || totalC, cashC, customer, phone, method, via, orderType, tag, platform, commBp, discType, discBaseC, discId, cashier: currentCashier(), status: 'ok' });
+        res = await saveSale({ uid, ts, date, time, items: sold, totalC: dueC || totalC, cashC, customer, phone, method, via, orderType, tag, platform, commBp, discType, discBaseC, discMode, discVal, discId, cashier: currentCashier(), status: 'ok' });
       } catch (e) {
         if (e && e.message === 'OUT_OF_STOCK') { // someone else sold the last portions: nothing was saved
           closeTopSheet();
@@ -286,7 +286,7 @@ export async function renderSell(root) {
       emptyCart();
       redraw(); // stock numbers changed
       if (res.duplicate) { closeTopSheet(); return; }
-      show(saleDoneNode(res, { totalC: dueC || totalC, cashC, method, platform, commBp, discC: discType ? totalC - (dueC || totalC) : 0, discType })); // the "saved" window: big sukli, print, DONE
+      show(saleDoneNode(res, { totalC: dueC || totalC, cashC, method, platform, commBp, discC: discType ? totalC - (dueC || totalC) : 0, discType, discMode, discVal })); // the "saved" window: big sukli, print, DONE
       autoPrint(res.no); // only when turned on in Setting > Printer; a printing problem never undoes the sale
     }, { customers, qr, platforms: deliveryList(), discount: true });
   }

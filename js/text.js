@@ -778,9 +778,11 @@ export const FIL = {
   },
   disc: {
     label: 'Diskwento', none: 'Wala', senior: 'Senior', pwd: 'PWD',
-    line: (t) => `Diskwento ${t === 'pwd' ? 'PWD' : 'Senior'} (20%)`, pays: 'Babayaran', subtotal: 'Subtotal',
+    line: (t, m, v) => t === 'promo' ? `Promo (${m === 'flat' ? '₱' + (v % 100 ? (v / 100).toFixed(2) : v / 100) : v / 100 + '%'})` : `Diskwento ${t === 'pwd' ? 'PWD' : 'Senior'} (20%)`, pays: 'Babayaran', subtotal: 'Subtotal',
     baseLabel: 'Halaga ng order ng Senior/PWD', basePh: 'Buong order (blangko)', idLabel: 'ID no. o pangalan (puwede wala)', idPh: 'ID no. o pangalan', idShort: (id) => `ID: ${id}`,
-    given: 'Diskwento (Senior/PWD)', givenHint: (n) => `${n} benta. Bawas na ito sa Benta.`,
+    promo: 'Promo', promoPct: '%', promoFlat: '₱', promoValLabel: 'Laki ng diskwento sa buong order', promoPhPct: 'hal. 10', promoPhFlat: 'hal. 50',
+    promoIdLabel: 'Pangalan ng promo o voucher code (puwede wala)', promoIdPh: 'hal. PASKO10', promoNeed: 'Ilagay ang diskwento para magamit ito.',
+    given: 'Diskwento (Senior/PWD/Promo)', givenHint: (n) => `${n} benta. Bawas na ito sa Benta.`,
   },
   combo: {
     tag: 'Combo', toggle: 'Combo: ilang putahe sa isang presyo', toggleUsed: 'Combo (hindi puwede: bahagi na ito ng ibang combo)',

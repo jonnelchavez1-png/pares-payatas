@@ -58,7 +58,7 @@ export function salesToCsv(sales, refunds = []) {
       t.net.cash, t.net.qr, t.net.other];
     const method = s.method === 'qr' ? (s.via ? 'Online ' + s.via : 'Online') : s.method === 'cash' ? 'Cash' : 'Unclassified / Legacy';
     const type = s.orderType === 'take' ? T.order.take : s.orderType === 'dine' ? T.order.dine : s.orderType === 'deliv' ? T.order.deliv : '';
-    return [...base.map(safeCell), ...pesos(amounts).split(','), safeCell(method), safeCell(type), safeCell(s.tag || ''), s.q || '', safeCell(s.orderType === 'deliv' ? s.platform || '' : ''), s.orderType === 'deliv' ? plain(saleCommissionC(s)) : '', isDisc(s) ? plain(s.discC) : '', isDisc(s) ? (s.discType === 'pwd' ? 'PWD' : 'Senior') : '', safeCell(isDisc(s) ? s.discId || '' : ''), safeCell(s.cashier || '')].join(',');
+    return [...base.map(safeCell), ...pesos(amounts).split(','), safeCell(method), safeCell(type), safeCell(s.tag || ''), s.q || '', safeCell(s.orderType === 'deliv' ? s.platform || '' : ''), s.orderType === 'deliv' ? plain(saleCommissionC(s)) : '', isDisc(s) ? plain(s.discC) : '', isDisc(s) ? (s.discType === 'pwd' ? 'PWD' : s.discType === 'promo' ? 'Promo' : 'Senior') : '', safeCell(isDisc(s) ? s.discId || '' : ''), safeCell(s.cashier || '')].join(',');
   }));
 }
 

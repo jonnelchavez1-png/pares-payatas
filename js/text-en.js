@@ -708,9 +708,11 @@ export const EN = {
   },
   disc: {
     label: 'Discount', none: 'None', senior: 'Senior', pwd: 'PWD',
-    line: (t) => `${t === 'pwd' ? 'PWD' : 'Senior'} discount (20%)`, pays: 'To pay', subtotal: 'Subtotal',
+    line: (t, m, v) => t === 'promo' ? `Promo (${m === 'flat' ? '₱' + (v % 100 ? (v / 100).toFixed(2) : v / 100) : v / 100 + '%'})` : `${t === 'pwd' ? 'PWD' : 'Senior'} discount (20%)`, pays: 'To pay', subtotal: 'Subtotal',
     baseLabel: 'Senior/PWD part of the order', basePh: 'Whole order (blank)', idLabel: 'ID no. or name (optional)', idPh: 'ID no. or name', idShort: (id) => `ID: ${id}`,
-    given: 'Discount (Senior/PWD)', givenHint: (n) => `${n} sale(s). Already taken off Sales.`,
+    promo: 'Promo', promoPct: '%', promoFlat: '₱', promoValLabel: 'Discount on the whole order', promoPhPct: 'e.g. 10', promoPhFlat: 'e.g. 50',
+    promoIdLabel: 'Promo name or voucher code (optional)', promoIdPh: 'e.g. XMAS10', promoNeed: 'Enter the discount to use it.',
+    given: 'Discounts (Senior/PWD/Promo)', givenHint: (n) => `${n} sale(s). Already taken off Sales.`,
   },
   combo: {
     tag: 'Combo', toggle: 'Combo: several foods for one price', toggleUsed: 'Combo (not possible: this food is part of another combo)',

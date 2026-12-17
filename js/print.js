@@ -78,7 +78,7 @@ export function receiptNode(sale, cfg) {
     hr(),
     sale.items.map((i) => [line(`${i.qty} × ${i.name}`, fmt(i.priceC * i.qty)), i.note ? h('div', { class: 'rc-note' }, i.note) : null]),
     hr(),
-    isDisc(sale) ? [line(T.disc.subtotal, fmt(sale.grossC)), line(T.disc.line(sale.discType), '−' + fmt(sale.discC)), sale.discId ? h('div', { class: 'rc-note' }, T.disc.idShort(sale.discId)) : null] : null,
+    isDisc(sale) ? [line(T.disc.subtotal, fmt(sale.grossC)), line(T.disc.line(sale.discType, sale.discMode, sale.discVal), '−' + fmt(sale.discC)), sale.discId ? h('div', { class: 'rc-note' }, T.disc.idShort(sale.discId)) : null] : null,
     line(T.print.total, fmt(sale.totalC), 'rc-big'),
     line(T.print.method, saleMethodText(sale)),
     sale.returnedC > 0 ? line(T.print.returned, '−' + fmt(sale.returnedC)) : null,

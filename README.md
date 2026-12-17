@@ -101,6 +101,12 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.14.0
+**Promo / voucher na diskwento** sa Bayad screen:
+- Sa tabi ng Senior at PWD, may bagong **Promo**. Pumili ng **%** o **₱**, ilagay ang halaga, at (kung gusto) ang pangalan ng promo o voucher code. Sa buong order ito ina-apply.
+- Hindi puwedeng gawing libre ang buong order. Hindi ito available sa Delivery at sa Mesa (tulad ng Senior/PWD).
+- Lalabas sa resibo, Records, CSV (Uri ng Diskwento = Promo) at sa Buod bilang bahagi ng "Diskwento". Ang return ay proporsyonal sa binayaran, gaya ng Senior/PWD.
+
 ## 3.13.0
 **Kahera sa bawat benta** (walang login, pangalan lang para sa pananagutan):
 - **Settings > Mga kahera**: ilagay ang pangalan ng mga nasa kaha (hanggang 8). Iwanang blangko para alisin.

@@ -147,3 +147,18 @@ test('cashier names: cleaned, unique, at most 8', async () => {
   assert.equal(cleanCashiers(Array.from({ length: 20 }, (_, i) => 'N' + i)).length, 8);
   assert.deepEqual(cleanCashiers('nope'), []);
 });
+
+test('promo discount: percent or peso amount off the whole order, never free', async () => {
+  const { promoC, isDisc, DISC_TYPES } = await import('../../js/sales.js');
+  assert.ok(DISC_TYPES.includes('promo'));
+  assert.equal(promoC(20000, 'pct', 1000), 2000);       // 10%
+  assert.equal(promoC(9900, 'pct', 1250), 1238);        // rounds to the centavo
+  assert.equal(promoC(20000, 'flat', 5000), 5000);      // P50 off
+  assert.equal(promoC(20000, 'flat', 20000), 0);        // would be free
+  assert.equal(promoC(20000, 'pct', 10000), 0);         // 100%
+  assert.equal(promoC(20000, 'pct', 0), 0);
+  assert.equal(promoC(20000, 'x', 500), 0);
+  assert.equal(promoC(20000, 'flat', 1.5), 0);
+  assert.equal(promoC(0, 'flat', 100), 0);
+  assert.equal(isDisc({ discType: 'promo', discC: 2000 }), true);
+});

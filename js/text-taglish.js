@@ -383,9 +383,10 @@ const MORE = {
   },
   disc: {
     label: 'Discount', none: 'Wala', senior: 'Senior', pwd: 'PWD',
-    line: (t) => `${t === 'pwd' ? 'PWD' : 'Senior'} discount (20%)`, pays: 'Babayaran', subtotal: 'Subtotal',
+    line: (t, m, v) => t === 'promo' ? `Promo (${m === 'flat' ? '₱' + (v % 100 ? (v / 100).toFixed(2) : v / 100) : v / 100 + '%'})` : `${t === 'pwd' ? 'PWD' : 'Senior'} discount (20%)`, pays: 'Babayaran', subtotal: 'Subtotal',
     baseLabel: 'Halaga ng order ng Senior/PWD', basePh: 'Buong order (blangko)', idLabel: 'ID no. o pangalan (optional)', idPh: 'ID no. o pangalan', idShort: (id) => `ID: ${id}`,
-    given: 'Discount (Senior/PWD)', givenHint: (n) => `${n} benta. Bawas na ito sa Benta.`,
+    promoValLabel: 'Laki ng discount sa buong order', promoIdLabel: 'Pangalan ng promo o voucher code (optional)', promoNeed: 'Ilagay ang discount para magamit ito.',
+    given: 'Discount (Senior/PWD/Promo)', givenHint: (n) => `${n} benta. Bawas na ito sa Benta.`,
   },
   combo: {
     tag: 'Combo', toggle: 'Combo: ilang putahe sa isang presyo', toggleUsed: 'Combo (hindi puwede: part na ito ng ibang combo)',

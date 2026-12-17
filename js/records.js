@@ -122,7 +122,7 @@ function showSale(s, refresh) {
           h('strong', { class: 'num' }, fmt(i.priceC * i.qty))))),
       h('div', { class: 'detail-sum' },
         isDisc(s) ? h('div', { id: 'detail-gross' }, h('span', null, T.disc.subtotal), h('strong', { class: 'num' }, fmt(s.grossC))) : null,
-        isDisc(s) ? h('div', { id: 'detail-disc' }, h('span', null, T.disc.line(s.discType) + (s.discId ? ' · ' + s.discId : '')), h('strong', { class: 'num' }, '−' + fmt(s.discC))) : null,
+        isDisc(s) ? h('div', { id: 'detail-disc' }, h('span', null, T.disc.line(s.discType, s.discMode, s.discVal) + (s.discId ? ' · ' + s.discId : '')), h('strong', { class: 'num' }, '−' + fmt(s.discC))) : null,
         h('div', null, h('span', null, T.records.total2), h('strong', { class: 'num' }, fmt(s.totalC))),
         s.returnedC > 0 ? h('div', null, h('span', null, T.records.returned), h('strong', { class: 'num' }, '−' + fmt(s.returnedC))) : null,
         s.method === 'qr'

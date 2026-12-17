@@ -4,7 +4,7 @@ import { h, toast, openSheet, closeTopSheet } from './ui.js';
 import { fmt, toCentavos, plain } from './money.js';
 import { icon } from './icons.js';
 import { keypadEl, nextAmount, attachKeyboard } from './keypad.js';
-import { cleanName, customerKey, commissionC, discountC } from './sales.js';
+import { cleanName, customerKey, commissionC, discountC, promoC, pctToBp } from './sales.js';
 import { T } from './text.js';
 
 const QUICK = [50, 100, 200, 500, 1000];   // part payments (utang)
@@ -18,7 +18,8 @@ const CASH_QUICK = [100, 500, 1000];       // cash shortcuts: always these three
 // discount: show the Senior/PWD 20% choice (not for table orders). The amount due can drop below grossC, so it is passed back to confirm as dueC.
 export function openPayment(grossC, confirm, { customers = [], qr = null, orderType: startType = 'dine', tag: startTag = '', platforms = [], discount = false } = {}) {
   let totalC = grossC;  // what the customer pays (after any Senior/PWD discount)
-  let discType = '';    // '' | 'senior' | 'pwd'
+  let discType = '';    // '' | 'senior' | 'pwd' | 'promo'
+  let promoMode = 'pct'; // promo: '%' of the whole order or a fixed peso amount
   let discC = 0;
   let cash = '';        // what the cashier typed, as text
   let busy = false;     // true while saving: blocks a second tap
@@ -73,11 +74,26 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
   const discBaseInput = h('input', { class: 'text-input', id: 'disc-base', type: 'text', inputmode: 'decimal', maxlength: '9', autocomplete: 'off', placeholder: T.disc.basePh, 'aria-label': T.disc.baseLabel, oninput: () => recalc() });
   const discIdInput = h('input', { class: 'text-input', id: 'disc-id', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: T.disc.idPh, 'aria-label': T.disc.idLabel });
   const discSum = h('div', { class: 'disc-sum', id: 'disc-sum', role: 'status' });
+  // Promo / voucher: a percent or a peso amount off the WHOLE order
+  const promoValInput = h('input', { class: 'text-input', id: 'promo-val', type: 'text', inputmode: 'decimal', maxlength: '9', autocomplete: 'off', placeholder: T.disc.promoPhPct, 'aria-label': T.disc.promoValLabel, oninput: () => recalc() });
+  const promoBtns = ['pct', 'flat'].map((m) => h('button', { class: 'seg-btn' + (m === 'pct' ? ' on' : ''), type: 'button', id: 'promo-' + m, 'aria-pressed': String(m === 'pct'),
+    onclick: () => {
+      if (busy) return;
+      promoMode = m;
+      for (const b of promoBtns) { const on = b.id === 'promo-' + m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+      promoValInput.placeholder = m === 'pct' ? T.disc.promoPhPct : T.disc.promoPhFlat;
+      recalc();
+    } }, m === 'pct' ? T.disc.promoPct : T.disc.promoFlat));
+  const promoField = h('div', { class: 'field', id: 'promo-field', hidden: true },
+    h('label', { for: 'promo-val', class: 'label' }, T.disc.promoValLabel),
+    h('div', { class: 'promo-line' }, h('div', { class: 'seg', role: 'group', 'aria-label': T.disc.promoValLabel }, promoBtns), promoValInput));
+  const discBaseField = h('div', { class: 'field', id: 'disc-base-field' }, h('label', { for: 'disc-base', class: 'label' }, T.disc.baseLabel), discBaseInput);
+  const discIdLabel = h('label', { for: 'disc-id', class: 'label' }, T.disc.idLabel);
   const discBox = h('div', { class: 'disc-box stack', id: 'disc-box', hidden: true },
-    h('div', { class: 'field' }, h('label', { for: 'disc-base', class: 'label' }, T.disc.baseLabel), discBaseInput),
-    h('div', { class: 'field' }, h('label', { for: 'disc-id', class: 'label' }, T.disc.idLabel), discIdInput),
+    discBaseField, promoField,
+    h('div', { class: 'field' }, discIdLabel, discIdInput),
     discSum);
-  const discBtns = discount ? [['', T.disc.none], ['senior', T.disc.senior], ['pwd', T.disc.pwd]].map(([t, text]) => h('button', { class: 'seg-btn' + (t === '' ? ' on' : ''), type: 'button', id: 'disc-' + (t || 'none'), 'aria-pressed': String(t === ''),
+  const discBtns = discount ? [['', T.disc.none], ['senior', T.disc.senior], ['pwd', T.disc.pwd], ['promo', T.disc.promo]].map(([t, text]) => h('button', { class: 'seg-btn' + (t === '' ? ' on' : ''), type: 'button', id: 'disc-' + (t || 'none'), 'aria-pressed': String(t === ''),
     onclick: () => {
       if (busy) return;
       discType = t;
@@ -88,16 +104,28 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
   const dueEl = h('strong', { class: 'num', id: 'due-amt' }, fmt(grossC));
   const qrAskEl = h('p', { class: 'qr-ask' }, T.pay.qrAsk(fmt(grossC)));
 
+  // what was typed for the promo: basis points (percent) or centavos (peso), null when not a number
+  function promoVal() {
+    const t = promoValInput.value.trim();
+    if (!t) return null;
+    return promoMode === 'pct' ? pctToBp(t) : toCentavos(t);
+  }
   // works out the discount and the new amount due, then refreshes everything that shows it
   function recalc() {
     const on = discount && discType && !isDeliv();
     const typed = discBaseInput.value.trim() === '' ? null : toCentavos(discBaseInput.value);
+    const isPromo = discType === 'promo';
     const baseC = on ? Math.min(grossC, typed && typed > 0 ? typed : grossC) : 0;
-    discC = on ? discountC(baseC) : 0;
+    const pv = promoVal();
+    discC = on ? (isPromo ? promoC(grossC, promoMode, pv) : discountC(baseC)) : 0;
     totalC = grossC - discC;
     discBox.hidden = !on;
+    discBaseField.hidden = isPromo;
+    promoField.hidden = !isPromo;
+    discIdLabel.textContent = isPromo ? T.disc.promoIdLabel : T.disc.idLabel;
+    discIdInput.placeholder = isPromo ? T.disc.promoIdPh : T.disc.idPh;
     if (on) discSum.replaceChildren(
-      h('div', { class: 'kv' }, h('span', null, T.disc.line(discType)), h('strong', { class: 'num' }, '− ' + fmt(discC))),
+      isPromo && !discC ? h('p', { class: 'muted small' }, T.disc.promoNeed) : h('div', { class: 'kv' }, h('span', null, T.disc.line(discType, promoMode, pv)), h('strong', { class: 'num' }, '− ' + fmt(discC))),
       h('div', { class: 'kv total' }, h('span', null, T.disc.pays), h('strong', { class: 'num' }, fmt(totalC))));
     dueEl.textContent = fmt(totalC);
     qrAskEl.textContent = T.pay.qrAsk(fmt(totalC));
@@ -227,7 +255,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
         : { cashC: cashC(), customer: utang ? cleanName(name) : '', phone: utang ? phone : '' };
       const on = discount && discType && !isDeliv() && discC > 0;
       const typed = discBaseInput.value.trim() === '' ? null : toCentavos(discBaseInput.value);
-      const disc = on ? { discType, discBaseC: Math.min(grossC, typed && typed > 0 ? typed : grossC), discId: discIdInput.value } : {};
+      const disc = on ? (discType === 'promo' ? { discType, discBaseC: grossC, discMode: promoMode, discVal: promoVal(), discId: discIdInput.value } : { discType, discBaseC: Math.min(grossC, typed && typed > 0 ? typed : grossC), discId: discIdInput.value }) : {};
       await confirm({ ...how, ...disc, dueC: totalC, orderType, tag: tagInput.value }, { show });
     } catch (e) {
       busy = false;

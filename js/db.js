@@ -12,7 +12,7 @@
 // Version 2 upgrade: sales saved by version 1 get the new fields filled in; nothing is lost.
 
 import { cleanPhoto } from './photo.js';
-import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo, cleanCashier } from './sales.js';
+import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo, cleanCashier, promoC, PROMO_MODES } from './sales.js';
 import { isYmd } from './dates.js';
 import { DATA_STORES, SAVED_META } from './backup.js';
 import { FOOD_CATS, guessCat } from './sales.js';
@@ -210,10 +210,12 @@ export function saveSale(input) {
   let discExtra = {};
   if (discType) {
     const grossC = sumC(input.items);
-    const baseC = Math.min(grossC, Number.isInteger(input.discBaseC) && input.discBaseC > 0 ? input.discBaseC : grossC);
-    const discC = discountC(baseC);
+    const promo = discType === 'promo';
+    const mode = PROMO_MODES.includes(input.discMode) ? input.discMode : '';
+    const baseC = promo ? grossC : Math.min(grossC, Number.isInteger(input.discBaseC) && input.discBaseC > 0 ? input.discBaseC : grossC);
+    const discC = promo ? promoC(grossC, mode, input.discVal) : discountC(baseC);
     if (deliv || input.orderId || discC <= 0 || totalC !== grossC - discC) return Promise.reject(new Error('BAD_AMOUNT'));
-    discExtra = { discType, discC, grossC, discBaseC: baseC, discId: cleanPlatform(input.discId) };
+    discExtra = { discType, discC, grossC, discBaseC: baseC, discId: cleanPlatform(input.discId), ...(promo ? { discMode: mode, discVal: input.discVal } : {}) };
   }
   const sale = {
     ...discExtra,
