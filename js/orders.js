@@ -11,7 +11,7 @@ import { saleDoneNode } from './done.js';
 import { getQr } from './qr.js';
 import { askReason } from './reason.js';
 import { requirePin } from './pin.js';
-import { sellSwitch } from './sellnav.js';
+import { sellSwitch, currentCashier } from './sellnav.js';
 import { startAdding } from './sell.js';
 import { T } from './text.js';
 
@@ -143,7 +143,7 @@ async function pay(id, refresh) {
     const ts = Date.now();
     let res;
     try {
-      res = await saveSale({ uid: 'o-' + order.id, orderId: order.id, ts, ...localParts(ts), items: order.items, totalC: order.totalC, cashC, customer, phone, method, via, orderType, tag, status: 'ok' });
+      res = await saveSale({ uid: 'o-' + order.id, orderId: order.id, ts, ...localParts(ts), items: order.items, totalC: order.totalC, cashC, customer, phone, method, via, orderType, tag, cashier: currentCashier(), status: 'ok' });
     } catch (e) {
       if (e && (e.message === 'ORDER_GONE' || e.message === 'ORDER_CHANGED')) { closeTopSheet(); toast(T.tables.gone, 'bad'); refresh(); return; }
       throw e;

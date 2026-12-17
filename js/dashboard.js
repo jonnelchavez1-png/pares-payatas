@@ -101,6 +101,15 @@ export async function renderDashboard(root) {
         h('span', null, T.deliv.totalLabel), h('span', { class: 'r num' }, fmt(st.deliverySalesC)), h('span', { class: 'r num' }, '−' + fmt(st.commissionC)), h('strong', { class: 'r num' }, fmt(st.deliverySalesC - st.commissionC))) : null),
     h('small', { class: 'muted' }, T.deliv.cardNote));
 
+  // ----- Cashiers: what each person at the counter sold (only when two or more names were used) -----
+  const cashierCard = badRange || st.byCashier.length < 2 ? null : h('div', { class: 'card deliv-card cashier-card', id: 'cashier-card' },
+    h('h3', { class: 'hl-title' }, icon('edit', 20), T.cashier.cardTitle),
+    h('div', { class: 'deliv-table cashier-table' },
+      h('div', { class: 'deliv-row head' }, h('span', null, T.cashier.colName), h('span', { class: 'r' }, T.cashier.colCount), h('span', { class: 'r' }, T.cashier.colSales)),
+      ...st.byCashier.map((c) => h('div', { class: 'deliv-row', 'data-cashier': c.name },
+        h('span', { class: 'deliv-name' }, c.name), h('span', { class: 'r num' }, String(c.count)), h('strong', { class: 'r num' }, fmt(c.salesC))))),
+    h('small', { class: 'muted' }, T.cashier.cardNote));
+
   // ----- the whole month in one ZIP, for the accountant -----
   let exporting = false;
   async function doExport() {
@@ -150,7 +159,7 @@ export async function renderDashboard(root) {
     h('div', { class: 'row between period-row' },
       h('p', { class: 'period-label', role: 'status' }, h('span', { class: 'muted' }, T.dash.periodLabel + ': '), h('strong', null, when)),
       h('button', { class: 'btn secondary small', type: 'button', id: 'print-summary', onclick: () => safePrint((cfg) => summaryNode({ st, owedC: all.total, label: when }, cfg)) }, icon('print', 20), T.print.printSummary)),
-    cards, highlights, delivCard, compare, ...notes,
+    cards, highlights, delivCard, cashierCard, compare, ...notes,
     h('div', { class: 'folds' },
       graphs ? fold('graphs', T.dash.graphsTitle, '', graphs) : null,
       fold('more', T.dash.moreTitle, '', more),

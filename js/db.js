@@ -12,7 +12,7 @@
 // Version 2 upgrade: sales saved by version 1 get the new fields filled in; nothing is lost.
 
 import { cleanPhoto } from './photo.js';
-import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo } from './sales.js';
+import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo, cleanCashier } from './sales.js';
 import { isYmd } from './dates.js';
 import { DATA_STORES, SAVED_META } from './backup.js';
 import { FOOD_CATS, guessCat } from './sales.js';
@@ -217,6 +217,7 @@ export function saveSale(input) {
   }
   const sale = {
     ...discExtra,
+    ...(cleanCashier(input.cashier) ? { cashier: cleanCashier(input.cashier) } : {}),
     uid: input.uid, ts: input.ts, date: input.date, time: input.time,
     items: input.items.map((i) => (i.note ? { ...i, note: cleanNote(i.note) } : i)),
     totalC, cashC, changeC, paidC, balanceC, customer: customer || null, ckey, payments: [],
@@ -692,7 +693,7 @@ export function returnItems({ saleNo, picks, reason, uid, restock = false }) {
     sale.returns = [...sale.returns, { uid, ts, date, time, items: plan.lines, valueC: plan.valueC, refundC: plan.refundC, ...tender, reason: why, restock: !!restock }];
     await rq(sales.put(sale));
     if (restock) await giveStock(t.objectStore('menu'), plan.lines);
-    await rq(refunds.add({ uid, kind: 'return', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ts, date, time, items: plan.lines, valueC: plan.valueC, costC: plan.costC, refundC: plan.refundC, reason: why }));
+    await rq(refunds.add({ uid, kind: 'return', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ...(sale.cashier ? { cashier: sale.cashier } : {}), ts, date, time, items: plan.lines, valueC: plan.valueC, costC: plan.costC, refundC: plan.refundC, reason: why }));
     return { no: saleNo, refundC: plan.refundC, valueC: plan.valueC, owedAfterC: plan.owedAfterC, debtCutC: plan.debtCutC };
   });
 }
@@ -725,7 +726,7 @@ export function voidSale({ saleNo, reason, uid }) {
     sale.unpaid = 0;
     await rq(sales.put(sale));
     await giveStock(t.objectStore('menu'), sale.items); // a cancelled sale: the food was not really sold
-    await rq(refunds.add({ uid, kind: 'void', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ts, date, time, items: [], valueC: 0, costC: 0, refundC, reason: why }));
+    await rq(refunds.add({ uid, kind: 'void', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ...(sale.cashier ? { cashier: sale.cashier } : {}), ts, date, time, items: [], valueC: 0, costC: 0, refundC, reason: why }));
     return { no: saleNo, refundC };
   });
 }

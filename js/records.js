@@ -130,6 +130,7 @@ function showSale(s, refresh) {
           : h('div', null, h('span', null, T.records.cash), h('strong', { class: 'num' }, fmt(s.cashC))),
         s.orderType === 'deliv' ? h('div', { id: 'detail-comm' }, h('span', null, T.deliv.comm((s.commBp || 0) / 100)), h('strong', { class: 'num' }, '−' + fmt(saleCommissionC(s)))) : null,
         s.orderType === 'deliv' ? h('div', { id: 'detail-net' }, h('span', null, T.deliv.net), h('strong', { class: 'num' }, fmt(s.totalC - (s.returnedC || 0) - saleCommissionC(s)))) : null,
+        s.cashier ? h('div', { id: 'detail-cashier' }, h('span', null, T.cashier.label), h('strong', null, s.cashier)) : null,
         s.changeC > 0 ? h('div', null, h('span', null, T.records.change), h('strong', { class: 'num' }, fmt(s.changeC))) : null,
         s.customer ? h('div', null, h('span', null, T.records.debtor), h('strong', null, s.customer)) : null,
         s.customer ? h('div', null, h('span', null, T.records.paid), h('strong', { class: 'num' }, fmt(s.paidC))) : null,

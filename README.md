@@ -101,6 +101,13 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.13.0
+**Kahera sa bawat benta** (walang login, pangalan lang para sa pananagutan):
+- **Settings > Mga kahera**: ilagay ang pangalan ng mga nasa kaha (hanggang 8). Iwanang blangko para alisin.
+- Kapag may pangalan, lalabas ang mga ito sa itaas ng **Benta**. Pindutin ang pangalan ng nasa kaha ngayon (pindutin ulit para tanggalin ang pili). Hindi ito kailanman humaharang sa benta.
+- Nakasulat ang kahera sa bawat benta, sa resibo ("Kahera: Ana"), sa **Records** at sa CSV (bagong column na Kahera). Ang return at void ay nakapangalan sa kahera na nagbenta.
+- Sa **Buod** may bagong card na **Benta kada kahera** (lalabas kapag dalawa o higit pa ang gumamit ng kaha). Nasa Backup ang listahan ng mga pangalan.
+
 ## 3.12.0
 **Combo** (ilang putahe sa isang presyo, hal. Pares + Inumin):
 - **Paninda > (putahe) > I-edit**: lagyan ng tsek ang **Combo**, pindutin ang **+** sa bawat putahe na kasama (hanggang 6, may bilang bawat isa), at ilagay ang presyo ng combo.

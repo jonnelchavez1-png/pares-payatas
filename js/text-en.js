@@ -719,6 +719,16 @@ export const EN = {
     needParts: 'Pick at least two foods (or one food with a count of two or more).', tooMany: (n) => `At most ${n} foods in one combo.`,
     badParts: 'A food in the combo is gone or is a combo itself. Pick again.', has: (list) => `Contains: ${list}`,
   },
+  cashier: {
+    label: 'Cashier', who: 'Who is on the counter?', short: (n) => `Cashier: ${n}`,
+    cardTitle: 'Sales per cashier', colName: 'Cashier', colCount: 'Sales', colSales: 'Amount',
+    cardNote: 'A sale is credited to the cashier picked when it was made. A return is taken off the cashier who sold it.',
+    set: {
+      title: 'Cashiers', text: 'Enter the names of the people who work the counter (up to 8). The names show at the top of Sell; tap the one who is on the counter now. There is no password, it is only a name so you know who made each sale.',
+      nameLabel: 'Cashier name', namePh: 'e.g. Ana', note: 'Leave a name blank to remove it. With no names, the choice disappears from Sell and is never asked.',
+      save: 'Save', saved: 'Cashiers saved.', off: 'No cashiers. Sell will not ask for one.',
+    },
+  },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',
@@ -731,6 +741,6 @@ export const EN = {
     owed: ['Name', 'Balance Owed', 'Number of Sales', 'Oldest Date', 'Phone'],
     refunds: ['Date', 'Time', 'Sale No.', 'Type', 'Customer', 'Items', 'Returned Items Value', 'Cash Refunded', 'QR Refunded', 'Unclassified Refunded', 'Total Refunded', 'Reason'],
     refundReturn: 'Return', refundVoid: 'Void',
-    platform: 'Delivery App', commission: 'App Commission', discount: 'Discount', discType: 'Discount Type', discId: 'ID',
+    platform: 'Delivery App', commission: 'App Commission', discount: 'Discount', discType: 'Discount Type', discId: 'ID', cashier: 'Cashier',
   },
 };

@@ -1,7 +1,7 @@
 // SETTING: locked with a 4-digit PIN. Inside: Menu at Puhunan, PIN, install the app, see how data is stored.
 // Also: Backup / Restore / Reset all, and printer settings.
-import { tablesOn, setTablesFlag, deliveryList, setDeliveryList } from './sellnav.js';
-import { MAX_PLATFORMS, pctToBp, bpToPct, cleanPlatform } from './sales.js';
+import { tablesOn, setTablesFlag, deliveryList, setDeliveryList, cashierList, setCashiers } from './sellnav.js';
+import { MAX_PLATFORMS, MAX_CASHIERS, cleanCashiers, pctToBp, bpToPct, cleanPlatform } from './sales.js';
 import { h, toast, confirmSheet } from './ui.js';
 import { countSales, getMeta } from './db.js';
 import { runPinFlow, isUnlocked, onLock, lockNow, changePinFlow, newCodeFlow } from './pin.js';
@@ -170,6 +170,22 @@ export async function renderSettings(root) {
       ...delivRows.flatMap((r) => [r.name, h('span', { class: 'dv-pct' }, r.pct, h('b', null, '%'))])),
     h('p', { class: 'muted small' }, DV.note),
     delivSave);
+  // ----- Cashier names (no login, just a name on each sale) -----
+  const CS = T.cashier.set;
+  const savedCash = cashierList();
+  const cashRows = Array.from({ length: Math.min(MAX_CASHIERS, savedCash.length + 1) }, (_, i) =>
+    h('input', { class: 'text-input', id: 'cs-name-' + i, type: 'text', maxlength: '20', autocomplete: 'off', placeholder: CS.namePh, 'aria-label': CS.nameLabel, value: savedCash[i] || '' }));
+  const cashSave = h('button', { class: 'btn wide', type: 'button', id: 'cs-save', onclick: async () => {
+    const list = cleanCashiers(cashRows.map((r) => r.value));
+    try { await setCashiers(list); } catch { toast(T.sell.saveFail, 'bad'); return; }
+    toast(list.length ? CS.saved : CS.off, 'ok');
+    if (root.isConnected) renderSettings(root);
+  } }, CS.save);
+  const cashCard = h('div', { class: 'stack', id: 'cashier-settings' },
+    h('p', null, CS.text),
+    ...cashRows,
+    h('p', { class: 'muted small' }, CS.note),
+    cashSave);
   const dataCard = h('div', { class: 'stack' },
     h('p', null, S.dataText),
     h('div', { class: 'kv' }, h('span', null, S.salesSaved), h('strong', { class: 'num' }, String(count))),
@@ -184,6 +200,7 @@ export async function renderSettings(root) {
       section('qr', 'qr', Q.title, savedQr ? S.qrOn : S.qrOff, bodyOf(qrCard)),
       section('store', 'sell', S.storeTitle, tablesOn() ? S.tablesOn : S.tablesOff, storeCard),
       section('delivery', 'sell', T.deliv.set.title, savedDeliv.map((p) => p.name).join(', '), delivCard),
+      section('cashier', 'edit', CS.title, savedCash.join(', '), cashCard),
       section('pin', 'lock', S.pinTitle, '', pinCard),
       section('lang', 'edit', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
       section('install', 'install', S.installTitle, isInstalled() ? S.installedShort : '', installCard),

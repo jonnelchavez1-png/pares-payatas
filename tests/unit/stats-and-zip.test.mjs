@@ -83,3 +83,14 @@ test('zip: a store-only ZIP has the right entries, names and bytes', async () =>
     p += 46 + nameLen;
   }
 });
+
+test('stats: sales per cashier, a return comes off the cashier who sold it', () => {
+  const a = sale({ no: 1, cashier: 'Ana' });
+  const b = sale({ no: 2, cashier: 'Ben', totalC: 30000 });
+  const c = sale({ no: 3 }); // no cashier named: counted in sales, not in any person's row
+  const r = { kind: 'return', saleNo: 2, valueC: 10000, cashier: 'Ben', refundC: 10000, cashC: 10000, items: [{ id: 'a', qty: 1, priceC: 10000, costC: 4000 }] };
+  const s = stats({ sales: [a, b, c], refunds: [r] });
+  assert.deepEqual(s.byCashier, [{ name: 'Ana', count: 1, salesC: 20000 }, { name: 'Ben', count: 1, salesC: 20000 }]);
+  assert.equal(s.salesC, 20000 + 30000 + 20000 - 10000);
+  assert.deepEqual(stats({ sales: [c] }).byCashier, []);
+});

@@ -3,7 +3,7 @@ import { h } from './ui.js';
 import { icon } from './icons.js';
 import { T } from './text.js';
 import { getMeta, setMeta } from './db.js';
-import { cleanDelivery } from './sales.js';
+import { cleanDelivery, cleanCashiers, cleanCashier } from './sales.js';
 
 // Mesa (eat first, pay later) is OFF by default: most stores here are pay-as-you-order. It always shows while a table is still open.
 let tablesFlag = false;
@@ -16,6 +16,23 @@ let deliveryFlag = cleanDelivery(null);
 export const deliveryList = () => deliveryFlag;
 export async function loadDeliveryList() { try { deliveryFlag = cleanDelivery(await getMeta('delivery')); } catch { deliveryFlag = cleanDelivery(null); } }
 export async function setDeliveryList(list) { deliveryFlag = cleanDelivery(list); await setMeta('delivery', deliveryFlag); return deliveryFlag; }
+
+// Cashiers: the names the owner listed, and who is on the counter now. Both stay on this device and in backups.
+let cashierNames = [];
+let cashierNow = '';
+export const cashierList = () => cashierNames;
+export const currentCashier = () => cashierNow;
+export async function loadCashiers() {
+  try { cashierNames = cleanCashiers(await getMeta('cashiers')); const c = cleanCashier(await getMeta('cashier')); cashierNow = cashierNames.includes(c) ? c : ''; }
+  catch { cashierNames = []; cashierNow = ''; }
+}
+export async function setCashiers(list) {
+  cashierNames = cleanCashiers(list);
+  await setMeta('cashiers', cashierNames);
+  if (!cashierNames.includes(cashierNow)) await setCurrentCashier('');
+  return cashierNames;
+}
+export async function setCurrentCashier(name) { cashierNow = cashierNames.includes(name) ? name : ''; await setMeta('cashier', cashierNow); return cashierNow; }
 
 const PARTS = [['sell', 'sell'], ['tables', 'receipt'], ['cash', 'cash']];
 

@@ -789,6 +789,16 @@ export const FIL = {
     needParts: 'Pumili ng kahit dalawang putahe (o isang putahe na dalawa o higit pa ang bilang).', tooMany: (n) => `Hanggang ${n} putahe lang sa isang combo.`,
     badParts: 'May putahe sa combo na wala na o combo rin. Piliin ulit.', has: (list) => `Laman: ${list}`,
   },
+  cashier: {
+    label: 'Kahera', who: 'Sino ang nasa kaha?', short: (n) => `Kahera: ${n}`,
+    cardTitle: 'Benta kada kahera', colName: 'Kahera', colCount: 'Bilang', colSales: 'Benta',
+    cardNote: 'Ang benta ay nakapangalan sa kahera na napili noong ginawa ang benta. Ang return ay ibinabawas sa kahera na nagbenta.',
+    set: {
+      title: 'Mga kahera', text: 'Ilagay ang pangalan ng mga nagtatrabaho sa kaha (hanggang 8). Lalabas ang mga pangalan sa itaas ng Benta; pindutin ang pangalan ng nasa kaha ngayon. Walang password, pangalan lang ito para alam kung sino ang nagbenta.',
+      nameLabel: 'Pangalan ng kahera', namePh: 'hal. Ana', note: 'Iwanang blangko ang pangalan para alisin. Kapag walang pangalan, mawawala ang pagpipilian sa Benta at hindi ito hihingin.',
+      save: 'I-save', saved: 'Na-save ang mga kahera.', off: 'Wala nang kahera. Hindi na ito hihingin sa Benta.',
+    },
+  },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',
@@ -801,7 +811,7 @@ export const FIL = {
     owed: ['Pangalan', 'Natitirang Utang', 'Bilang ng Benta', 'Pinakamatandang Petsa', 'Telepono'],
     refunds: ['Petsa', 'Oras', 'Blg. ng Benta', 'Uri', 'Pangalan', 'Mga Item', 'Halaga ng Binalik na Item', 'Cash na Na-refund', 'QR na Na-refund', 'Unclassified na Na-refund', 'Kabuuang Na-refund', 'Dahilan'],
     refundReturn: 'Return', refundVoid: 'Void',
-    platform: 'Delivery App', commission: 'Komisyon ng App', discount: 'Diskwento', discType: 'Uri ng Diskwento', discId: 'ID',
+    platform: 'Delivery App', commission: 'Komisyon ng App', discount: 'Diskwento', discType: 'Uri ng Diskwento', discId: 'ID', cashier: 'Kahera',
   },
 };
 

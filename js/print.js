@@ -84,6 +84,7 @@ export function receiptNode(sale, cfg) {
     sale.returnedC > 0 ? line(T.print.returned, '−' + fmt(sale.returnedC)) : null,
     line(saleTenderText(sale), fmt(sale.cashC)),
     sale.changeC > 0 ? line(T.print.change, fmt(sale.changeC)) : null,
+    sale.cashier ? h('div', { class: 'rc-note' }, T.cashier.short(sale.cashier)) : null,
     sale.customer ? line(T.print.customer, sale.customer) : null,
     sale.customer ? line(T.print.paid, fmt(sale.paidC)) : null,
     sale.customer && sale.balanceC > 0 && !cancelled ? line(T.print.balance, fmt(sale.balanceC), 'rc-big') : null,

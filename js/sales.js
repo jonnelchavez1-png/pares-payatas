@@ -226,3 +226,17 @@ export function stockLines(lines) {
   }
   return [...need].map(([id, qty]) => ({ id, qty }));
 }
+
+// ---------- Cashier (who made the sale) ----------
+// Not a login: the owner lists the names in Settings, and whoever is on the counter picks their name on the Sell screen.
+export const MAX_CASHIERS = 8;
+export const cleanCashier = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
+export function cleanCashiers(list) {
+  const out = [];
+  for (const v of Array.isArray(list) ? list : []) {
+    const name = cleanCashier(v);
+    if (name && !out.some((o) => o.toLowerCase() === name.toLowerCase())) out.push(name);
+    if (out.length >= MAX_CASHIERS) break;
+  }
+  return out;
+}

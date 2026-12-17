@@ -136,3 +136,14 @@ test('combo: a sale line becomes the stock of its parts, added together with pla
   const lines = [{ id: 'combo', qty: 2, parts: [{ id: 'a', qty: 1 }, { id: 'b', qty: 2 }] }, { id: 'a', qty: 3 }];
   assert.deepEqual(stockLines(lines).sort((x, y) => x.id.localeCompare(y.id)), [{ id: 'a', qty: 5 }, { id: 'b', qty: 4 }]);
 });
+
+test('cashier names: cleaned, unique, at most 8', async () => {
+  const { cleanCashier, cleanCashiers, MAX_CASHIERS } = await import('../../js/sales.js');
+  assert.equal(MAX_CASHIERS, 8);
+  assert.equal(cleanCashier('  Ana \n  Reyes\t'), 'Ana Reyes');
+  assert.equal(cleanCashier('x'.repeat(50)).length, 20);
+  assert.equal(cleanCashier(null), '');
+  assert.deepEqual(cleanCashiers(['Ana', 'ana', ' ', 'Ben', 'ANA ']), ['Ana', 'Ben']);
+  assert.equal(cleanCashiers(Array.from({ length: 20 }, (_, i) => 'N' + i)).length, 8);
+  assert.deepEqual(cleanCashiers('nope'), []);
+});

@@ -12,7 +12,7 @@ import { openHold, showSlipDone, newUid, stockMessage } from './orders.js';
 import { getQr } from './qr.js';
 import { saleDoneNode } from './done.js';
 import { autoPrint } from './print.js';
-import { sellSwitch, tablesOn, deliveryList } from './sellnav.js';
+import { sellSwitch, tablesOn, deliveryList, cashierList, currentCashier, setCurrentCashier } from './sellnav.js';
 import { T } from './text.js';
 import { productPhoto } from './product-images.js';
 
@@ -273,7 +273,7 @@ export async function renderSell(root) {
       const { date, time } = localParts(ts);
       let res;
       try {
-        res = await saveSale({ uid, ts, date, time, items: sold, totalC: dueC || totalC, cashC, customer, phone, method, via, orderType, tag, platform, commBp, discType, discBaseC, discId, status: 'ok' });
+        res = await saveSale({ uid, ts, date, time, items: sold, totalC: dueC || totalC, cashC, customer, phone, method, via, orderType, tag, platform, commBp, discType, discBaseC, discId, cashier: currentCashier(), status: 'ok' });
       } catch (e) {
         if (e && e.message === 'OUT_OF_STOCK') { // someone else sold the last portions: nothing was saved
           closeTopSheet();
@@ -296,8 +296,16 @@ export async function renderSell(root) {
     h('button', { class: 'btn secondary small', type: 'button', id: 'adding-stop', onclick: () => { target = null; extra.clear(); redraw(); } }, T.hold.stop)) : null;
   const menuPane = h('div', { class: 'menu-pane' }, h('div', { class: 'food-tools' }, searchBox, chips), grid);
 
+  // Who is on the counter. Only shown when the owner listed names in Settings; it never blocks a sale.
+  const cashierBar = !cashierList().length ? null : h('div', { class: 'cashier-bar', id: 'cashier-bar' },
+    h('span', { class: 'label' }, T.cashier.label),
+    h('div', { class: 'cashier-chips', role: 'group', 'aria-label': T.cashier.label }, cashierList().map((n) =>
+      h('button', { class: 'chip' + (currentCashier() === n ? ' on' : ''), type: 'button', 'data-name': n, 'aria-pressed': String(currentCashier() === n),
+        onclick: async () => { await setCurrentCashier(currentCashier() === n ? '' : n); redraw(); } }, n))));
+
   root.replaceChildren(h('div', { class: 'sell-wrap' },
     sellSwitch('sell', openOrders.length),
+    cashierBar,
     banner,
     h('section', { class: 'sell' },
       menuPane,

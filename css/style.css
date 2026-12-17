@@ -1732,3 +1732,12 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .part-name { overflow-wrap: anywhere; }
 .part-qty { text-align: center; font-weight: 800; }
 .part-row .btn.small { min-width: 44px; min-height: 40px; }
+
+/* ----- Cashier: who is on the counter (chips on top of Sell) ----- */
+.cashier-bar { display: flex; align-items: center; gap: 10px; padding: 6px 14px 0; min-width: 0; }
+.cashier-bar .label { flex: 0 0 auto; margin: 0; }
+.cashier-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 4px; min-width: 0; scrollbar-width: none; }
+.cashier-chips::-webkit-scrollbar { display: none; }
+.cashier-chips .chip { min-height: 40px; flex: 0 0 auto; }
+.cashier-table .deliv-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, .6fr) minmax(0, 1fr); }
+#cashier-settings .text-input + .text-input { margin-top: 8px; }
