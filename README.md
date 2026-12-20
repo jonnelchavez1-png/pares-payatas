@@ -101,6 +101,13 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.14.1
+**Mas malinis na screen** (mas kaunting salita, mas maraming icon):
+- **Bayad**: isang hanay ng icon lang ang makikita (Dine-in / Take-out / Delivery at Cash / Online / Utang); ang pangalan ng napili lang ang may salita. Nakatago hanggang kailangan ang **tag** (pangalan o mesa) at ang **%** (Senior, PWD, Promo). Wala nang paulit-ulit na label at "Babayaran", at hindi na natatakpan ng Confirm ang keypad.
+- **Reports**: inalis ang "Period:" at ang mahabang hint sa mga card; icon na lang ang Print at ang CSV.
+- **Settings**: tamang icon ang Delivery, Mga kahera at Language.
+- Walang binago sa mga kuwenta o sa data.
+
 ## 3.14.0
 **Promo / voucher na diskwento** sa Bayad screen:
 - Sa tabi ng Senior at PWD, may bagong **Promo**. Pumili ng **%** o **₱**, ilagay ang halaga, at (kung gusto) ang pangalan ng promo o voucher code. Sa buong order ito ina-apply.

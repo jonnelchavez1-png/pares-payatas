@@ -36,7 +36,9 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
 
   const cashEl = h('div', { class: 'cash-amt num', 'aria-live': 'polite' });
   const changeEl = h('div', { class: 'change', role: 'status' });
-  const confirmBtn = h('button', { class: 'btn big wide', type: 'button', onclick: go }, T.pay.confirm);
+  const confirmBtn = h('button', { class: 'btn big wide', type: 'button', onclick: go });
+  const setConfirm = (text) => confirmBtn.replaceChildren(icon('check', 22), h('span', null, text));
+  setConfirm(T.pay.confirm);
   const quickRow = h('div', { class: 'quick-row' });
 
   const nameInput = h('input', { id: 'cust-name', class: 'text-input', type: 'text', maxlength: '60', autocomplete: 'off', list: 'cust-names', placeholder: T.pay.namePlaceholder,
@@ -53,17 +55,22 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       h('datalist', { id: 'cust-names' }, customers.map((c) => h('option', { value: c.name })))),
     h('div', { class: 'field' }, h('label', { for: 'cust-phone', class: 'label' }, T.pay.phoneLabel), phoneInput));
 
-  const typeBtns = ['dine', 'take', ...(delivOn ? ['deliv'] : [])].map((t) => h('button', { class: 'seg-btn' + (t === orderType ? ' on' : ''), type: 'button', id: 'type-' + t, 'aria-pressed': String(t === orderType),
+  const TYPE_ICON = { dine: 'foods', take: 'sell', deliv: 'bike' };
+  const typeBtns = ['dine', 'take', ...(delivOn ? ['deliv'] : [])].map((t) => h('button', { class: 'seg-btn' + (t === orderType ? ' on' : ''), type: 'button', id: 'type-' + t, title: T.order[t], 'aria-label': T.order[t], 'aria-pressed': String(t === orderType),
     onclick: () => {
       if (busy) return;
       orderType = t;
       for (const b of typeBtns) { const on = b.id === 'type-' + t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
       layout();
-    } }, T.order[t]));
+    } }, icon(TYPE_ICON[t], 22), h('span', { class: 'lbl' }, T.order[t])));
   const tagInput = h('input', { class: 'text-input', id: 'order-tag', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: delivOn ? T.order.tagShort : T.order.tag, 'aria-label': T.order.tag, value: startTag,
     onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } });
+  // the name / table / reference field stays out of sight until it is needed (always open for a Delivery reference or when already filled)
+  let tagOpen = !!startTag;
+  const tagWrap = h('div', { class: 'tag-wrap', id: 'tag-wrap' }, tagInput);
+  const tagToggle = h('button', { class: 'pbtn', type: 'button', id: 'tag-toggle', title: T.order.tag, 'aria-label': T.order.tag, onclick: () => { tagOpen = !tagOpen; layout(); if (tagOpen) tagInput.focus(); } }, icon('tag', 22));
 
-  const modeBtn = (id, ic, text, on) => h('button', { class: 'seg-btn' + (on ? ' on' : ''), type: 'button', id: 'mode-' + id, 'aria-pressed': String(!!on), onclick: () => setMode(id) }, icon(ic, 22), h('span', null, text));
+  const modeBtn = (id, ic, text, on) => h('button', { class: 'seg-btn' + (on ? ' on' : ''), type: 'button', id: 'mode-' + id, title: text, 'aria-label': text, 'aria-pressed': String(!!on), onclick: () => setMode(id) }, icon(ic, 22), h('span', { class: 'lbl' }, text));
   const fullBtn = modeBtn('cash', 'cash', T.pay.modeFull, true);
   const sample = !qr; // no real QR saved yet: only a labelled sample is shown, and it can never be confirmed
   const shown = qr || { label: '', img: 'img/sample-qr.png' };
@@ -100,7 +107,10 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       for (const b of discBtns) { const on = b.id === 'disc-' + (t || 'none'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
       recalc();
     } }, text)) : [];
-  const discRow = discount ? h('div', { class: 'disc-row', id: 'disc-row' }, h('span', { class: 'label' }, T.disc.label), h('div', { class: 'seg', role: 'group', 'aria-label': T.disc.label }, discBtns)) : null;
+  const discRow = discount ? h('div', { class: 'disc-row', id: 'disc-row', hidden: true }, h('div', { class: 'seg', role: 'group', 'aria-label': T.disc.label }, discBtns)) : null;
+  let discOpen = false;
+  const discToggle = discount ? h('button', { class: 'pbtn', type: 'button', id: 'disc-toggle', title: T.disc.label, 'aria-label': T.disc.label, 'aria-expanded': 'false',
+    onclick: () => { discOpen = !discOpen; layout(); } }, icon('percent', 22)) : null;
   const dueEl = h('strong', { class: 'num', id: 'due-amt' }, fmt(grossC));
   const qrAskEl = h('p', { class: 'qr-ask' }, T.pay.qrAsk(fmt(grossC)));
 
@@ -154,7 +164,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     h('div', { class: 'label' }, T.deliv.pick),
     h('div', { class: 'seg wrap', role: 'group', 'aria-label': T.deliv.pick }, platBtns),
     h('div', { class: 'deliv-sum', id: 'deliv-sum', role: 'status' }));
-  const modeRow = h('div', { class: 'seg', role: 'group', 'aria-label': T.pay.modeLabel }, fullBtn, qrBtn, utangBtn);
+  const modeRow = h('div', { class: 'seg ico-seg', role: 'group', 'aria-label': T.pay.modeLabel }, fullBtn, qrBtn, utangBtn);
 
   // shows only what the chosen way of paying needs
   function layout() {
@@ -164,7 +174,15 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     qrBox.hidden = d || !byQr;
     for (const el of [cashLabelEl, cashEl, quickRow, keys]) el.hidden = d || byQr;
     delivBox.hidden = !d;
-    if (discRow) discRow.hidden = d;
+    if (discRow) {
+      discRow.hidden = d || !discOpen;
+      discToggle.hidden = d;
+      discToggle.setAttribute('aria-expanded', String(discOpen));
+      discToggle.classList.toggle('on', !!discType);
+    }
+    tagToggle.hidden = d;
+    tagWrap.hidden = !(d || tagOpen);
+    tagToggle.classList.toggle('on', tagOpen || !!tagInput.value.trim());
     if (discBtns.length) recalc(); // a delivery has no discount; the amount due follows
     tagInput.placeholder = d ? T.deliv.ref : delivOn ? T.order.tagShort : T.order.tag;
     tagInput.setAttribute('aria-label', tagInput.placeholder);
@@ -204,26 +222,26 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
         h('div', { class: 'kv total' }, h('span', null, T.deliv.net), h('strong', { class: 'num' }, fmt(totalC - comm))));
       changeEl.className = p.bp ? 'change verify' : 'change short';
       changeEl.replaceChildren(icon('alert', 20), h('span', null, p.bp ? T.deliv.hint(p.name, fmt(totalC - comm)) : T.deliv.noRate(p.name)));
-      confirmBtn.textContent = T.deliv.confirm;
+      setConfirm(T.deliv.confirm);
       ready = true;
     } else if (byQr && sample) {
       changeEl.className = 'change short';
       changeEl.textContent = T.pay.qrNeedSet;
-      confirmBtn.textContent = T.pay.qrConfirm;
+      setConfirm(T.pay.qrConfirm);
       ready = false;
     } else if (byQr) {
       changeEl.className = 'change verify';
       changeEl.replaceChildren(icon('alert', 20), h('span', null, T.pay.qrHint(fmt(totalC))));
-      confirmBtn.textContent = T.pay.qrConfirm;
+      setConfirm(T.pay.qrConfirm);
       ready = true;
     } else if (!utang) {
-      if (c === 0) { changeEl.className = 'change'; changeEl.textContent = T.pay.enterCash; }
+      if (c === 0) { changeEl.className = 'change'; changeEl.textContent = ''; }
       else if (c < totalC) { changeEl.className = 'change short'; changeEl.textContent = T.pay.short(fmt(totalC - c)); }
       else { changeEl.className = 'change ok'; changeEl.textContent = T.pay.change(fmt(c - totalC)); }
       ready = c >= totalC;
-      confirmBtn.textContent = T.pay.confirm;
+      setConfirm(T.pay.confirm);
     } else {
-      confirmBtn.textContent = T.pay.saveUtang;
+      setConfirm(T.pay.saveUtang);
       if (c >= totalC) { changeEl.className = 'change short'; changeEl.textContent = T.pay.coversAll; ready = false; }
       else if (!who) { changeEl.className = 'change credit'; changeEl.textContent = T.pay.needName(fmt(c), fmt(totalC - c)); ready = false; }
       else { changeEl.className = 'change credit'; changeEl.textContent = T.pay.summary(fmt(c), fmt(totalC - c), who); ready = true; }
@@ -271,12 +289,12 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
 
   const sheet = openSheet(
     h('div', { class: 'sheet-body pay checkout' },
-      h('div', { class: 'row between' },
-        h('h2', null, T.pay.title),
-        h('button', { class: 'btn secondary', type: 'button', onclick: () => { if (!busy) closeTopSheet(); } }, T.common.back)),
+      h('div', { class: 'row between pay-head' },
+        h('button', { class: 'pbtn', type: 'button', id: 'pay-back', title: T.common.back, 'aria-label': T.common.back, onclick: () => { if (!busy) closeTopSheet(); } }, icon('back', 24)),
+        h('div', { class: 'due', 'aria-label': T.pay.due }, dueEl)),
       h('div', { class: 'pay-info' },
-        h('div', { class: 'due' }, h('span', null, T.pay.due), dueEl),
-        h('div', { class: 'order-type' + (delivOn ? ' three' : '') }, h('div', { class: 'seg', role: 'group', 'aria-label': T.order.label }, typeBtns), tagInput),
+        h('div', { class: 'order-type' }, h('div', { class: 'seg ico-seg', role: 'group', 'aria-label': T.order.label }, typeBtns), tagToggle, discToggle),
+        tagWrap,
         discRow,
         discBox,
         modeRow,
@@ -294,5 +312,5 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     { label: T.pay.title, onClose: detach, wide: true });
 
   renderQuick();
-  paint();
+  layout(); // also paints
 }

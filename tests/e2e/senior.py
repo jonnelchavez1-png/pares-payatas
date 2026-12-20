@@ -39,8 +39,8 @@ with sync_playwright() as p:
     chk('stats: discount totals, profit follows paid amount', r['st']['disc']==6400 and r['st']['n']==2 and r['st']['sales']==17600+20000+22000, str(r['st']))
     chk('returns add up to exactly what was paid', r['ret'][2]==17600 and r['ret'][0]==8000, str(r['ret']))
     # UI
-    pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.locator('.food').nth(1).click(); pg.click('.checkbar #bar-pay'); pg.wait_for_selector('#disc-row')
-    gross=pg.inner_text('#due-amt'); pg.click('#disc-senior'); pg.wait_for_timeout(200)
+    pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.locator('.food').nth(1).click(); pg.click('.checkbar #bar-pay'); pg.wait_for_selector('#disc-toggle')
+    gross=pg.inner_text('#due-amt'); pg.click('#disc-toggle'); pg.click('#disc-senior'); pg.wait_for_timeout(200)
     after=pg.inner_text('#due-amt'); print(gross,after, pg.inner_text('#disc-sum').replace('\n',' | '))
     chk('senior takes 20% off the amount due', after!=gross and pg.locator('#disc-box').is_visible())
     pg.fill('#disc-id','SC-999'); pg.click('#mode-qr'); pg.wait_for_timeout(150)

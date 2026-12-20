@@ -1745,3 +1745,48 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 /* ----- Promo / voucher discount ----- */
 .promo-line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
 .promo-line .seg-btn { min-width: 52px; }
+
+/* ===== Clean payment screen: icons first, few words, optional things stay hidden until asked for ===== */
+.pbtn { display: inline-grid; place-items: center; flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 14px; background: var(--foam); color: var(--ink-soft); cursor: pointer; }
+.pbtn:active { transform: scale(.96); }
+.pbtn.on, .pbtn[aria-expanded="true"] { background: #fff; color: var(--brand); box-shadow: 0 0 0 2px var(--brand) inset; }
+.pay-head { align-items: center; gap: 12px; }
+.pay-head .due { margin: 0; }
+.pay-head .due strong { font-size: 2rem; line-height: 1; }
+.checkout .order-type { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
+.checkout .order-type .seg { flex: 1 1 auto; margin: 0; }
+.checkout .tag-wrap { margin: 0 0 8px; }
+.checkout .tag-wrap[hidden], .checkout .disc-row[hidden] { display: none; }
+.checkout .disc-row { margin: 0 0 8px; }
+.checkout .disc-row .seg { margin: 0; }
+.checkout .disc-box { margin: 0 0 8px; padding: 10px 12px; }
+/* icon-only buttons: the word shows only on the one that is picked */
+.ico-seg .seg-btn { min-height: 48px; flex-direction: row; gap: 6px; padding: 4px 6px; justify-content: center; }
+.ico-seg .seg-btn:not(.on) .lbl { display: none; }
+.ico-seg .seg-btn .lbl { font-size: .875rem; white-space: nowrap; }
+.ico-seg .seg-btn.on { flex: 2.2 1 0; }
+.ico-seg { grid-auto-columns: auto; display: flex; }
+.ico-seg .seg-btn { flex: 1 1 0; }
+.checkout .change:empty { display: none; }
+.checkout .btn.big > .icon { margin-right: 8px; vertical-align: -5px; }
+/* the confirm button stays at the bottom and never covers the keys */
+.checkout .pay-end { display: block; position: sticky; bottom: 0; z-index: 2; background: #fff; padding: 8px 0 4px; box-shadow: 0 -10px 10px -8px rgba(13, 31, 60, .12); }
+.checkout .pay-end > .btn.wide { position: static; box-shadow: none; }
+.checkout .keypad { margin-bottom: 8px; }
+.checkout .pay-entry > .label, .checkout .disc-box .field > .label, .checkout .disc-sum .kv.total, .checkout .utang-box .field > .label { display: none; }
+.checkout .disc-box { gap: 8px; }
+.checkout .disc-box .stack, .checkout .disc-box { --stack-gap: 8px; }
+.checkout .promo-line { grid-template-columns: auto minmax(0, 1fr); }
+.checkout .disc-sum { padding: 0; }
+
+/* ===== Buod: numbers first, small print out of the way ===== */
+.period-row { align-items: center; margin: 4px 0 8px; }
+.period-label { margin: 0; font-size: 1rem; }
+.kgrid .kcard-hint { display: none; }
+.kgrid .kcard.incomplete .kcard-hint { display: block; }
+.kgrid .kcard { padding-block: 12px; }
+.records .filters, .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.filters::-webkit-scrollbar { display: none; }
+.filters .chip { flex: 0 0 auto; }
+.list-head { align-items: center; }
+.list-head .row { gap: 8px; }

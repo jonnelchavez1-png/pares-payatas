@@ -92,14 +92,14 @@ export async function renderRecords(root) {
   root.replaceChildren(h('section', { class: 'records' },
     reportSwitch('records'),
     dateBar(rng, refresh),
-    h('p', { class: 'period-label', role: 'status' }, h('span', { class: 'muted' }, T.dash.periodLabel + ': '), h('strong', null, label)),
+    h('p', { class: 'period-label', role: 'status' }, h('strong', null, label)),
     bad ? h('p', { class: 'note bad', role: 'alert' }, T.dash.badRange) : null,
     cards, methods, chips,
     h('div', { class: 'row between list-head' },
       h('p', { class: 'muted', role: 'status', id: 'list-count' }, filtered ? R.shown(sales.length) : R.count(sales.filter((s) => s.status !== 'cancelled').length)),
       h('div', { class: 'row wrap' },
-        h('button', { class: 'btn secondary small', type: 'button', id: 'csv-sales', onclick: download }, icon('download', 20), R.download.replace(/^⬇\s*/, '')),
-        h('button', { class: 'btn secondary small', type: 'button', id: 'csv-refunds', onclick: downloadRefunds, disabled: !refunds.length }, icon('download', 20), T.dash.csvRefunds.replace(/^⬇\s*/, '')))),
+        h('button', { class: 'pbtn', type: 'button', id: 'csv-sales', title: R.download.replace(/^⬇\s*/, ''), 'aria-label': R.download.replace(/^⬇\s*/, ''), onclick: download }, icon('download', 22)),
+        refunds.length ? h('button', { class: 'pbtn', type: 'button', id: 'csv-refunds', title: T.dash.csvRefunds.replace(/^⬇\s*/, ''), 'aria-label': T.dash.csvRefunds.replace(/^⬇\s*/, ''), onclick: downloadRefunds }, icon('receipt', 22)) : null)),
     sales.length
       ? h('div', { class: 'sale-list' }, rows)
       : h('p', { class: 'empty-state' }, filtered ? R.noneFilter : R.none)));

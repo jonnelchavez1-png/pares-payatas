@@ -199,10 +199,10 @@ export async function renderSettings(root) {
       section('printer', 'print', T.print.title, '', bodyOf(printer)),
       section('qr', 'qr', Q.title, savedQr ? S.qrOn : S.qrOff, bodyOf(qrCard)),
       section('store', 'sell', S.storeTitle, tablesOn() ? S.tablesOn : S.tablesOff, storeCard),
-      section('delivery', 'sell', T.deliv.set.title, savedDeliv.map((p) => p.name).join(', '), delivCard),
-      section('cashier', 'edit', CS.title, savedCash.join(', '), cashCard),
+      section('delivery', 'bike', T.deliv.set.title, savedDeliv.map((p) => p.name).join(', '), delivCard),
+      section('cashier', 'user', CS.title, savedCash.join(', '), cashCard),
       section('pin', 'lock', S.pinTitle, '', pinCard),
-      section('lang', 'edit', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
+      section('lang', 'globe', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
       section('install', 'install', S.installTitle, isInstalled() ? S.installedShort : '', installCard),
       section('data', 'settings', S.dataTitle, 'v' + APP_VERSION, dataCard))));
 }
