@@ -1809,6 +1809,8 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .step.note-step { color: var(--ink-soft); }
 .act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 10px; }
 .act-grid .act-tile { min-height: 72px; font-size: .8125rem; }
+.act-grid.four { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.act-grid.four .act-tile { min-height: 64px; padding-inline: 4px; }
 .act-tile.danger { color: var(--bad); background: var(--bad-bg); }
 
 /* Gastos: compact category tiles */
