@@ -101,6 +101,15 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.15.0
+**Tip at Service charge** (nakatago hanggang pindutin):
+- Sa **Bayad**, pindutin ang icon na regalo (gift). Pumili ng **Wala / Service / Tip**. Ang Tip ay ilalagay mo ang halaga; ang Service ay isang tap lang at kinukuwenta sa %.
+- **Settings > Service charge**: ilagay ang % (0 hanggang 30). Kapag 0, wala ang pindutang Service.
+- Ang tip at service ay **hindi benta at hindi kita ng tindahan** (para ito sa crew). Hindi ito kasama sa Benta, Kita o Profit. Lumalabas ito sa resibo, sa Records, sa CSV (column Tip / Service), sa Buod ("Tip at service") at sa ulat ng araw.
+- Kasama ito sa **pera sa Kaha** (para tumama ang bilang). Kapag nag-void o refund, hindi ibinabalik ang tip.
+- Sa Cash, kasama sa kailangang ibayad at sa sukli ang tip. Hindi puwede ang tip sa Utang at sa Delivery.
+- Mas malaki na ang kabuuang halaga at mas maliit ang numpad sa Bayad.
+
 ## 3.14.3
 Maliit na ayos sa **Gastos**: mas compact ang mga kategorya at inalis ang dobleng "+".
 

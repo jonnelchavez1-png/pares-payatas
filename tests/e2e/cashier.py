@@ -46,7 +46,7 @@ with sync_playwright() as p:
     chk('return record carries the seller', r['refund']==['Ben'], str(r['refund']))
     chk('per-cashier totals subtract the return', {x['name']:x['salesC'] for x in r['by']}.get('Ben')==10000, str(r['by']))
     chk('receipt shows cashier', 'Kahera: Ben' in r['receipt'] or 'Cashier: Ben' in r['receipt'], r['receipt'][-80:])
-    chk('csv has Kahera column', r['csv'][0].endswith('Kahera"') and any(l.endswith('"Ana"') for l in r['csv']) and any(l.endswith('"Ben"') for l in r['csv']), r['csv'][0][-30:])
+    chk('csv has Kahera column', '"Kahera"' in r['csv'][0] and any(',"Ana",' in l for l in r['csv']) and any(',"Ben",' in l for l in r['csv']), r['csv'][0][-30:])
     # Buod card and Records detail
     pg.click('.tab[data-tab="dashboard"]'); pg.wait_for_selector('#cashier-card'); chk('Buod shows cashier card', pg.locator('#cashier-card [data-cashier]').count()>=2)
     pg.screenshot(path=S+'/cs_buod.png', full_page=True)

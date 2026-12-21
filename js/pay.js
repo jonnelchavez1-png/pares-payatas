@@ -4,8 +4,9 @@ import { h, toast, openSheet, closeTopSheet } from './ui.js';
 import { fmt, toCentavos, plain } from './money.js';
 import { icon } from './icons.js';
 import { keypadEl, nextAmount, attachKeyboard } from './keypad.js';
-import { cleanName, customerKey, commissionC, discountC, promoC, pctToBp } from './sales.js';
+import { cleanName, customerKey, commissionC, discountC, promoC, pctToBp, serviceC } from './sales.js';
 import { T } from './text.js';
+import { serviceBp } from './sellnav.js';
 
 const QUICK = [50, 100, 200, 500, 1000];   // part payments (utang)
 const CASH_QUICK = [100, 500, 1000];       // cash shortcuts: always these three
@@ -19,6 +20,8 @@ const CASH_QUICK = [100, 500, 1000];       // cash shortcuts: always these three
 export function openPayment(grossC, confirm, { customers = [], qr = null, orderType: startType = 'dine', tag: startTag = '', platforms = [], discount = false } = {}) {
   let totalC = grossC;  // what the customer pays (after any Senior/PWD discount)
   let discType = '';    // '' | 'senior' | 'pwd' | 'promo'
+  let tipMode = '';     // '' | 'service' | 'tip' : extra money for the crew, not part of the sale
+  let tipOpen = false;
   let promoMode = 'pct'; // promo: '%' of the whole order or a fixed peso amount
   let discC = 0;
   let cash = '';        // what the cashier typed, as text
@@ -114,6 +117,32 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
   const dueEl = h('strong', { class: 'num', id: 'due-amt' }, fmt(grossC));
   const qrAskEl = h('p', { class: 'qr-ask' }, T.pay.qrAsk(fmt(grossC)));
 
+  // ----- Tip / service charge (hidden until the gift icon is pressed) -----
+  const svcBp = serviceBp();
+  const dueSub = h('div', { class: 'due-sub', id: 'due-sub', hidden: true });
+  const tipInput = h('input', { class: 'text-input', id: 'tip-val', type: 'text', inputmode: 'decimal', maxlength: '9', autocomplete: 'off', placeholder: T.tip.ph, 'aria-label': T.tip.tip, hidden: true, oninput: () => recalc() });
+  const tipBtns = [['', T.tip.none], ...(svcBp ? [['service', T.tip.service(svcBp / 100)]] : []), ['tip', T.tip.tip]].map(([m, text]) => h('button', { class: 'seg-btn' + (m === '' ? ' on' : ''), type: 'button', id: 'tip-' + (m || 'none'), 'aria-pressed': String(m === ''),
+    onclick: () => {
+      if (busy) return;
+      tipMode = m;
+      for (const b of tipBtns) { const on = b.id === 'tip-' + (m || 'none'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+      tipInput.hidden = m !== 'tip';
+      if (m === 'tip') tipInput.focus();
+      recalc();
+    } }, text));
+  const tipRow = h('div', { class: 'tip-row stack', id: 'tip-row', hidden: true }, h('div', { class: 'seg', role: 'group', 'aria-label': T.tip.label }, tipBtns), tipInput);
+  const tipToggle = h('button', { class: 'pbtn', type: 'button', id: 'tip-toggle', title: T.tip.label, 'aria-label': T.tip.label, 'aria-expanded': 'false', onclick: () => { tipOpen = !tipOpen; layout(); } }, icon('gift', 22));
+  const tipAllowed = () => !isDeliv() && !utang;
+  // the extra amount in centavos (0 when not used)
+  function tipC() {
+    if (!tipAllowed()) return 0;
+    if (tipMode === 'service') return serviceC(totalC, svcBp);
+    if (tipMode === 'tip') { const c = toCentavos(tipInput.value); return c > 0 ? c : 0; }
+    return 0;
+  }
+  // what the customer hands over: the bill plus the tip
+  const collectC = () => totalC + tipC();
+
   // what was typed for the promo: basis points (percent) or centavos (peso), null when not a number
   function promoVal() {
     const t = promoValInput.value.trim();
@@ -137,8 +166,11 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     if (on) discSum.replaceChildren(
       isPromo && !discC ? h('p', { class: 'muted small' }, T.disc.promoNeed) : h('div', { class: 'kv' }, h('span', null, T.disc.line(discType, promoMode, pv)), h('strong', { class: 'num' }, '− ' + fmt(discC))),
       h('div', { class: 'kv total' }, h('span', null, T.disc.pays), h('strong', { class: 'num' }, fmt(totalC))));
-    dueEl.textContent = fmt(totalC);
-    qrAskEl.textContent = T.pay.qrAsk(fmt(totalC));
+    const tc = tipC();
+    dueEl.textContent = fmt(totalC + tc);
+    dueSub.hidden = !tc;
+    dueSub.textContent = tc ? `${fmt(totalC)} + ${fmt(tc)} ${tipMode === 'service' ? 'service' : 'tip'}` : '';
+    qrAskEl.textContent = T.pay.qrAsk(fmt(totalC + tc));
     renderQuick();
     paint();
   }
@@ -181,6 +213,10 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       discToggle.classList.toggle('on', !!discType);
     }
     tagToggle.hidden = d;
+    tipToggle.hidden = !tipAllowed();
+    tipRow.hidden = !tipAllowed() || !tipOpen;
+    tipToggle.setAttribute('aria-expanded', String(tipOpen));
+    tipToggle.classList.toggle('on', tipOpen || (tipAllowed() && tipMode !== ''));
     tagWrap.hidden = !(d || tagOpen);
     tagToggle.classList.toggle('on', tagOpen || !!tagInput.value.trim());
     if (discBtns.length) recalc(); // a delivery has no discount; the amount due follows
@@ -203,7 +239,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       ? QUICK.map((p) => p * 100).filter((c) => c < totalC)       // part payments
       : CASH_QUICK.map((p) => p * 100);                           // Exact Pera | 100 | 500 | 1,000 (always the same, easy to find)
     quickRow.replaceChildren(
-      ...(utang ? [] : [h('button', { class: 'btn secondary quick', type: 'button', onclick: () => setCash(totalC) }, T.pay.exact)]),
+      ...(utang ? [] : [h('button', { class: 'btn secondary quick', type: 'button', onclick: () => setCash(collectC()) }, T.pay.exact)]),
       ...list.map((c) => h('button', { class: 'btn secondary quick', type: 'button', onclick: () => setCash(c) }, fmt(c))));
   }
 
@@ -231,14 +267,14 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       ready = false;
     } else if (byQr) {
       changeEl.className = 'change verify';
-      changeEl.replaceChildren(icon('alert', 20), h('span', null, T.pay.qrHint(fmt(totalC))));
+      changeEl.replaceChildren(icon('alert', 20), h('span', null, T.pay.qrHint(fmt(collectC()))));
       setConfirm(T.pay.qrConfirm);
       ready = true;
     } else if (!utang) {
       if (c === 0) { changeEl.className = 'change'; changeEl.textContent = ''; }
-      else if (c < totalC) { changeEl.className = 'change short'; changeEl.textContent = T.pay.short(fmt(totalC - c)); }
-      else { changeEl.className = 'change ok'; changeEl.textContent = T.pay.change(fmt(c - totalC)); }
-      ready = c >= totalC;
+      else if (c < collectC()) { changeEl.className = 'change short'; changeEl.textContent = T.pay.short(fmt(collectC() - c)); }
+      else { changeEl.className = 'change ok'; changeEl.textContent = T.pay.change(fmt(c - collectC())); }
+      ready = c >= collectC();
       setConfirm(T.pay.confirm);
     } else {
       setConfirm(T.pay.saveUtang);
@@ -269,12 +305,14 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       const how = isDeliv()
         ? { cashC: totalC, customer: '', phone: '', method: 'qr', via: platforms[platIdx].name, platform: platforms[platIdx].name, commBp: platforms[platIdx].bp }
         : byQr
-        ? { cashC: totalC, customer: '', phone: '', method: 'qr', via: shown.label || '' }
+        ? { cashC: collectC(), customer: '', phone: '', method: 'qr', via: shown.label || '' }
         : { cashC: cashC(), customer: utang ? cleanName(name) : '', phone: utang ? phone : '' };
       const on = discount && discType && !isDeliv() && discC > 0;
       const typed = discBaseInput.value.trim() === '' ? null : toCentavos(discBaseInput.value);
       const disc = on ? (discType === 'promo' ? { discType, discBaseC: grossC, discMode: promoMode, discVal: promoVal(), discId: discIdInput.value } : { discType, discBaseC: Math.min(grossC, typed && typed > 0 ? typed : grossC), discId: discIdInput.value }) : {};
-      await confirm({ ...how, ...disc, dueC: totalC, orderType, tag: tagInput.value }, { show });
+      const tc = tipC();
+      const tip = tc > 0 ? { tipC: tc, tipKind: tipMode, ...(tipMode === 'service' ? { svcBp } : {}) } : {};
+      await confirm({ ...how, ...disc, ...tip, dueC: totalC, orderType, tag: tagInput.value }, { show });
     } catch (e) {
       busy = false;
       paint();
@@ -291,10 +329,11 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     h('div', { class: 'sheet-body pay checkout' },
       h('div', { class: 'row between pay-head' },
         h('button', { class: 'pbtn', type: 'button', id: 'pay-back', title: T.common.back, 'aria-label': T.common.back, onclick: () => { if (!busy) closeTopSheet(); } }, icon('back', 24)),
-        h('div', { class: 'due', 'aria-label': T.pay.due }, dueEl)),
+        h('div', { class: 'due', 'aria-label': T.pay.due }, dueEl, dueSub)),
       h('div', { class: 'pay-info' },
-        h('div', { class: 'order-type' }, h('div', { class: 'seg ico-seg', role: 'group', 'aria-label': T.order.label }, typeBtns), tagToggle, discToggle),
+        h('div', { class: 'order-type' }, h('div', { class: 'seg ico-seg', role: 'group', 'aria-label': T.order.label }, typeBtns), tagToggle, discToggle, tipToggle),
         tagWrap,
+        tipRow,
         discRow,
         discBox,
         modeRow,

@@ -162,3 +162,16 @@ test('promo discount: percent or peso amount off the whole order, never free', a
   assert.equal(promoC(0, 'flat', 100), 0);
   assert.equal(isDisc({ discType: 'promo', discC: 2000 }), true);
 });
+
+test('service charge: whole percent of the bill, up to 30%', async () => {
+  const { serviceC, cleanServiceBp, MAX_SERVICE_BP } = await import('../../js/sales.js');
+  assert.equal(MAX_SERVICE_BP, 3000);
+  assert.equal(serviceC(19800, 1000), 1980);
+  assert.equal(serviceC(9900, 1250), 1238);
+  assert.equal(serviceC(19800, 0), 0);
+  assert.equal(serviceC(19800, 3001), 0);
+  assert.equal(serviceC(0, 1000), 0);
+  assert.equal(cleanServiceBp(1000), 1000);
+  assert.equal(cleanServiceBp(-5), 0);
+  assert.equal(cleanServiceBp('10'), 0);
+});

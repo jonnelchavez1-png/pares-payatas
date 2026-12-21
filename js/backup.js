@@ -1,15 +1,15 @@
 // Backup file: build it, check it, and know when a new one is due. No screens and no database here (so it is easy to test).
 // The PIN is NOT saved in a backup (the file may be shared by chat). Restore keeps the PIN of this device.
 
-import { cleanDelivery, cleanParts, cleanCashiers, cleanCashier } from './sales.js';
+import { cleanDelivery, cleanParts, cleanCashiers, cleanCashier, cleanServiceBp } from './sales.js';
 
-export const APP_VERSION = '3.14.3';
+export const APP_VERSION = '3.15.0';
 export const BACKUP_APP = 'pares-payatas-pos';
 const OLD_APPS = ['grace-paresan-pos', 'marisa-paresan-pos']; // earlier names of this app: still restorable
 export const BACKUP_FORMAT = 1;
 export const BACKUP_DAYS = 1; // remind every day: sales live only on this device
 export const DATA_STORES = ['sales', 'menu', 'expenses', 'customers', 'payments', 'refunds', 'orders', 'cash'];
-export const SAVED_META = ['saleCounter', 'ticketCounter', 'print', 'qr', 'useTables', 'delivery', 'cashiers', 'cashier']; // the only meta rows that travel in a backup
+export const SAVED_META = ['saleCounter', 'ticketCounter', 'print', 'qr', 'useTables', 'delivery', 'cashiers', 'cashier', 'service']; // the only meta rows that travel in a backup
 const MAX_BYTES = 40 * 1024 * 1024;
 
 export function makeBackup({ stores, meta, version, now = Date.now() }) {
@@ -102,6 +102,7 @@ export function checkBackup(text) {
   if (isObj(data.meta)) for (const k of SAVED_META) if (k in data.meta) meta[k] = data.meta[k];
   if ('useTables' in meta) meta.useTables = meta.useTables === true; // a setting, so only a real true counts
   if ('cashiers' in meta) meta.cashiers = cleanCashiers(meta.cashiers);
+  if ('service' in meta) meta.service = cleanServiceBp(meta.service);
   if ('cashier' in meta) meta.cashier = cleanCashier(meta.cashier);
   if ('delivery' in meta) meta.delivery = cleanDelivery(meta.delivery); // a damaged list falls back to the usual platforms
   if ('qr' in meta) { const q = cleanQr(meta.qr); if (q) meta.qr = q; else delete meta.qr; } // a damaged QR is left out, the rest is restored

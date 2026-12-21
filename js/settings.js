@@ -1,7 +1,7 @@
 // SETTING: locked with a 4-digit PIN. Inside: Menu at Puhunan, PIN, install the app, see how data is stored.
 // Also: Backup / Restore / Reset all, and printer settings.
-import { tablesOn, setTablesFlag, deliveryList, setDeliveryList, cashierList, setCashiers } from './sellnav.js';
-import { MAX_PLATFORMS, MAX_CASHIERS, cleanCashiers, pctToBp, bpToPct, cleanPlatform } from './sales.js';
+import { tablesOn, setTablesFlag, deliveryList, setDeliveryList, cashierList, setCashiers, serviceBp, setServiceBp } from './sellnav.js';
+import { MAX_PLATFORMS, MAX_CASHIERS, cleanCashiers, MAX_SERVICE_BP, pctToBp, bpToPct, cleanPlatform } from './sales.js';
 import { h, toast, confirmSheet, hintify } from './ui.js';
 import { countSales, getMeta } from './db.js';
 import { runPinFlow, isUnlocked, onLock, lockNow, changePinFlow, newCodeFlow } from './pin.js';
@@ -186,6 +186,20 @@ export async function renderSettings(root) {
     ...cashRows,
     h('p', { class: 'muted small' }, CS.note),
     cashSave);
+  // ----- Service charge % (one tap on the payment screen) -----
+  const SV = T.tip.set;
+  const svcInput = h('input', { class: 'text-input', id: 'svc-pct', type: 'text', inputmode: 'decimal', maxlength: '5', autocomplete: 'off', placeholder: SV.ph, 'aria-label': SV.label, value: serviceBp() ? String(serviceBp() / 100) : '' });
+  const svcCard = h('div', { class: 'stack', id: 'service-settings' },
+    h('p', null, SV.text),
+    h('label', { class: 'label', for: 'svc-pct' }, SV.label),
+    svcInput,
+    h('button', { class: 'btn wide', type: 'button', id: 'svc-save', onclick: async () => {
+      const t = svcInput.value.trim();
+      const bp = t === '' ? 0 : pctToBp(t);
+      if (bp == null || bp < 0 || bp > MAX_SERVICE_BP) { toast(SV.bad, 'bad'); return; }
+      try { await setServiceBp(bp); } catch { toast(T.sell.saveFail, 'bad'); return; }
+      toast(bp ? SV.saved : SV.off, 'ok');
+    } }, icon('check', 20), SV.save));
   const dataCard = h('div', { class: 'stack' },
     h('p', null, S.dataText),
     h('div', { class: 'kv' }, h('span', null, S.salesSaved), h('strong', { class: 'num' }, String(count))),
@@ -201,6 +215,7 @@ export async function renderSettings(root) {
       section('store', 'sell', S.storeTitle, tablesOn() ? S.tablesOn : S.tablesOff, storeCard),
       section('delivery', 'bike', T.deliv.set.title, savedDeliv.map((p) => p.name).join(', '), delivCard),
       section('cashier', 'user', CS.title, savedCash.join(', '), cashCard),
+      section('service', 'gift', SV.title, serviceBp() ? serviceBp() / 100 + '%' : '', svcCard),
       section('pin', 'lock', S.pinTitle, '', pinCard),
       section('lang', 'globe', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
       section('install', 'install', S.installTitle, isInstalled() ? S.installedShort : '', installCard),

@@ -1834,3 +1834,17 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .page .catgrid .catcard .kcard-ic { grid-area: ic; width: 36px; height: 36px; margin: 0; }
 .page .catgrid .catcard .kcard-label { grid-area: label; font-size: .8125rem; margin: 0; }
 .page .catgrid .catcard .kcard-val { grid-area: val; margin: 0; }
+
+/* ===== Payment: the amount to collect is the star, the keypad stays small ===== */
+.pay-head { align-items: flex-start; }
+.pay-head .due { flex: 1 1 auto; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.pay-head .due strong, .pay-head .due #due-amt { font-size: clamp(3rem, 15vw, 4.25rem); line-height: 1; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.due-sub { font-size: .875rem; color: var(--ink-soft); font-weight: 600; }
+.due-sub[hidden], .tip-row[hidden] { display: none; }
+.checkout .keypad { gap: 6px; max-width: 300px; margin-inline: auto; }
+.checkout .key { height: 42px; font-size: 1.25rem; border-radius: 12px; }
+.checkout .quick-row { gap: 6px; }
+.checkout .quick-row .quick { min-height: 40px; font-size: .9375rem; padding: 0 6px; }
+.checkout .cash-amt { font-size: 1.75rem; padding: 8px 14px; min-height: 52px; }
+.tip-row { margin: 0 0 8px; gap: 8px; }
+.checkout .keypad { width: min(100%, 300px); justify-content: stretch; grid-template-columns: repeat(3, minmax(0, 1fr)); }

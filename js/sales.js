@@ -183,6 +183,11 @@ export function promoC(grossC, mode, val) {
   const d = mode === 'pct' ? (val <= 9900 ? Math.round(grossC * val / 10000) : 0) : mode === 'flat' ? val : 0;
   return d > 0 && d < grossC ? d : 0;
 }
+// Tip or service charge: extra money handed over with the bill. It is not a sale (never in totals or profit); it belongs to the crew.
+export const MAX_TIP_C = 100000000; // P1,000,000
+export const MAX_SERVICE_BP = 3000;  // up to 30%
+export const cleanServiceBp = (v) => (Number.isInteger(v) && v > 0 && v <= MAX_SERVICE_BP ? v : 0);
+export const serviceC = (totalC, bp) => (Number.isInteger(totalC) && totalC > 0 && cleanServiceBp(bp) ? Math.round(totalC * bp / 10000) : 0);
 export const isDisc = (s) => !!s && DISC_TYPES.includes(s.discType) && s.discC > 0;
 
 // ---------- Combo (several foods sold together for one price) ----------

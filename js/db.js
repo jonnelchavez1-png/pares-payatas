@@ -12,7 +12,7 @@
 // Version 2 upgrade: sales saved by version 1 get the new fields filled in; nothing is lost.
 
 import { cleanPhoto } from './photo.js';
-import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo, cleanCashier, promoC, PROMO_MODES } from './sales.js';
+import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo, cleanCashier, promoC, PROMO_MODES, MAX_TIP_C, serviceC } from './sales.js';
 import { isYmd } from './dates.js';
 import { DATA_STORES, SAVED_META } from './backup.js';
 import { FOOD_CATS, guessCat } from './sales.js';
@@ -194,9 +194,13 @@ export function localParts(ts) {
 export function saveSale(input) {
   const { totalC, cashC } = input;
   if (!Number.isInteger(totalC) || totalC <= 0 || !Number.isInteger(cashC) || cashC < 0) return Promise.reject(new Error('BAD_AMOUNT'));
-  const paidC = Math.min(cashC, totalC);
+  // Tip / service charge came in with the cash (or QR) amount: the bill is paid from what is left after it.
+  const tipC = input.tipC == null ? 0 : input.tipC;
+  if (!Number.isInteger(tipC) || tipC < 0 || tipC > MAX_TIP_C || cashC < tipC) return Promise.reject(new Error('BAD_AMOUNT'));
+  const billCashC = cashC - tipC;
+  const paidC = Math.min(billCashC, totalC);
   const balanceC = totalC - paidC;
-  const changeC = Math.max(0, cashC - totalC);
+  const changeC = Math.max(0, billCashC - totalC);
   const status = input.status || 'ok';
   const customer = balanceC > 0 ? cleanName(input.customer) : '';
   if (balanceC > 0 && !customer) return Promise.reject(new Error('CUSTOMER_REQUIRED'));
@@ -205,6 +209,12 @@ export function saveSale(input) {
   const deliv = input.orderType === 'deliv';
   const platform = deliv ? cleanPlatform(input.platform) : '';
   if (deliv && (balanceC > 0 || !platform || input.orderId)) return Promise.reject(new Error('BAD_AMOUNT')); // a delivery is paid in full by the platform: no utang, no table
+  let tipExtra = {};
+  if (tipC > 0) {
+    const svc = input.tipKind === 'service';
+    if (deliv || balanceC > 0 || (svc && serviceC(totalC, input.svcBp) !== tipC)) return Promise.reject(new Error('BAD_AMOUNT')); // tips only with a full payment; a service charge must match its rate
+    tipExtra = { tipC, tipKind: svc ? 'service' : 'tip', ...(svc ? { svcBp: input.svcBp } : {}) };
+  }
   // Senior/PWD discount: the total must be exactly the items minus 20% of the covered part, so nothing can be saved out of step.
   const discType = DISC_TYPES.includes(input.discType) ? input.discType : '';
   let discExtra = {};
@@ -219,6 +229,7 @@ export function saveSale(input) {
   }
   const sale = {
     ...discExtra,
+    ...tipExtra,
     ...(cleanCashier(input.cashier) ? { cashier: cleanCashier(input.cashier) } : {}),
     uid: input.uid, ts: input.ts, date: input.date, time: input.time,
     items: input.items.map((i) => (i.note ? { ...i, note: cleanNote(i.note) } : i)),

@@ -732,6 +732,15 @@ export const EN = {
     },
   },
   short: { receipt: 'Receipt', kitchen: 'Kitchen', refund: 'Refund', void: 'Void' },
+  tip: {
+    label: 'Tip / Service', none: 'None', service: (p) => `Service ${p}%`, tip: 'Tip', ph: 'e.g. 20',
+    metric: 'Tips and service', metricHint: 'For the crew. Not part of sales or profit; only part of the cash in the drawer.',
+    drawer: 'Tips / service (in the drawer)', csv: 'Tip / Service',
+    set: {
+      title: 'Service charge', text: 'Enter a % and Payment gets a one-tap Service button. Service charge and tips are not sales and not shop income; they are for the crew.',
+      label: 'Service charge (%)', ph: '0 = none', save: 'Save', saved: 'Service charge saved.', off: 'Service charge is off.', bad: 'Enter 0 to 30.',
+    },
+  },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',

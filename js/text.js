@@ -802,6 +802,15 @@ export const FIL = {
     },
   },
   short: { receipt: 'Resibo', kitchen: 'Kusina', refund: 'Refund', void: 'Void' },
+  tip: {
+    label: 'Tip / Service', none: 'Wala', service: (p) => `Service ${p}%`, tip: 'Tip', ph: 'hal. 20',
+    metric: 'Tip at service', metricHint: 'Para sa crew. Wala ito sa benta o kita; kasama lang sa pera sa kaha.',
+    drawer: 'Tip / Service (nasa kaha)', csv: 'Tip / Service',
+    set: {
+      title: 'Service charge', text: 'Kapag naglagay ka ng %, may pindutang Service sa Bayad na isang tap lang. Ang service charge at tip ay hindi benta at hindi kita ng tindahan; para ito sa crew.',
+      label: 'Service charge (%)', ph: '0 = wala', save: 'I-save', saved: 'Na-save ang service charge.', off: 'Wala nang service charge.', bad: 'Ilagay ang 0 hanggang 30.',
+    },
+  },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',

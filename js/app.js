@@ -1,5 +1,5 @@
 // App shell: header, the 4 always-visible tabs (Benta, Paninda, Ulat, Setting), offline note, install button, service worker.
-import { loadTablesFlag, loadDeliveryList, loadCashiers } from './sellnav.js';
+import { loadTablesFlag, loadDeliveryList, loadCashiers, loadService } from './sellnav.js';
 import { h, toast } from './ui.js';
 import { openDb, setMeta, getMeta } from './db.js';
 import { backupDue } from './backup.js';
@@ -142,6 +142,7 @@ window.addEventListener('hashchange', route);
   await loadTablesFlag();
   await loadDeliveryList();
   await loadCashiers();
+  await loadService();
   if (!signedIn()) await showHome(); // the Home screen first; the app opens after the PIN
   await route();
   syncBackup();

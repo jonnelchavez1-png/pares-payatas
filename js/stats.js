@@ -61,6 +61,8 @@ export function computeStats({ sales = [], refunds = [], payments = [], expenses
     p.salesC -= r.valueC; p.commissionC -= commissionC(r.valueC, r.commBp);
   }
   // Senior/PWD discounts given (already out of the sales total; shown so the owner can see what it cost)
+  // Tips and service charge: money for the crew. Not a sale, never in totals or profit.
+  const tipsC = sales.reduce((n, s) => n + (s.tipC || 0), 0);
   let discountC = 0; let discountCount = 0;
   for (const s of live) if (isDisc(s)) { discountC += s.discC; discountCount += 1; }
   // Cashiers: who made the sale. A return comes off the cashier who sold it (the refund record carries that name).
@@ -119,7 +121,7 @@ export function computeStats({ sales = [], refunds = [], payments = [], expenses
     .sort((a, b) => b.salesC - a.salesC || a.name.localeCompare(b.name));
 
   return {
-    salesC, discountC, discountCount, commissionC: commC, deliverySalesC, delivery, byCashier, cashC, qrC, cashOnlyC, unclassifiedC, returnedC, handedBackC: handedBack, refundCount: returns.length, voidCount, expensesC, expensesForNetC, profitC, netC, owedNowC,
+    salesC, tipsC, discountC, discountCount, commissionC: commC, deliverySalesC, delivery, byCashier, cashC, qrC, cashOnlyC, unclassifiedC, returnedC, handedBackC: handedBack, refundCount: returns.length, voidCount, expensesC, expensesForNetC, profitC, netC, owedNowC,
     count: live.length, items, rows,
     complete, anyCostSet, missing: [...missing].sort(),
     noSalesYet: live.length === 0 && returns.length === 0,

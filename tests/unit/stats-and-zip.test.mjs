@@ -94,3 +94,13 @@ test('stats: sales per cashier, a return comes off the cashier who sold it', () 
   assert.equal(s.salesC, 20000 + 30000 + 20000 - 10000);
   assert.deepEqual(stats({ sales: [c] }).byCashier, []);
 });
+
+test('stats: tips are counted apart and never become sales or profit', () => {
+  const a = sale({ no: 1, tipC: 2000, tipKind: 'tip' });
+  const b = sale({ no: 2 });
+  const withTip = stats({ sales: [a, b] }); const without = stats({ sales: [sale({ no: 1 }), b] });
+  assert.equal(withTip.tipsC, 2000);
+  assert.equal(without.tipsC, 0);
+  assert.equal(withTip.salesC, without.salesC);
+  assert.equal(withTip.profitC, without.profitC);
+});

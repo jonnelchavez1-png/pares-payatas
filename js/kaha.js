@@ -16,10 +16,11 @@ export function drawerSums(shift, { sales, payments, refunds, expenses }, now = 
   const inShift = (ts) => ts >= shift.openTs && ts <= end;
   const add = (rows, value) => rows.reduce((n, r) => n + (value(r) || 0), 0);
   const salesC = add(sales.filter((s) => s.method === 'cash' && inShift(s.ts)), (s) => s.payC0);
+  const tipC = add(sales.filter((s) => s.method === 'cash' && inShift(s.ts)), (s) => s.tipC); // tips and service charge handed over in cash stay in the drawer
   const utangC = add(payments.filter((p) => p.method === 'cash' && inShift(p.ts)), (p) => p.amountC);
   const refundC = add(refunds.filter((r) => inShift(r.ts)), (r) => (Number.isInteger(r.cashRefundC) ? r.cashRefundC : r.method === 'cash' ? r.refundC : 0));
   const expenseC = add(expenses.filter((e) => e.fromDrawer !== false && inShift(e.ts)), (e) => e.amountC);
-  return { salesC, utangC, refundC, expenseC, expectedC: shift.openC + salesC + utangC + shift.addC - refundC - expenseC - shift.takeC };
+  return { salesC, tipC, utangC, refundC, expenseC, expectedC: shift.openC + salesC + tipC + utangC + shift.addC - refundC - expenseC - shift.takeC };
 }
 
 export async function loadSums(shift) {
@@ -111,7 +112,7 @@ export async function renderKaha(root) {
 
   const kv = (label, value, cls = '') => h('div', { class: 'kv ' + cls }, h('span', null, label), h('strong', { class: 'num' }, value));
   const breakdown = (row, sums) => h('div', { class: 'drawer-lines' },
-    kv(K.open, fmt(row.openC)), kv('+ ' + K.cashSales, fmt(sums.salesC)), kv('+ ' + K.utangPaid, fmt(sums.utangC)), kv('+ ' + K.added, fmt(row.addC)),
+    kv(K.open, fmt(row.openC)), kv('+ ' + K.cashSales, fmt(sums.salesC)), sums.tipC > 0 ? kv('+ ' + T.tip.drawer, fmt(sums.tipC)) : null, kv('+ ' + K.utangPaid, fmt(sums.utangC)), kv('+ ' + K.added, fmt(row.addC)),
     kv('− ' + K.refunds, fmt(sums.refundC)), kv('− ' + K.expenses, fmt(sums.expenseC)), kv('− ' + K.taken, fmt(row.takeC)));
   const print = (row, sums) => safePrint((cfg) => cashNode({ date: `${stamp(row.openTs)} – ${row.closeTs ? stamp(row.closeTs) : ''}`, day: row, sums, diffText: row.countedC != null ? diffText(row.countedC, sums.expectedC) : '' }, cfg));
 

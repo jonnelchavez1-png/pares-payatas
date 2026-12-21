@@ -139,18 +139,18 @@ async function pay(id, refresh) {
   let customers = [];
   try { customers = await getCustomers(); } catch { /* suggestions are optional */ }
   const qr = await getQr();
-  openPayment(order.totalC, async ({ cashC, customer, phone, method, via, orderType, tag }, { show }) => {
+  openPayment(order.totalC, async ({ cashC, customer, phone, method, via, orderType, tag, tipC, tipKind, svcBp }, { show }) => {
     const ts = Date.now();
     let res;
     try {
-      res = await saveSale({ uid: 'o-' + order.id, orderId: order.id, ts, ...localParts(ts), items: order.items, totalC: order.totalC, cashC, customer, phone, method, via, orderType, tag, cashier: currentCashier(), status: 'ok' });
+      res = await saveSale({ uid: 'o-' + order.id, orderId: order.id, ts, ...localParts(ts), items: order.items, totalC: order.totalC, cashC, customer, phone, method, via, orderType, tag, tipC, tipKind, svcBp, cashier: currentCashier(), status: 'ok' });
     } catch (e) {
       if (e && (e.message === 'ORDER_GONE' || e.message === 'ORDER_CHANGED')) { closeTopSheet(); toast(T.tables.gone, 'bad'); refresh(); return; }
       throw e;
     }
     refresh();
     if (res.duplicate) { closeTopSheet(); return; }
-    show(saleDoneNode(res, { totalC: order.totalC, cashC, method }));
+    show(saleDoneNode(res, { totalC: order.totalC, cashC, method, tipC }));
     autoPrint(res.no, { kitchen: false }); // the cook already has the slip
   }, { customers, qr, orderType: order.orderType, tag: order.tag });
 }
