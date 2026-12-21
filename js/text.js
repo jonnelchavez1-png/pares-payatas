@@ -801,7 +801,7 @@ export const FIL = {
       save: 'I-save', saved: 'Na-save ang mga kahera.', off: 'Wala nang kahera. Hindi na ito hihingin sa Benta.',
     },
   },
-  short: { receipt: 'Resibo', kitchen: 'Kusina', refund: 'Refund', void: 'Void' },
+  short: { receipt: 'Resibo', kitchen: 'Kusina', refund: 'Refund', void: 'Void', add: 'Dagdag', bill: 'Bill', remove: 'Alisin' },
   tip: {
     label: 'Tip / Service', none: 'Wala', service: (p) => `Service ${p}%`, tip: 'Tip', ph: 'hal. 20',
     metric: 'Tip at service', metricHint: 'Para sa crew. Wala ito sa benta o kita; kasama lang sa pera sa kaha.',

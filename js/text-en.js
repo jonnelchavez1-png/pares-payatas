@@ -731,7 +731,7 @@ export const EN = {
       save: 'Save', saved: 'Cashiers saved.', off: 'No cashiers. Sell will not ask for one.',
     },
   },
-  short: { receipt: 'Receipt', kitchen: 'Kitchen', refund: 'Refund', void: 'Void' },
+  short: { receipt: 'Receipt', kitchen: 'Kitchen', refund: 'Refund', void: 'Void', add: 'Add', bill: 'Bill', remove: 'Remove' },
   tip: {
     label: 'Tip / Service', none: 'None', service: (p) => `Service ${p}%`, tip: 'Tip', ph: 'e.g. 20',
     metric: 'Tips and service', metricHint: 'For the crew. Not part of sales or profit; only part of the cash in the drawer.',

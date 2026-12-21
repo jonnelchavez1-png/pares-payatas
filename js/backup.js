@@ -3,7 +3,7 @@
 
 import { cleanDelivery, cleanParts, cleanCashiers, cleanCashier, cleanServiceBp } from './sales.js';
 
-export const APP_VERSION = '3.15.0';
+export const APP_VERSION = '3.15.1';
 export const BACKUP_APP = 'pares-payatas-pos';
 const OLD_APPS = ['grace-paresan-pos', 'marisa-paresan-pos']; // earlier names of this app: still restorable
 export const BACKUP_FORMAT = 1;

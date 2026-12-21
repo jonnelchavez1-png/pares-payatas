@@ -85,7 +85,7 @@ export function confirmSheet({ title, message, yes = T.common.yes, no = T.common
 
 // Long explanations stay out of sight behind a small (i) button, so a screen shows only what you act on.
 export function hintify(body) {
-  const ps = [...body.querySelectorAll('p')].filter((p) => !p.id && !p.hasAttribute('role') && !p.closest('[hidden]') && !/\b(note|bad|ok)\b/.test(p.className)
+  const ps = [...body.querySelectorAll('p, small.muted')].filter((p) => !p.id && !p.hasAttribute('role') && !p.closest('[hidden]') && !/\b(note|bad|ok)\b/.test(p.className)
     && !p.children.length && p.textContent.trim().length >= 45);
   if (!ps.length) return body;
   for (const p of ps) p.hidden = true;

@@ -1,6 +1,7 @@
 // The editor for ONE food: name, price, puhunan (cost), category, optional stock count, shown/hidden, place in the list, remove.
 // Old sales never change (each sale kept its own copy of the name, price and cost).
-import { h, openSheet, closeTopSheet, confirmSheet, toast } from './ui.js';
+import { h, openSheet, closeTopSheet, confirmSheet, toast, hintify } from './ui.js';
+import { icon } from './icons.js';
 import { parseMoney, plain } from './money.js';
 import { saveMenuItem, deleteMenuItem, moveMenuItem, getMenu } from './db.js';
 import { FOOD_CATS, guessCat, isCombo, comboCostC, MAX_PARTS, MAX_PART_QTY } from './sales.js';
@@ -137,9 +138,9 @@ export async function openFoodEditor(item, done) {
   priceInput.addEventListener('input', checkOver); costInput.addEventListener('input', checkOver);
   for (const el of [nameInput, priceInput, costInput, stockInput]) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
 
-  openSheet(
+  const body =
     h('div', { class: 'sheet-body stack' },
-      h('div', { class: 'row between' }, h('h2', null, isNew ? T.menu.newTitle : T.menu.editTitle(item.name)), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.menu.close)),
+      h('div', { class: 'row between' }, h('h2', null, isNew ? T.menu.newTitle : T.menu.editTitle(item.name)), h('button', { class: 'pbtn', type: 'button', title: T.menu.close, 'aria-label': T.menu.close, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'field' }, h('label', { for: 'm-name', class: 'label' }, T.menu.name), nameInput),
       h('div', { class: 'field' }, h('label', { for: 'm-price', class: 'label' }, T.menu.price + ' (₱)'), priceInput),
       h('label', { class: 'check', for: 'm-combo' }, comboOn, h('span', null, usedAsPart ? T.combo.toggleUsed : T.combo.toggle)),
@@ -156,10 +157,10 @@ export async function openFoodEditor(item, done) {
         h('div', { class: 'row wrap' },
           h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'up', onclick: () => move(-1) }, '▲ ' + T.menu.moveUp),
           h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'down', onclick: () => move(1) }, '▼ ' + T.menu.moveDown))),
-      isNew ? null : h('button', { class: 'btn secondary danger-text wide', type: 'button', onclick: remove }, T.menu.remove)),
-    { label: isNew ? T.menu.newTitle : T.menu.editTitle(item.name), onClose: done });
+      isNew ? null : h('button', { class: 'btn secondary danger-text wide', type: 'button', onclick: remove }, T.menu.remove));
   costField.append(h('label', { for: 'm-cost', class: 'label' }, T.menu.cost + ' (₱)'), costInput, h('small', { class: 'muted' }, T.menu.costHint));
   stockWrap.append(h('label', { class: 'check', for: 'm-track' }, track, h('span', null, T.menu.track)), stockBox);
+  openSheet(hintify(body), { label: isNew ? T.menu.newTitle : T.menu.editTitle(item.name), onClose: done });
   comboOn.addEventListener('change', () => { err.textContent = ''; paintCombo(); });
   paintCats(); paintStock(); paintPhoto(); paintCombo();
   nameInput.focus();

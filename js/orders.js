@@ -116,11 +116,11 @@ export async function renderTables(root) {
         h('strong', { class: 'num order-total' }, fmt(o.totalC))),
       h('ul', { class: 'order-items' }, o.items.map((i) => h('li', null, h('span', null, `${i.qty}× ${i.name}`), i.note ? h('em', null, i.note) : null))),
       h('button', { class: 'btn big wide', type: 'button', 'data-act': 'pay', onclick: () => pay(o.id, refresh) }, icon('cash', 22), K.pay),
-      h('div', { class: 'order-actions' },
-        h('button', { class: 'btn secondary', type: 'button', 'data-act': 'add', onclick: () => startAdding(o) }, K.add),
-        h('button', { class: 'btn secondary', type: 'button', 'data-act': 'bill', onclick: () => printBill(o) }, K.bill),
-        h('button', { class: 'btn secondary', type: 'button', 'data-act': 'kitchen', onclick: () => printSlip(o, o.items, 'again') }, K.kitchen),
-        h('button', { class: 'btn secondary danger-text', type: 'button', 'data-act': 'remove', onclick: () => openRemove(o, refresh) }, K.remove)));
+      h('div', { class: 'act-grid four order-actions' },
+        h('button', { class: 'act-tile', type: 'button', 'data-act': 'add', title: K.add, 'aria-label': K.add, onclick: () => startAdding(o) }, icon('plus', 24), h('span', null, T.short.add)),
+        h('button', { class: 'act-tile', type: 'button', 'data-act': 'bill', title: K.bill, 'aria-label': K.bill, onclick: () => printBill(o) }, icon('print', 24), h('span', null, T.short.bill)),
+        h('button', { class: 'act-tile', type: 'button', 'data-act': 'kitchen', title: K.kitchen, 'aria-label': K.kitchen, onclick: () => printSlip(o, o.items, 'again') }, icon('foods', 24), h('span', null, T.short.kitchen)),
+        h('button', { class: 'act-tile danger', type: 'button', 'data-act': 'remove', title: K.remove, 'aria-label': K.remove, onclick: () => openRemove(o, refresh) }, icon('trash', 24), h('span', null, T.short.remove))));
   };
 
   root.replaceChildren(h('div', { class: 'sell-wrap' },

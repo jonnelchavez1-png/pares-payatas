@@ -101,6 +101,10 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.15.1
+
+Linis ng UI: ang Mesa card ay may apat na icon na button (Dagdag, Bill, Kusina, Alisin) imbes na mahahabang button. Ang food editor ay may close icon at ang mahahabang paliwanag ay nasa likod ng (i).
+
 ## 3.15.0
 **Tip at Service charge** (nakatago hanggang pindutin):
 - Sa **Bayad**, pindutin ang icon na regalo (gift). Pumili ng **Wala / Service / Tip**. Ang Tip ay ilalagay mo ang halaga; ang Service ay isang tap lang at kinukuwenta sa %.
