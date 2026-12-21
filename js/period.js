@@ -49,7 +49,7 @@ function openDatePicker(r, refresh) {
   const quick = (p, text) => h('button', { class: 'chip' + (state.period === p ? ' on' : ''), type: 'button', 'data-period': p, onclick: () => choose(p) }, text);
   openSheet(
     h('div', { class: 'sheet-body stack' },
-      h('div', { class: 'row between' }, h('h2', null, T.dash.pickTitle), h('button', { class: 'btn secondary small', type: 'button', onclick: closeTopSheet }, T.common.close)),
+      h('div', { class: 'row between' }, h('h2', null, T.dash.pickTitle), h('button', { class: 'pbtn', type: 'button', title: T.common.close, 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'row wrap' }, quick('yesterday', T.dash.filters.yesterday)),
       h('div', { class: 'row wrap dates' },
         h('label', { class: 'field' }, h('span', { class: 'label' }, T.dash.from), fromIn),

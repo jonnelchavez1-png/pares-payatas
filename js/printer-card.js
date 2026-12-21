@@ -71,7 +71,7 @@ export async function printerCard() {
     status,
     connectBtn,
     otherBtn,
-    help,
+    h('details', { class: 'more' }, h('summary', { class: 'pbtn hint-btn', title: 'Info', 'aria-label': 'Info' }, icon('info', 20)), help),
     h('button', { class: 'btn secondary wide', type: 'button', id: 'p-test', onclick: async () => { const c = formCfg(); await save(); try { await printNode(testNode(c), c); } catch { toast(P.failed, 'bad'); } } }, icon('print', 20), P.test),
     h('div', { class: 'label' }, P.paper),
     h('div', { class: 'seg', role: 'group', 'aria-label': P.paper }, [...paperBtns.values()]),

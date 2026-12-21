@@ -44,7 +44,8 @@ export function saleDoneNode(res, { totalC, cashC, method, platform = '', commBp
       deliv ? h('div', { id: 'done-net' }, h('span', null, T.deliv.net), h('strong', { class: 'num' }, fmt(totalC - commC))) : null,
       !deliv && received > 0 ? h('div', null, h('span', null, D.received), h('strong', { class: 'num' }, fmt(received))) : null),
     h('div', { class: 'done-btns' },
-      h('button', { class: 'btn secondary big', type: 'button', id: 'sale-print', onclick: () => { printSale(res.no).catch(() => toast(T.print.failed, 'bad')); } }, icon('print', 20), T.done.print),
-      h('button', { class: 'btn secondary big', type: 'button', id: 'sale-kitchen', onclick: () => { printSale(res.no, { receipt: false, kitchen: true }).catch(() => toast(T.print.failed, 'bad')); } }, icon('print', 20), T.done.kitchen),
-      h('button', { class: 'btn big wide-row', type: 'button', id: 'sale-done', onclick: closeTopSheet }, T.done.done)));
+      h('div', { class: 'act-grid two' },
+        h('button', { class: 'act-tile', type: 'button', id: 'sale-print', title: T.done.print, 'aria-label': T.done.print, onclick: () => { printSale(res.no).catch(() => toast(T.print.failed, 'bad')); } }, icon('print', 24), h('span', null, T.short.receipt)),
+        h('button', { class: 'act-tile', type: 'button', id: 'sale-kitchen', title: T.done.kitchen, 'aria-label': T.done.kitchen, onclick: () => { printSale(res.no, { receipt: false, kitchen: true }).catch(() => toast(T.print.failed, 'bad')); } }, icon('foods', 24), h('span', null, T.short.kitchen))),
+      h('button', { class: 'btn big wide-row', type: 'button', id: 'sale-done', onclick: closeTopSheet }, icon('check', 22), T.done.done)));
 }

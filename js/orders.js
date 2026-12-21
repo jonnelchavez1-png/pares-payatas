@@ -87,7 +87,7 @@ export async function openHold(items, totalC, onSaved) {
 
   const sheet = openSheet(
     h('div', { class: 'sheet-body stack' },
-      h('div', { class: 'row between' }, h('h2', null, T.hold.title), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.common.back)),
+      h('div', { class: 'row between' }, h('h2', null, T.hold.title), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'due' }, h('span', null, T.hold.total), h('strong', { class: 'num' }, fmt(totalC))),
       h('div', { class: 'seg', role: 'group', 'aria-label': T.order.label }, typeBtns),
       h('div', { class: 'label' }, T.hold.pick),
@@ -173,7 +173,7 @@ async function openRemove(order, refresh) {
   };
   openSheet(
     h('div', { class: 'sheet-body stack', id: 'remove-sheet' },
-      h('div', { class: 'row between' }, h('h2', null, `${K.remove} · ${order.tag}`), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.common.back)),
+      h('div', { class: 'row between' }, h('h2', null, `${K.remove} · ${order.tag}`), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
       h('div', null, order.items.map((i) => h('div', { class: 'line', 'data-id': i.id },
         h('span', { class: 'line-name' }, `${i.qty}× ${i.name}`),
         h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'minus', onclick: () => take({ itemId: i.id, qty: 1 }, i.name) }, K.minusOne)))),

@@ -101,6 +101,17 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.14.2
+**Mas malinis pa sa lahat ng tab** (icon muna, kaunting salita):
+- Lahat ng **Back/Close** ng pop-up ay icon na (X).
+- **Settings**: nakatago na sa maliit na (i) ang mahahabang paliwanag. Pindutin lang kung kailangan.
+- **Order**: icon na lang ang Note sa kusina; isang basurahan na lang para sa clear.
+- **Paninda**: ang Add Stock, Sold out, Itago at I-edit ay malalaking icon tile.
+- **Benta (Records)**: Resibo, Kusina, Refund at Void ay icon tile. **Tapos na ang benta**: Resibo at Kusina ay icon tile.
+- **Gastos**: icon ang mga uri, nakatago ang petsa at note sa lapis na icon, at hindi na natatakpan ng I-save ang keypad. Maliit na ang mga kategorya.
+- **Utang** at **Kaha**: inalis ang mga paliwanag na inuulit lang ang pamagat; icon na ang CSV at Print.
+- Walang binago sa mga kuwenta o sa data.
+
 ## 3.14.1
 **Mas malinis na screen** (mas kaunting salita, mas maraming icon):
 - **Bayad**: isang hanay ng icon lang ang makikita (Dine-in / Take-out / Delivery at Cash / Online / Utang); ang pangalan ng napili lang ang may salita. Nakatago hanggang kailangan ang **tag** (pangalan o mesa) at ang **%** (Senior, PWD, Promo). Wala nang paulit-ulit na label at "Babayaran", at hindi na natatakpan ng Confirm ang keypad.

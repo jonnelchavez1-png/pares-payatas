@@ -1,4 +1,5 @@
 import { T } from './text.js';
+import { icon } from './icons.js';
 
 // Small helpers for building screens. Text is always set as text (never as HTML), so a food name can never inject code.
 
@@ -80,4 +81,20 @@ export function confirmSheet({ title, message, yes = T.common.yes, no = T.common
           h('button', { class: 'btn big' + (danger ? ' danger' : ''), type: 'button', onclick: () => done(true) }, yes))),
       { label: title, onClose: () => resolve(answer) });
   });
+}
+
+// Long explanations stay out of sight behind a small (i) button, so a screen shows only what you act on.
+export function hintify(body) {
+  const ps = [...body.querySelectorAll('p')].filter((p) => !p.id && !p.hasAttribute('role') && !p.closest('[hidden]') && !/\b(note|bad|ok)\b/.test(p.className)
+    && !p.children.length && p.textContent.trim().length >= 45);
+  if (!ps.length) return body;
+  for (const p of ps) p.hidden = true;
+  const btn = h('button', { class: 'pbtn hint-btn', type: 'button', title: 'Info', 'aria-label': 'Info', 'aria-expanded': 'false' }, icon('info', 20));
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    for (const p of ps) p.hidden = !open;
+  });
+  body.prepend(h('div', { class: 'hint-row' }, btn));
+  return body;
 }

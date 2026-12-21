@@ -59,13 +59,13 @@ export async function renderFoods(root) {
     const then = (fn) => { next = fn; closeTopSheet(); };
     openSheet(
       h('div', { class: 'sheet-body stack', id: 'food-actions' },
-        h('div', { class: 'row between' }, h('h2', null, m.name), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.menu.close)),
+        h('div', { class: 'row between' }, h('h2', null, m.name), h('button', { class: 'pbtn', type: 'button', title: T.menu.close, 'aria-label': T.menu.close, onclick: closeTopSheet }, icon('close', 22))),
         h('div', { class: 'row wrap tags' }, isCombo(m) ? h('span', { class: 'tag soft' }, T.combo.tag) : null, stockTag(m), m.hidden ? h('span', { class: 'tag partial' }, T.menu.hiddenTag) : null),
         h('p', { class: 'muted num' }, fmt(m.priceC) + ' · ' + (m.costC == null ? T.menu.noCost : T.menu.costShort(fmt(m.costC)))),
-        isCombo(m) ? h('p', { class: 'muted', id: 'combo-parts' }, T.combo.has(m.parts.map((p) => (menu.find((f) => f.id === p.id) || { name: '?' }).name + (p.qty > 1 ? ' ×' + p.qty : '')).join(' + '))) : h('button', { class: 'btn big wide', type: 'button', 'data-act': 'stock', onclick: () => then(() => openStock(m, refresh)) }, T.foods.stockBtn),
-        m.stock === 0 ? null : h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'out', onclick: async () => { await toggleOut(m); closeTopSheet(); } }, m.soldOut ? T.foods.backBtn : T.foods.outBtn),
-        h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'visibility', onclick: async () => { await toggleHidden(m); closeTopSheet(); } }, m.hidden ? T.foods.showInSell : T.foods.hideFromSell),
-        h('button', { class: 'btn secondary wide', type: 'button', 'data-act': 'edit', onclick: async () => { if (await requirePin()) then(() => openFoodEditor(m, refresh)); } }, T.foods.edit)),
+        isCombo(m) ? h('p', { class: 'muted', id: 'combo-parts' }, T.combo.has(m.parts.map((p) => (menu.find((f) => f.id === p.id) || { name: '?' }).name + (p.qty > 1 ? ' ×' + p.qty : '')).join(' + '))) : h('button', { class: 'act-tile primary', type: 'button', 'data-act': 'stock', onclick: () => then(() => openStock(m, refresh)) }, icon('box', 26), h('span', null, T.foods.stockBtn)),
+        m.stock === 0 ? null : h('button', { class: 'act-tile', type: 'button', 'data-act': 'out', onclick: async () => { await toggleOut(m); closeTopSheet(); } }, icon(m.soldOut ? 'check' : 'close', 26), h('span', null, m.soldOut ? T.foods.backBtn : T.foods.outBtn)),
+        h('button', { class: 'act-tile', type: 'button', 'data-act': 'visibility', onclick: async () => { await toggleHidden(m); closeTopSheet(); } }, icon('eye', 26), h('span', null, m.hidden ? T.foods.showInSell : T.foods.hideFromSell)),
+        h('button', { class: 'act-tile', type: 'button', 'data-act': 'edit', onclick: async () => { if (await requirePin()) then(() => openFoodEditor(m, refresh)); } }, icon('edit', 26), h('span', null, T.foods.edit))),
       { label: m.name, onClose: () => { if (next) setTimeout(next, 0); } });
   }
 

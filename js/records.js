@@ -111,7 +111,7 @@ function showSale(s, refresh) {
     h('div', { class: 'sheet-body stack' },
       h('div', { class: 'row between' },
         h('h2', null, T.records.saleTitle(s.no)),
-        h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.common.close)),
+        h('button', { class: 'pbtn', type: 'button', title: T.common.close, 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 22))),
       h('p', { class: 'muted' }, niceDate(s.date) + ' · ' + niceTime(s.time) + (st === 'cancelled' ? ' · ' + T.records.cancelled : '')),
       orderLabel(s) ? h('p', null, h('strong', null, orderLabel(s))) : null,
       st === 'cancelled' && s.voidReason ? h('p', { class: 'void-note' }, T.refund.voidedWhy(s.voidReason)) : null,
@@ -149,12 +149,10 @@ function showSale(s, refresh) {
       st === 'partial' || st === 'unpaid'
         ? h('button', { class: 'btn big wide', type: 'button', onclick: () => openReceive({ target: { saleNo: s.no }, who: s.customer, owedC: s.balanceC, onDone: refresh }) }, T.records.receive)
         : null,
-      h('button', { class: 'btn secondary wide', type: 'button', id: 'print-receipt', onclick: () => safePrint((cfg) => receiptNode(s, cfg)) }, icon('print', 20), T.print.printReceipt),
-      h('button', { class: 'btn secondary wide', type: 'button', id: 'print-kitchen', onclick: () => safePrint(() => kitchenNode(s)) }, icon('print', 20), T.done.kitchen),
-      st !== 'cancelled'
-        ? h('div', { class: 'row wrap' },
-          h('button', { class: 'btn secondary', type: 'button', 'data-act': 'refund', onclick: () => startRefund(s, refresh) }, T.refund.button),
-          s.returnedC > 0 ? null : h('button', { class: 'btn secondary danger-text', type: 'button', 'data-act': 'void', onclick: () => startVoid(s, refresh) }, T.refund.voidButton))
-        : null),
+      h('div', { class: 'act-grid four' },
+        h('button', { class: 'act-tile', type: 'button', id: 'print-receipt', title: T.print.printReceipt, 'aria-label': T.print.printReceipt, onclick: () => safePrint((cfg) => receiptNode(s, cfg)) }, icon('print', 24), h('span', null, T.short.receipt)),
+        h('button', { class: 'act-tile', type: 'button', id: 'print-kitchen', title: T.done.kitchen, 'aria-label': T.done.kitchen, onclick: () => safePrint(() => kitchenNode(s)) }, icon('foods', 24), h('span', null, T.short.kitchen)),
+        st !== 'cancelled' ? h('button', { class: 'act-tile', type: 'button', 'data-act': 'refund', title: T.refund.button, 'aria-label': T.refund.button, onclick: () => startRefund(s, refresh) }, icon('back', 24), h('span', null, T.short.refund)) : null,
+        st !== 'cancelled' && !(s.returnedC > 0) ? h('button', { class: 'act-tile danger', type: 'button', 'data-act': 'void', title: T.refund.voidButton, 'aria-label': T.refund.voidButton, onclick: () => startVoid(s, refresh) }, icon('trash', 24), h('span', null, T.short.void)) : null)),
     { label: T.records.saleTitle(s.no) });
 }

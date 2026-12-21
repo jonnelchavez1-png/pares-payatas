@@ -8,6 +8,7 @@ import { planReturn, returnedQty } from './sales.js';
 import { requirePin } from './pin.js';
 import { askReason } from './reason.js';
 import { T } from './text.js';
+import { icon } from './icons.js';
 
 const newUid = () => (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2));
 
@@ -95,7 +96,7 @@ export async function startRefund(sale, onDone) {
 
   openSheet(
     h('div', { class: 'sheet-body stack' },
-      h('div', { class: 'row between' }, h('h2', null, T.refund.title(sale.no)), h('button', { class: 'btn secondary', type: 'button', onclick: () => { if (!busy) closeTopSheet(); } }, T.common.back)),
+      h('div', { class: 'row between' }, h('h2', null, T.refund.title(sale.no)), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: () => { if (!busy) closeTopSheet(); } }, icon('close', 22))),
       h('p', { class: 'muted' }, T.refund.intro),
       lines, summary,
       h('label', { for: 'reason', class: 'label' }, T.refund.reasonLabel),

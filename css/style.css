@@ -1790,3 +1790,42 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .filters .chip { flex: 0 0 auto; }
 .list-head { align-items: center; }
 .list-head .row { gap: 8px; }
+
+/* ===== Calm pages: help text behind (i), small icon buttons, compact order list ===== */
+.hint-row { display: flex; justify-content: flex-end; margin: -6px 0 4px; }
+.hint-btn { width: 36px; height: 36px; border-radius: 12px; background: transparent; }
+.hint-btn[aria-expanded="true"] { background: #fff; color: var(--brand); box-shadow: 0 0 0 2px var(--brand) inset; }
+.acc-body p[hidden] { display: none; }
+.note-btn:not(.has) { width: 40px; min-width: 0; height: 36px; padding: 0; justify-content: center; border-style: solid; margin-left: auto; }
+.order-summary-footer .order-btns { margin-top: 8px; }
+#food-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#food-actions > :not(.act-tile) { grid-column: 1 / -1; margin: 0; }
+.act-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border: 0; border-radius: 16px; background: var(--foam); color: var(--ink); font: inherit; font-weight: 700; font-size: .9375rem; text-align: center; cursor: pointer; }
+.act-tile:active { transform: scale(.98); }
+.act-tile.primary { background: var(--gold, #f5b91b); color: #1c120b; }
+.more > summary { list-style: none; margin-left: auto; }
+.more > summary::-webkit-details-marker { display: none; }
+.more[open] > summary { background: #fff; color: var(--brand); box-shadow: 0 0 0 2px var(--brand) inset; margin-bottom: 8px; }
+.step.note-step { color: var(--ink-soft); }
+.act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 10px; }
+.act-grid .act-tile { min-height: 72px; font-size: .8125rem; }
+.act-tile.danger { color: var(--bad); background: var(--bad-bg); }
+
+/* Gastos: compact category tiles */
+.catgrid { gap: 8px; }
+.catgrid .catcard { padding: 10px 12px; min-height: 0; }
+.catgrid .catcard .kcard-hint, #exp-total ~ .kcard-hint { display: none; }
+.catgrid .catcard.none { opacity: .55; }
+.catgrid .catcard .kcard-val { font-size: 1.125rem; }
+
+/* Expense editor: icon categories, optional fields tucked away, Save never covers the keys */
+.cat-grid.icons { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cat-grid.icons .chip.cat { flex-direction: column; gap: 4px; min-height: 64px; padding: 8px 2px; font-size: .75rem; line-height: 1.15; text-align: center; white-space: normal; }
+.cat-grid.icons .chip.cat span { overflow-wrap: anywhere; }
+.more-fields[open] > summary { margin-bottom: 8px; }
+.sheet-body.pay > .pay-end { position: sticky; bottom: 0; z-index: 2; background: #fff; padding: 8px 0 4px; box-shadow: 0 -10px 10px -8px rgba(13, 31, 60, .12); }
+.done-btns .act-grid { grid-template-columns: 1fr 1fr; }
+.done-btns { gap: 10px; }
+.cat-grid.icons .chip.cat { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.more-fields > summary { list-style: none; margin: 2px 0 6px auto; display: grid; }
+.more-fields > summary::-webkit-details-marker { display: none; }

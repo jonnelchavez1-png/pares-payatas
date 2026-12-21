@@ -4,6 +4,7 @@ import { fmt, toCentavos, plain } from './money.js';
 import { keypadEl, nextAmount, attachKeyboard } from './keypad.js';
 import { receivePayment } from './db.js';
 import { T } from './text.js';
+import { icon } from './icons.js';
 
 const QUICK = [50, 100, 200, 500, 1000];
 const newUid = () => (crypto.randomUUID ? crypto.randomUUID() : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -71,7 +72,7 @@ export function openReceive({ target, who, owedC, onDone }) {
     h('div', { class: 'sheet-body pay' },
       h('div', { class: 'row between' },
         h('h2', null, T.receive.title(who)),
-        h('button', { class: 'btn secondary', type: 'button', onclick: () => { if (!busy) closeTopSheet(); } }, T.common.back)),
+        h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: () => { if (!busy) closeTopSheet(); } }, icon('close', 22))),
       h('div', { class: 'due' }, h('span', null, T.receive.owes), h('strong', { class: 'num' }, fmt(owedC))),
       h('div', { class: 'label' }, T.receive.method),
       methodRow,

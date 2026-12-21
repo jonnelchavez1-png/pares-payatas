@@ -6,6 +6,7 @@ import { saveExpense, deleteExpense, localParts } from './db.js';
 import { EXPENSE_CATS } from './sales.js';
 import { requirePin } from './pin.js';
 import { T } from './text.js';
+import { icon } from './icons.js';
 
 const newId = () => 'e' + (crypto.randomUUID ? crypto.randomUUID().slice(0, 12) : Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
 
@@ -15,6 +16,7 @@ export function openExpenseEditor({ expense = null, date, onDone }) {
   let category = expense ? expense.category : '';
   let amount = expense ? (expense.amountC % 100 ? plain(expense.amountC) : String(expense.amountC / 100)) : '';
   let busy = false;
+  const CAT_ICON = { ingredients: 'basket', grocery: 'cart', gas: 'flame', transport: 'bus', packaging: 'box', utilities: 'bolt', other: 'dots' };
 
   const amountEl = h('div', { class: 'cash-amt num', 'aria-live': 'polite' });
   const err = h('div', { class: 'pin-msg', role: 'alert' });
@@ -22,7 +24,7 @@ export function openExpenseEditor({ expense = null, date, onDone }) {
   const noteInput = h('input', { id: 'x-note', class: 'text-input', type: 'text', maxlength: '100', autocomplete: 'off', placeholder: T.exp.notePlaceholder, value: expense ? expense.note : '' });
 
   const chipBtns = new Map(EXPENSE_CATS.map((c) => [c, h('button', { class: 'chip cat' + (c === category ? ' on' : ''), type: 'button', 'data-cat': c, 'aria-pressed': String(c === category),
-    onclick: () => { category = c; paintCats(); err.textContent = ''; } }, T.exp.cats[c])]));
+    onclick: () => { category = c; paintCats(); err.textContent = ''; } }, icon(CAT_ICON[c], 22), h('span', null, T.exp.cats[c]))]));
   function paintCats() { for (const [c, b] of chipBtns) { b.classList.toggle('on', c === category); b.setAttribute('aria-pressed', String(c === category)); } }
   function paintAmount() { amountEl.textContent = '₱ ' + (amount || '0'); }
   const press = (k) => { if (!busy) { amount = nextAmount(amount, k); err.textContent = ''; paintAmount(); } };
@@ -52,18 +54,19 @@ export function openExpenseEditor({ expense = null, date, onDone }) {
 
   openSheet(
     h('div', { class: 'sheet-body pay' },
-      h('div', { class: 'row between' }, h('h2', null, expense ? T.exp.editTitle : T.exp.addTitle), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.common.back)),
-      h('div', { class: 'label' }, T.exp.category),
-      h('div', { class: 'cat-grid' }, [...chipBtns.values()]),
-      h('div', { class: 'label' }, T.exp.amount),
+      h('div', { class: 'row between' }, h('h2', null, expense ? T.exp.editTitle : T.exp.addTitle), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
+      h('div', { class: 'cat-grid icons', role: 'group', 'aria-label': T.exp.category }, [...chipBtns.values()]),
       amountEl,
-      h('div', { class: 'field' }, h('label', { for: 'x-date', class: 'label' }, T.exp.date), dateInput),
-      h('div', { class: 'field' }, h('label', { for: 'x-note', class: 'label' }, T.exp.note), noteInput),
+      h('details', { class: 'more more-fields' },
+        h('summary', { class: 'pbtn hint-btn', title: T.exp.note, 'aria-label': T.exp.note }, icon('edit', 20)),
+        h('div', { class: 'field' }, h('label', { for: 'x-date', class: 'label' }, T.exp.date), dateInput),
+        h('div', { class: 'field' }, h('label', { for: 'x-note', class: 'label' }, T.exp.note), noteInput),
+        h('label', { class: 'check', for: 'x-drawer' }, drawer, h('span', null, T.kaha.fromDrawer))),
       keypadEl(press),
-      h('label', { class: 'check', for: 'x-drawer' }, drawer, h('span', null, T.kaha.fromDrawer)),
       err,
-      h('button', { class: 'btn big wide', type: 'button', onclick: save }, T.exp.save),
-      expense ? h('button', { class: 'btn secondary danger-text wide', type: 'button', onclick: remove }, T.exp.delete) : null),
+      h('div', { class: 'pay-end' },
+        h('button', { class: 'btn big wide', type: 'button', onclick: save }, icon('check', 22), T.exp.save)),
+      expense ? h('button', { class: 'pbtn danger-text', type: 'button', title: T.exp.delete, 'aria-label': T.exp.delete, onclick: remove }, icon('trash', 22)) : null),
     { label: expense ? T.exp.editTitle : T.exp.addTitle, wide: true, onClose: () => { detach(); if (onDone) onDone(); } });
   paintAmount();
   void fmt;

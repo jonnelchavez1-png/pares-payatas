@@ -2,7 +2,7 @@
 // Also: Backup / Restore / Reset all, and printer settings.
 import { tablesOn, setTablesFlag, deliveryList, setDeliveryList, cashierList, setCashiers } from './sellnav.js';
 import { MAX_PLATFORMS, MAX_CASHIERS, cleanCashiers, pctToBp, bpToPct, cleanPlatform } from './sales.js';
-import { h, toast, confirmSheet } from './ui.js';
+import { h, toast, confirmSheet, hintify } from './ui.js';
 import { countSales, getMeta } from './db.js';
 import { runPinFlow, isUnlocked, onLock, lockNow, changePinFlow, newCodeFlow } from './pin.js';
 import { canInstall, isInstalled, isIos, promptInstall } from './install.js';
@@ -122,7 +122,7 @@ export async function renderSettings(root) {
   function section(id, ic, title, right, body, open = false) {
     const d = h('details', { class: 'acc set-sec', id: 'sec-' + id },
       h('summary', { class: 'acc-sum' }, h('span', { class: 'set-ic' }, icon(ic, 22)), h('span', { class: 'acc-title' }, title), right ? h('span', { class: 'acc-right' }, right) : null, icon('chevron', 20)),
-      h('div', { class: 'acc-body' }, body));
+      h('div', { class: 'acc-body' }, hintify(body)));
     d.open = openSec[id] != null ? openSec[id] : open;
     d.addEventListener('toggle', () => { openSec[id] = d.open; });
     return d;

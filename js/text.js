@@ -801,6 +801,7 @@ export const FIL = {
       save: 'I-save', saved: 'Na-save ang mga kahera.', off: 'Wala nang kahera. Hindi na ito hihingin sa Benta.',
     },
   },
+  short: { receipt: 'Resibo', kitchen: 'Kusina', refund: 'Refund', void: 'Void' },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',

@@ -50,13 +50,12 @@ export async function renderUtang(root) {
     h('div', { class: 'card utang-total' },
       h('div', null, h('span', { class: 'muted' }, T.dash.totalOwed), h('div', { class: 'big-num num', id: 'owed-total' }, fmt(all.total))),
       h('div', { class: 'right' }, h('strong', null, T.dash.people(all.groups.length)), h('div', { class: 'muted' }, T.dash.salesCount(all.count)))),
-    all.groups.length ? h('p', { class: 'muted' }, T.utang.hint) : null,
     all.groups.length > 1 ? h('div', { class: 'row wrap tools' }, search, sorter) : null,
     list,
     h('div', { class: 'row wrap' },
-      h('button', { class: 'btn secondary small', type: 'button', onclick: csvOwed, disabled: !all.groups.length }, icon('download', 20), T.dash.csvOwed.replace(/^⬇\s*/, '')),
-      h('button', { class: 'btn secondary small', type: 'button', id: 'print-owed', disabled: !all.groups.length, onclick: () => safePrint((cfg) => owedNode({ groups: all.groups, total: all.total, today }, cfg)) }, icon('print', 20), T.print.printOwed),
-      h('button', { class: 'btn secondary small', type: 'button', onclick: csvPayments }, icon('download', 20), T.dash.csvPayments.replace(/^⬇\s*/, '')))));
+      h('button', { class: 'pbtn', type: 'button', title: T.dash.csvOwed.replace(/^⬇\s*/, ''), 'aria-label': T.dash.csvOwed.replace(/^⬇\s*/, ''), onclick: csvOwed, disabled: !all.groups.length }, icon('download', 22)),
+      h('button', { class: 'pbtn', type: 'button', id: 'print-owed', title: T.print.printOwed, 'aria-label': T.print.printOwed, disabled: !all.groups.length, onclick: () => safePrint((cfg) => owedNode({ groups: all.groups, total: all.total, today }, cfg)) }, icon('print', 22)),
+      h('button', { class: 'pbtn', type: 'button', title: T.dash.csvPayments.replace(/^⬇\s*/, ''), 'aria-label': T.dash.csvPayments.replace(/^⬇\s*/, ''), onclick: csvPayments }, icon('receipt', 22)))));
   paintList();
 }
 
@@ -76,7 +75,7 @@ async function showCustomer(g, today, refresh) {
     h('div', { class: 'sheet-body stack' },
       h('div', { class: 'row between' },
         h('h2', null, g.name),
-        h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.common.close)),
+        h('button', { class: 'pbtn', type: 'button', title: T.common.close, 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'due' }, h('span', null, T.dash.owesNow), h('strong', { class: 'num' }, fmt(g.total))),
       g.phone ? h('p', null, '📞 ', h('a', { href: 'tel:' + g.phone }, g.phone)) : null,
       h('button', { class: 'btn secondary wide', type: 'button', id: 'print-statement', onclick: () => safePrint((cfg) => statementNode({ g, pays, today }, cfg)) }, icon('print', 20), T.print.printStatement),
@@ -110,7 +109,7 @@ function showReminder(g) {
   }
   openSheet(
     h('div', { class: 'sheet-body stack' },
-      h('div', { class: 'row between' }, h('h2', null, T.remind.title), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.common.back)),
+      h('div', { class: 'row between' }, h('h2', null, T.remind.title), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'label' }, T.remind.lang),
       h('div', { class: 'row' }, [...chips.values()]),
       h('div', { class: 'label' }, T.remind.message),

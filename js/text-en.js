@@ -731,6 +731,7 @@ export const EN = {
       save: 'Save', saved: 'Cashiers saved.', off: 'No cashiers. Sell will not ask for one.',
     },
   },
+  short: { receipt: 'Receipt', kitchen: 'Kitchen', refund: 'Refund', void: 'Void' },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',

@@ -148,7 +148,7 @@ export async function renderSell(root) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
     openSheet(
       h('div', { class: 'sheet-body stack', id: 'note-sheet' },
-        h('div', { class: 'row between' }, h('h2', null, T.note.title(m.name)), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.common.back)),
+        h('div', { class: 'row between' }, h('h2', null, T.note.title(m.name)), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
         h('p', { class: 'muted' }, T.note.hint),
         h('div', { class: 'row wrap' }, chipsEl),
         input,
@@ -165,8 +165,9 @@ export async function renderSell(root) {
           h('button', { class: 'step', type: 'button', 'aria-label': T.sell.lessOf(m.name), onclick: () => add(m.id, -1) }, '−'),
           h('span', { class: 'qty num' }, String(qty)),
           h('button', { class: 'step', type: 'button', 'aria-label': T.sell.moreOf(m.name), onclick: () => add(m.id, 1) }, '+'),
+          note ? null : h('button', { class: 'step note-step', type: 'button', 'data-act': 'note', title: T.note.add, 'aria-label': T.note.add, onclick: () => openNote(m) }, icon('edit', 18)),
           h('button', { class: 'step remove', type: 'button', 'aria-label': T.sell.removeOf(m.name), onclick: () => add(m.id, -MAX_QTY) }, '✕')),
-        h('button', { class: 'note-btn' + (note ? ' has' : ''), type: 'button', 'data-act': 'note', onclick: () => openNote(m) }, icon('edit', 16), note || T.note.add))
+        note ? h('button', { class: 'note-btn has', type: 'button', 'data-act': 'note', title: T.note.add, 'aria-label': T.note.add, onclick: () => openNote(m) }, icon('edit', 16), note) : null)
     ) : [h('p', { class: 'muted empty-order' }, T.sell.emptyOrder)];
   }
 
@@ -214,11 +215,10 @@ export async function renderSell(root) {
       h('div', { class: 'sheet-body order-summary-sheet' },
         h('div', { class: 'order-summary-head row between' },
           h('h2', null, target ? T.hold.addingTo(target.tag) : T.sell.order),
-          h('button', { class: 'btn secondary small', type: 'button', onclick: closeTopSheet }, T.common.close)),
+          h('button', { class: 'pbtn', type: 'button', title: T.common.close, 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 22))),
         sheetList,
         h('div', { class: 'order-summary-footer' },
           h('div', { class: 'total-row' }, h('span', null, T.sell.total), sheetTotal),
-          h('button', { class: 'btn secondary wide danger-text', type: 'button', id: 'sheet-clear', onclick: async () => { await clearOrder(); if (!cart.size) closeTopSheet(); } }, icon('trash', 20), T.sell.clear),
           h('div', { class: 'order-btns' }, actionButtons('sheet', (fn) => { if (!cart.size) { toast(T.sell.needItem, 'bad'); return; } next = fn; closeTopSheet(); })))),
       { label: T.sell.order, onClose: () => { sheetList = null; sheetTotal = null; if (next) setTimeout(next, 0); } });
     orderSheet.classList.add('order-summary-modal');

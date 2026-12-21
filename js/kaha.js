@@ -52,7 +52,7 @@ function askAmount({ title, hint, label, confirm, quick = [], value = '' }) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     openSheet(
       h('div', { class: 'sheet-body stack' },
-        h('div', { class: 'row between' }, h('h2', null, title), h('button', { class: 'btn secondary', type: 'button', onclick: closeTopSheet }, T.common.back)),
+        h('div', { class: 'row between' }, h('h2', null, title), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
         hint ? h('p', null, hint) : null,
         h('label', { for: 'amount-in', class: 'label' }, label),
         input,
@@ -78,7 +78,7 @@ export async function renderKaha(root) {
   }
 
   async function openDrawer() {
-    const c = await askAmount({ title: K.openTitle, hint: K.openHint, label: K.open, confirm: K.openConfirm, quick: [500, 1000, 2000, 3000] });
+    const c = await askAmount({ title: K.openTitle, label: K.open, confirm: K.openConfirm, quick: [500, 1000, 2000, 3000] });
     if (c == null) return;
     const now = Date.now();
     await put({ id: 'k' + now, openTs: now, closeTs: null, openC: c, addC: 0, takeC: 0, countedC: null, note: '' }, K.opened);
@@ -131,7 +131,7 @@ export async function renderKaha(root) {
   let main;
   if (!current) {
     main = h('div', { class: 'card stack' },
-      h('h2', null, K.closedNow), h('p', null, K.openHint),
+      h('h2', null, K.closedNow),
       h('button', { class: 'btn big wide', type: 'button', id: 'kaha-open', onclick: openDrawer }, icon('cash', 22), K.openButton));
   } else {
     const sums = await loadSums(current);
