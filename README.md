@@ -101,6 +101,9 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.14.3
+Maliit na ayos sa **Gastos**: mas compact ang mga kategorya at inalis ang dobleng "+".
+
 ## 3.14.2
 **Mas malinis pa sa lahat ng tab** (icon muna, kaunting salita):
 - Lahat ng **Back/Close** ng pop-up ay icon na (X).

@@ -1829,3 +1829,8 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .cat-grid.icons .chip.cat { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .more-fields > summary { list-style: none; margin: 2px 0 6px auto; display: grid; }
 .more-fields > summary::-webkit-details-marker { display: none; }
+.page .catgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.page .catgrid .catcard { display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-areas: "ic label" "ic val"; align-items: center; column-gap: 10px; row-gap: 0; padding: 8px 10px; min-height: 0; text-align: left; }
+.page .catgrid .catcard .kcard-ic { grid-area: ic; width: 36px; height: 36px; margin: 0; }
+.page .catgrid .catcard .kcard-label { grid-area: label; font-size: .8125rem; margin: 0; }
+.page .catgrid .catcard .kcard-val { grid-area: val; margin: 0; }

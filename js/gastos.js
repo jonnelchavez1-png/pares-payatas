@@ -58,7 +58,7 @@ export async function renderGastos(root) {
     dateBar(rng, refresh),
     h('p', { class: 'period-label', role: 'status' }, h('strong', null, rangeText(rng))),
     bad ? h('p', { class: 'note bad', role: 'alert' }, T.dash.badRange) : null,
-    h('button', { class: 'btn big wide', type: 'button', id: 'add-expense', onclick: () => openExpenseEditor({ date: from === to ? from : today, onDone: refresh }) }, icon('plus', 22), E.add),
+    h('button', { class: 'btn big wide', type: 'button', id: 'add-expense', onclick: () => openExpenseEditor({ date: from === to ? from : today, onDone: refresh }) }, E.add),
     total, cats,
     hasCost ? h('p', { class: 'note muted' }, E.inCostNote) : null,
     h('div', { class: 'row between list-head' },
