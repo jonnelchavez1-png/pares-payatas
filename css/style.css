@@ -1840,7 +1840,7 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 /* ===== Payment: the amount to collect is the star, the keypad stays small ===== */
 .pay-head { align-items: flex-start; }
 .pay-head .due { flex: 1 1 auto; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.pay-head .due strong, .pay-head .due #due-amt { font-size: clamp(3rem, 15vw, 4.25rem); line-height: 1; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.pay-head .due strong, .pay-head .due #due-amt { font-size: clamp(2.25rem, 9.5vw, 3rem); line-height: 1; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
 .due-sub { font-size: .875rem; color: var(--ink-soft); font-weight: 600; }
 .due-sub[hidden], .tip-row[hidden] { display: none; }
 .checkout .keypad { gap: 6px; max-width: 300px; margin-inline: auto; }

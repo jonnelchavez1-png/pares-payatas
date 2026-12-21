@@ -101,6 +101,10 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.15.3
+
+Mas sakto na ang laki ng total sa Pay screen.
+
 ## 3.15.2
 
 Sa Mesa card, apat na button ang nasa isang hilera.
