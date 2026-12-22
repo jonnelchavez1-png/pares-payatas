@@ -114,7 +114,7 @@ export const FIL = {
   help: {
     title: 'Paano gamitin?',
     parts: [
-      ['Bayad agad', ['Sa Order, pindutin ang paninda. Isang pindot = isa.', 'Kung may bilin, buksan ang order at pindutin ang "Bilin sa kusina".', 'Pindutin ang "Bayad", ilagay ang pera, tapos CONFIRM.']],
+      ['Bayad agad', ['Sa Order, pindutin ang paninda. Isang pindot = isa.', 'Kung may bilin, buksan ang order, pindutin ang ⋮ sa tabi nito, tapos "Bilin sa kusina".', 'Pindutin ang "Bayad", ilagay ang pera, tapos CONFIRM.']],
       ['Kain muna bago bayad', ['Pindutin ang paninda, tapos "Ilagay sa Mesa".', 'Piliin ang mesa at i-save. May slip para sa kusina.', 'Kapag magbabayad na: "Mga Mesa" > "Bayad Na".', 'May dagdag na order: "Mga Mesa" > "+ Dagdag".']],
       ['Kaha', ['Sa simula: "Kaha" > "Buksan ang Kaha" at ilagay ang barya.', 'Sa dulo: "Isara ang Kaha", bilangin ang pera.', 'Mag-send ng backup bago umuwi.']],
       ['Printer', ['I-on ang printer at Bluetooth.', 'Pindutin ang "Printer" sa itaas at piliin ang printer.', 'Kapag ayaw mag-print: patayin at buksan ang printer, tapos "Subukan ulit".']],
@@ -803,7 +803,7 @@ export const FIL = {
       save: 'I-save', saved: 'Na-save ang mga kahera.', off: 'Wala nang kahera. Hindi na ito hihingin sa Benta.',
     },
   },
-  short: { receipt: 'Resibo', kitchen: 'Kusina', refund: 'Refund', void: 'Void', add: 'Dagdag', bill: 'Bill', remove: 'Alisin' },
+  short: { more: 'Iba pa', receipt: 'Resibo', kitchen: 'Kusina', refund: 'Refund', void: 'Void', add: 'Dagdag', bill: 'Bill', remove: 'Alisin' },
   tip: {
     label: 'Tip / Service', none: 'Wala', service: (p) => `Service ${p}%`, tip: 'Tip', ph: 'hal. 20',
     metric: 'Tip at service', metricHint: 'Para sa crew. Wala ito sa benta o kita; kasama lang sa pera sa kaha.',
@@ -822,6 +822,10 @@ export const FIL = {
     hourRange: (h) => { const e = (h + 1) % 24; const f = (x) => x % 12 || 12; const sS = h < 12 ? 'AM' : 'PM'; const eS = e < 12 ? 'AM' : 'PM'; return sS === eS ? `${f(h)}–${f(e)} ${eS}` : `${f(h)} ${sS}–${f(e)} ${eS}`; },
     chartHours: 'Benta kada oras (lahat ng araw)',
     up: 'Mas mataas', down: 'Mas mababa', same: 'Pareho',
+  },
+  kebab: {
+    more: 'Iba pang gawain', extras: 'Tag, diskwento, tip', findFood: 'Maghanap ng paninda', closeFind: 'Isara ang paghahanap',
+    clearOrder: 'Burahin ang order', backupNow: 'Mag-backup ngayon', filter: 'Salain ang listahan', printOwed: 'I-print ang listahan', csvOwed: 'I-download ang may utang', csvPays: 'I-download ang mga bayad',
   },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',

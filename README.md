@@ -15,7 +15,7 @@ Walang server at walang database sa labas: nasa mismong device ang datos (Indexe
 
 Proteksyon:
 
-0. **Ipadala ang Araw na Ito** (isang pindot, sa kaha pagkasara, sa Settings, o sa backup icon sa itaas): ipapadala nang sabay ang **Summary** (madaling basahin), mga **CSV** (benta, gastos, bayad, utang; para sa Excel o Google Sheets), at ang **Backup**. Sa phone, bubukas ang share list (Messenger, Gmail, Drive). Sa PC, magda-download ang lahat. **Ang BACKUP lang ang gamit sa pag-restore**; ang Summary at CSV ay pambasa lang.
+0. **Ipadala ang Araw na Ito** (isang pindot, sa kaha pagkasara, sa Settings, o sa ⋮ menu sa itaas): ipapadala nang sabay ang **Summary** (madaling basahin), mga **CSV** (benta, gastos, bayad, utang; para sa Excel o Google Sheets), at ang **Backup**. Sa phone, bubukas ang share list (Messenger, Gmail, Drive). Sa PC, magda-download ang lahat. **Ang BACKUP lang ang gamit sa pag-restore**; ang Summary at CSV ay pambasa lang.
 0. May **Backup Password** na opsyonal (Settings). Kung meron, naka-lock ang backup (AES-256) at hihingin sa pag-restore; ISULAT ito sa papel, dahil kapag nawala, hindi na mabubuksan ang backup ng kahit sino. Kung wala, ipadala lang sa pribadong chat o sa sarili ninyong Drive.
 1. Humihingi ang app ng backup araw-araw (pindutin ang pill sa itaas, ilagay ang PIN, ipadala sa Messenger / Drive / email).
 2. Kapag isinara ang kaha, inaalok din ang pag-send ng backup.
@@ -100,6 +100,15 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 ## Para sa developer
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
+
+## 3.17.0
+
+Mas malinis na screen. Walang tinanggal na feature; ang mga hindi madalas gamitin ay nasa loob na ng menu (⋮) o dropdown.
+
+- Itaas: Help, Backup, at Install ay nasa isang ⋮ menu. Lumalabas pa rin ang backup at offline na paalala kapag kailangan.
+- Benta: ang search ay isang icon; ang kahera ay dropdown; sa order, ang "Note sa kusina" at "Alisin" ay nasa ⋮ ng bawat linya.
+- Bayad: Mesa/Pangalan, Discount, at Tip ay nasa isang ⋮ at lumalabas lang kapag pinili.
+- Reports: isang summary card, filter dropdown, at ⋮ para sa CSV, print, refund, at void.
 
 ## 3.16.0
 

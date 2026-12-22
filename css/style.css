@@ -1881,3 +1881,72 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .cmp-big { font-size: 1.375rem; line-height: 1.15; font-weight: 800; color: var(--ink); }
 .cmp-side { flex: 0 0 auto; font-weight: 700; font-size: 1rem; text-align: right; }
 .peak-card .cmp-ic { background: var(--brand-soft); color: var(--warn); }
+
+/* ===== ⋮ / drop-down menu ===== */
+.pop-veil { position: fixed; inset: 0; z-index: 210; background: transparent; }
+.pop { position: fixed; z-index: 211; min-width: 208px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: var(--surface, #fff); border: 1px solid #e6e9ef; border-radius: 16px; box-shadow: 0 14px 36px rgba(20, 12, 8, .18); }
+.pop-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 11px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.pop-item:hover, .pop-item:focus-visible { background: var(--foam); outline: none; }
+.pop-item .pop-label { flex: 1 1 auto; }
+.pop-item.on { background: var(--foam); }
+.pop-item.danger { color: var(--bad); }
+.menu-btn { position: relative; }
+.menu-btn.flag::after { content: ''; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #c62828; box-shadow: 0 0 0 2px #fff; }
+
+/* ===== Benta: one calm row of controls above the food ===== */
+.sell-top { flex: none; display: flex; align-items: stretch; background: #fff; border-bottom: 1px solid var(--line); min-width: 0; }
+.sell-top .sell-switch { flex: 1 1 auto; min-width: 0; border-bottom: 0; }
+.sell-top .cashier-bar { flex: 0 0 auto; padding: 8px 10px 6px 0; }
+.cashier-pick { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; max-width: 124px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.cashier-pick.on { background: var(--foam); border-color: transparent; }
+.cashier-pick .cashier-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cashier-pick svg { flex: none; }
+.tool-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tool-row[hidden] { display: none; }
+.tool-row .filters.cats { flex: 1 1 auto; min-width: 0; padding-bottom: 0; }
+.tool-row .food-search { flex: 1 1 auto; min-width: 0; }
+.tool-row .pbtn { flex: none; width: 44px; height: 44px; }
+.checkbar #bar-hold { flex: 0 0 auto; width: auto; min-width: 56px; min-height: 52px; padding: 4px 8px; display: flex; flex-direction: column; gap: 1px; font-size: .75rem; line-height: 1.1; }
+.checkbar #bar-pay { flex: 0 0 40%; max-width: 46%; }
+.head-acts { display: flex; align-items: center; gap: 8px; }
+.stepper .line-more { display: grid; place-items: center; background: transparent; }
+.stepper .line-more[aria-expanded="true"] { background: var(--foam); }
+
+/* ===== Reports: one summary card, one filter ===== */
+.sum-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+.sum-main { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.sum-main strong { font-size: clamp(1.7rem, 7vw, 2.1rem); font-weight: 800; margin-left: auto; }
+.sum-main small { flex-basis: 100%; }
+.sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 10px; }
+.sum-item { display: flex; flex-direction: column; min-width: 0; font-size: .875rem; }
+.sum-item strong { font-size: 1.0625rem; }
+.sum-item.owed strong { color: var(--bad); }
+.list-tools { display: flex; align-items: center; gap: 10px; }
+.list-tools p { flex: 1 1 auto; min-width: 0; margin: 0; }
+.filter-btn { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; max-width: 62%; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.filter-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filter-btn.on { background: #352116; border-color: #352116; color: #fff; }
+.utang-total .menu-btn { flex: none; margin-left: 4px; }
+.utang-total > .right { margin-left: auto; }
+.act-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.act-grid .act-tile.menu-btn { font-weight: 700; font-size: .8125rem; }
+
+/* Buod: the big number on its own card, the rest as one quiet list */
+.report .kgrid:not(.three) { display: flex; flex-direction: column; gap: 0; }
+.report .kgrid:not(.three) .kcard.hero { margin-bottom: 10px; }
+.report .kgrid:not(.three) .kcard:not(.hero) { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; min-height: 54px; padding: 9px 14px; border: 1px solid #edf0f5; border-top: 0; border-radius: 0; box-shadow: none; }
+.report .kgrid:not(.three) .kcard.hero + .kcard { border-top: 1px solid #edf0f5; border-radius: 16px 16px 0 0; }
+.report .kgrid:not(.three) .kcard:not(.hero):last-child { border-radius: 0 0 16px 16px; }
+.report .kgrid:not(.three) .kcard:not(.hero) .kcard-ic { width: 34px; height: 34px; flex: none; }
+.report .kgrid:not(.three) .kcard:not(.hero) .kcard-label { flex: 1 1 0; min-width: 0; margin: 0; }
+.report .kgrid:not(.three) .kcard:not(.hero) .kcard-val { flex: none; margin-left: auto; font-size: 1.125rem; }
+.report .kgrid:not(.three) .kcard:not(.hero) .kcard-hint { flex-basis: 100%; }
+.order-list .line { flex-wrap: nowrap; }
+.order-list .line-name { flex: 1 1 0; }
+.order-list .line .note-btn { flex-basis: auto; }
+.order-list .line:has(.note-btn) { flex-wrap: wrap; }
+.order-list .line:has(.note-btn) .line-name { flex: 1 1 40%; }
+.stepper .line-more { width: 32px; min-width: 32px; padding: 0; }
+.order-summary-footer .order-btns { grid-template-columns: 1.15fr 1fr; }
+.order-summary-footer .act-hold { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }

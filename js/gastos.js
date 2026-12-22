@@ -30,7 +30,8 @@ export async function renderGastos(root) {
     h('span', { class: 'kcard-ic' }, icon('wallet', 26)), h('span', { class: 'kcard-label' }, E.total),
     h('strong', { class: 'kcard-val num', id: 'exp-total' }, fmt(totalC)), h('small', { class: 'kcard-hint' }, E.records(expenses.length)));
 
-  const cats = h('div', { class: 'catgrid', role: 'group', 'aria-label': E.catsTitle }, EXPENSE_CATS.map((c) => {
+  const used = EXPENSE_CATS.filter((c) => by.get(c).n > 0 || only === c);
+  const cats = !used.length ? null : h('div', { class: 'catgrid', role: 'group', 'aria-label': E.catsTitle }, used.map((c) => {
     const b = by.get(c);
     return h('button', { class: 'catcard' + (only === c ? ' on' : '') + (b.n ? '' : ' none'), type: 'button', 'data-cat': c, 'aria-pressed': String(only === c),
       onclick: () => { only = only === c ? '' : c; refresh(); } },

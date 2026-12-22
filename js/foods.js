@@ -83,7 +83,7 @@ export async function renderFoods(root) {
           h('strong', null, label.name, label.variant ? h('small', { class: 'product-variant' }, ' ' + label.variant) : null),
           h('span', { class: 'num menu-price' }, fmt(m.priceC) + (m.hidden ? ' · ' + T.menu.hiddenTag : ''))),
         m.stock == null && foodState(m) !== 'out' ? (isCombo(m) ? h('span', { class: 'tag soft' }, T.combo.tag) : null) : stockTag(m),
-        icon('chevron', 18));
+        icon('more', 18));
     }) : [h('p', { class: 'empty-state' }, menu.length ? T.foods.noMatch : T.foods.none)]));
   }
 

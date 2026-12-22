@@ -98,3 +98,61 @@ export function hintify(body) {
   body.prepend(h('div', { class: 'hint-row' }, btn));
   return body;
 }
+
+// ---- three-dots / drop-down menu: secondary actions stay out of sight until they are asked for ----
+// items: [{ id?, icon?, label, onclick, danger?, on?, data? }] or a function returning that (read each time it opens).
+let closeOpenMenu = null;
+export function closeMenu(refocus = false) { if (closeOpenMenu) closeOpenMenu(refocus); }
+
+export function menuButton({ id, label, items, cls = 'pbtn', content = null }) {
+  const btn = h('button', { class: cls + ' menu-btn', type: 'button', id, title: label, 'aria-label': label, 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, content || icon('more', 22));
+  btn.addEventListener('click', () => {
+    if (btn.getAttribute('aria-expanded') === 'true') closeMenu(true);
+    else showMenu(btn, typeof items === 'function' ? items() : items, label);
+  });
+  return btn;
+}
+
+function showMenu(btn, items, label) {
+  closeMenu();
+  const list = h('div', { class: 'pop', role: 'menu', 'aria-label': label, id: btn.id ? btn.id + '-menu' : null },
+    items.filter(Boolean).map((it) => h('button', { class: 'pop-item' + (it.danger ? ' danger' : '') + (it.on ? ' on' : ''), type: 'button', role: 'menuitem', id: it.id, ...it.data,
+      onclick: () => { closeMenu(true); it.onclick(); } },
+      it.icon ? icon(it.icon, 20) : null, h('span', { class: 'pop-label' }, it.label), it.on ? icon('check', 18) : null)));
+  const veil = h('div', { class: 'pop-veil', onclick: () => closeMenu(true) });
+  // while the menu is open the keys belong to it (the payment keypad must not react underneath)
+  const onKey = (e) => {
+    e.stopPropagation();
+    const all = [...list.querySelectorAll('.pop-item')];
+    const at = all.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); all[(at + 1) % all.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); all[(at - 1 + all.length) % all.length].focus(); }
+    else if (e.key === 'Tab') closeMenu(true);
+  };
+  const onAway = () => closeMenu();
+  document.body.append(veil, list);
+  btn.setAttribute('aria-expanded', 'true');
+  const r = btn.getBoundingClientRect();
+  const w = list.offsetWidth; const hh = list.offsetHeight;
+  const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+  const below = r.bottom + 6;
+  list.style.left = left + 'px';
+  list.style.top = (below + hh <= window.innerHeight - 8 ? below : Math.max(8, r.top - hh - 6)) + 'px';
+  document.addEventListener('keydown', onKey, true);
+  window.addEventListener('popstate', onAway);
+  window.addEventListener('hashchange', onAway);
+  window.addEventListener('resize', onAway);
+  closeOpenMenu = (refocus) => {
+    closeOpenMenu = null;
+    document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('popstate', onAway);
+    window.removeEventListener('hashchange', onAway);
+    window.removeEventListener('resize', onAway);
+    veil.remove(); list.remove();
+    btn.setAttribute('aria-expanded', 'false');
+    if (refocus && btn.isConnected) btn.focus({ preventScroll: true });
+  };
+  const first = list.querySelector('.pop-item');
+  if (first) first.focus({ preventScroll: true });
+}

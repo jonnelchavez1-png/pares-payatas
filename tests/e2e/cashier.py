@@ -19,9 +19,9 @@ with sync_playwright() as p:
     pg.screenshot(path=S+'/cs_settings.png')
     # Sell: chips
     pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('#cashier-bar')
-    chk('two chips, none selected', pg.locator('#cashier-bar .chip').count()==2 and pg.locator('#cashier-bar .chip.on').count()==0)
-    pg.click('#cashier-bar .chip[data-name="Ana"]'); pg.wait_for_selector('#cashier-bar .chip.on')
-    chk('Ana selected', pg.locator('#cashier-bar .chip.on').text_content()=='Ana')
+    pg.click('#cashier-pick'); two=pg.locator('#cashier-pick-menu .pop-item').count()==2 and pg.locator('#cashier-pick-menu .pop-item.on').count()==0; chk('two names, none selected', two and pg.locator('.cashier-pick.on').count()==0)
+    pg.click('#cashier-pick-menu [data-name="Ana"]'); pg.wait_for_selector('.cashier-pick.on')
+    chk('Ana selected', pg.locator('.cashier-pick .cashier-name').text_content()=='Ana')
     pg.screenshot(path=S+'/cs_sell.png')
     # sell one item as Ana through the real UI
     pg.locator('.food').nth(0).click(); pg.click('.checkbar #bar-pay'); pg.wait_for_selector('.pay .quick'); pg.click('.pay .quick >> nth=0'); pg.click('.pay-end .btn.big'); pg.wait_for_selector('#sale-done-box'); pg.click('#sale-done'); pg.wait_for_timeout(300)

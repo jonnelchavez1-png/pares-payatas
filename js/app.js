@@ -1,6 +1,6 @@
 // App shell: header, the 4 always-visible tabs (Benta, Paninda, Ulat, Setting), offline note, install button, service worker.
 import { loadTablesFlag, loadDeliveryList, loadCashiers, loadService } from './sellnav.js';
-import { h, toast } from './ui.js';
+import { h, toast, menuButton } from './ui.js';
 import { openDb, setMeta, getMeta } from './db.js';
 import { backupDue } from './backup.js';
 import { FLASH_KEY, backupTimes } from './backupflow.js';
@@ -16,7 +16,7 @@ import { renderDashboard } from './dashboard.js';
 import { renderRecords } from './records.js';
 import { renderGastos } from './gastos.js';
 import { renderSettings } from './settings.js';
-import { canInstall, isInstalled, isIos, onInstallChange, promptInstall } from './install.js';
+import { canInstall, isInstalled, isIos, promptInstall } from './install.js';
 import { printerConnected, printerBusy, onPrinterChange, getMethod, isDirect, connectPrinter, reconnectPrinter } from './printer-connection.js';
 import { icon } from './icons.js';
 import { signedIn, showHome } from './home.js';
@@ -36,14 +36,9 @@ const app = document.getElementById('app');
 const view = h('main', { id: 'view', class: 'view' });
 const toastBox = h('div', { id: 'toast', class: 'toast', role: 'status', 'aria-live': 'polite' });
 
-// Header = logo + a row of small icon buttons (printer, install, help). Names live in aria-label/title, so the bar stays clean.
-const iconBtn = (id, name, onclick, extra = '') => h('button', { class: 'icon-btn ' + extra, type: 'button', id, onclick }, icon(name, 22));
+// Header = logo + only what is needed now (printer state, a backup that is due, offline) + one ⋮ menu for the rest.
+// Names live in aria-label/title, so the bar stays clean.
 const setLabel = (el, text) => { el.setAttribute('aria-label', text); el.title = text; };
-const installBtn = iconBtn('install-btn', 'install', async () => {
-  if (canInstall()) { const result = await promptInstall(); if (result === 'accepted') toast(T.settings.installing, 'ok'); }
-  else toast(isIos() ? T.settings.ios : T.settings.manual);
-}, 'install-btn');
-setLabel(installBtn, T.top.install);
 const offlinePill = h('span', { class: 'icon-btn status-only offline', id: 'offline-ind', role: 'status', hidden: true }, icon('offline', 22));
 setLabel(offlinePill, T.top.offline);
 // One tap connects the printer (no PIN needed, so the cashier can do it). When it is already connected the tap opens the printer setting.
@@ -56,8 +51,14 @@ const printerPill = h('button', { class: 'icon-btn printer-btn is-off', type: 'b
 const backupPill = h('button', { class: 'icon-btn backup-btn', id: 'backup-pill', type: 'button', hidden: true,
   onclick: async () => { if (await requirePin()) await sendDayReport(); } }, icon('backup', 22), h('span', { class: 'status-dot warn', 'aria-hidden': 'true' }));
 setLabel(backupPill, T.backup.pillLabel);
-const helpBtn = iconBtn('help-btn', 'help', openHelp, 'help-btn');
-setLabel(helpBtn, T.help.title);
+const moreBtn = menuButton({ id: 'app-more', label: T.kebab.more, cls: 'icon-btn', items: () => [
+  { id: 'help-btn', icon: 'help', label: T.help.title, onclick: openHelp },
+  { id: 'menu-backup', icon: 'backup', label: T.kebab.backupNow, onclick: async () => { if (await requirePin()) await sendDayReport(); } },
+  isInstalled() ? null : { id: 'install-btn', icon: 'install', label: T.top.install.replace(/^⬇\s*/, ''), onclick: async () => {
+    if (canInstall()) { const result = await promptInstall(); if (result === 'accepted') toast(T.settings.installing, 'ok'); }
+    else toast(isIos() ? T.settings.ios : T.settings.manual);
+  } },
+] });
 
 const tabButtons = new Map();
 const nav = h('nav', { class: 'tabs', 'aria-label': T.tabsLabel }, TABS.map((t) => {
@@ -69,11 +70,9 @@ const nav = h('nav', { class: 'tabs', 'aria-label': T.tabsLabel }, TABS.map((t) 
 app.replaceChildren(
   h('header', { class: 'topbar' },
     h('div', { class: 'brand' }, h('img', { src: 'icons/icon-192.png', alt: '', width: 36, height: 36 }), h('span', null, T.appName)),
-    h('div', { class: 'top-right' }, printerPill, backupPill, offlinePill, installBtn, helpBtn)),
+    h('div', { class: 'top-right' }, offlinePill, backupPill, printerPill, moreBtn)),
   view, nav, toastBox);
 
-function syncInstall() { installBtn.hidden = isInstalled(); }
-onInstallChange(syncInstall);
 function syncPrinterStatus(connected = printerConnected(), reason = 'state') {
   const method = getMethod();
   const direct = isDirect(method);

@@ -2,7 +2,7 @@
 // Phones and narrow screens: a bar at the bottom always shows the count and the total; tapping it opens the order.
 // Wide landscape tablets: the order sits at the side.
 // Food buttons keep the same place every day (the order set in Paninda), so the cashier learns where they are.
-import { h, toast, openSheet, closeTopSheet, confirmSheet } from './ui.js';
+import { h, toast, openSheet, closeTopSheet, confirmSheet, menuButton } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
 import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts } from './db.js';
@@ -25,6 +25,7 @@ let target = null;       // { id, tag } while adding to a table
 let draftLoaded = false;
 let search = '';
 let catFilter = 'all';
+let searchOpen = false; // the search box stays behind a magnifier until it is wanted
 
 function loadDraft() {
   if (draftLoaded) return;
@@ -70,8 +71,17 @@ export async function renderSell(root) {
   if (catFilter !== 'all' && !usedCats.includes(catFilter)) catFilter = 'all';
   const grid = h('div', { class: 'menu-grid' });
   const chips = h('div', { class: 'filters cats' });
-  const searchBox = h('input', { type: 'search', class: 'text-input search food-search', id: 'food-search', 'aria-label': T.sell.search, placeholder: T.sell.search, autocomplete: 'off', value: search,
+  const searchInput = h('input', { type: 'search', class: 'text-input search food-search', id: 'food-search', 'aria-label': T.sell.search, placeholder: T.sell.search, autocomplete: 'off', value: search,
     oninput: (e) => { search = e.target.value; drawGrid(); } });
+  const findBtn = h('button', { class: 'pbtn find-btn', type: 'button', id: 'find-toggle', title: T.kebab.findFood, 'aria-label': T.kebab.findFood, onclick: () => { searchOpen = true; drawFind(); searchInput.focus(); } }, icon('search', 20));
+  const closeFind = h('button', { class: 'pbtn', type: 'button', id: 'find-close', title: T.kebab.closeFind, 'aria-label': T.kebab.closeFind, onclick: () => { searchOpen = false; search = ''; searchInput.value = ''; drawFind(); drawGrid(); } }, icon('close', 20));
+  const catRow = h('div', { class: 'tool-row cat-row' }, findBtn, chips);
+  const findRow = h('div', { class: 'tool-row find-row' }, searchInput, closeFind);
+  function drawFind() {
+    const on = searchOpen || !!search;
+    findRow.hidden = !on;
+    catRow.hidden = on;
+  }
 
   function drawChips() {
     chips.replaceChildren(...['all', ...usedCats].map((c) =>
@@ -165,8 +175,10 @@ export async function renderSell(root) {
           h('button', { class: 'step', type: 'button', 'aria-label': T.sell.lessOf(m.name), onclick: () => add(m.id, -1) }, '−'),
           h('span', { class: 'qty num' }, String(qty)),
           h('button', { class: 'step', type: 'button', 'aria-label': T.sell.moreOf(m.name), onclick: () => add(m.id, 1) }, '+'),
-          note ? null : h('button', { class: 'step note-step', type: 'button', 'data-act': 'note', title: T.note.add, 'aria-label': T.note.add, onclick: () => openNote(m) }, icon('edit', 18)),
-          h('button', { class: 'step remove', type: 'button', 'aria-label': T.sell.removeOf(m.name), onclick: () => add(m.id, -MAX_QTY) }, '✕')),
+          menuButton({ label: T.kebab.more + ': ' + m.name, cls: 'step line-more', items: () => [
+            { icon: 'edit', label: T.note.add.replace(/^✎\s*/, ''), data: { 'data-act': 'note' }, onclick: () => openNote(m) },
+            { icon: 'trash', label: T.short.remove, danger: true, data: { 'data-act': 'remove' }, onclick: () => add(m.id, -MAX_QTY) },
+          ] })),
         note ? h('button', { class: 'note-btn has', type: 'button', 'data-act': 'note', title: T.note.add, 'aria-label': T.note.add, onclick: () => openNote(m) }, icon('edit', 16), note) : null)
     ) : [h('p', { class: 'muted empty-order' }, T.sell.emptyOrder)];
   }
@@ -181,10 +193,9 @@ export async function renderSell(root) {
   const barTotal = h('strong', { class: 'bar-total num', id: 'bar-total' });
   const actionButtons = (prefix, run) => (target
     ? [h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-add', onclick: () => run(addToTable) }, T.hold.addTo(target.tag))]
-    : [h('button', { class: 'btn secondary icon-btn act-clear-all', type: 'button', id: prefix + '-clear', 'aria-label': T.sell.clear, title: T.sell.clear, onclick: () => run(clearOrder) }, icon('trash', 22)),
-      // "Mesa" = the customer eats first and pays later. The order is saved on a table (see the Mesa part of Benta).
-      !tablesOn() ? null : h('button', { class: 'btn secondary act-hold' + (prefix === 'bar' ? ' icon-btn' : ''), type: 'button', id: prefix + '-hold', 'aria-label': T.hold.button, title: T.hold.button, onclick: () => run(startHold) },
-        icon('receipt', 22), prefix === 'bar' ? null : h('span', null, T.hold.putOn)),
+    // "Mesa" = the customer eats first and pays later. The order is saved on a table (see the Mesa part of Benta).
+    : [!tablesOn() ? null : h('button', { class: 'btn secondary act-hold', type: 'button', id: prefix + '-hold', 'aria-label': T.hold.button, title: T.hold.button, onclick: () => run(startHold) },
+        icon('receipt', 20), h('span', null, prefix === 'bar' ? T.sellNav.tables : T.hold.putOn)),
       h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-pay', onclick: () => run(startPayment) }, T.pay.title)]).filter(Boolean);
   const barActions = actionButtons('bar', (fn) => fn());
   const paneActions = actionButtons('pane', (fn) => fn());
@@ -215,7 +226,11 @@ export async function renderSell(root) {
       h('div', { class: 'sheet-body order-summary-sheet' },
         h('div', { class: 'order-summary-head row between' },
           h('h2', null, target ? T.hold.addingTo(target.tag) : T.sell.order),
-          h('button', { class: 'pbtn', type: 'button', title: T.common.close, 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 22))),
+          h('div', { class: 'head-acts' },
+            target ? null : menuButton({ id: 'order-more', label: T.kebab.more, items: [
+              { id: 'sheet-clear', icon: 'trash', label: T.kebab.clearOrder, danger: true, onclick: () => { if (!cart.size) { toast(T.sell.alreadyEmpty); return; } next = clearOrder; closeTopSheet(); } },
+            ] }),
+            h('button', { class: 'pbtn', type: 'button', title: T.common.close, 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 22)))),
         sheetList,
         h('div', { class: 'order-summary-footer' },
           h('div', { class: 'total-row' }, h('span', null, T.sell.total), sheetTotal),
@@ -294,18 +309,16 @@ export async function renderSell(root) {
   const banner = target ? h('div', { class: 'adding-banner', role: 'status', id: 'adding-banner' },
     h('strong', null, T.hold.addingTo(target.tag)),
     h('button', { class: 'btn secondary small', type: 'button', id: 'adding-stop', onclick: () => { target = null; extra.clear(); redraw(); } }, T.hold.stop)) : null;
-  const menuPane = h('div', { class: 'menu-pane' }, h('div', { class: 'food-tools' }, searchBox, chips), grid);
+  const menuPane = h('div', { class: 'menu-pane' }, h('div', { class: 'food-tools' }, catRow, findRow), grid);
 
   // Who is on the counter. Only shown when the owner listed names in Settings; it never blocks a sale.
   const cashierBar = !cashierList().length ? null : h('div', { class: 'cashier-bar', id: 'cashier-bar' },
-    h('span', { class: 'label' }, T.cashier.label),
-    h('div', { class: 'cashier-chips', role: 'group', 'aria-label': T.cashier.label }, cashierList().map((n) =>
-      h('button', { class: 'chip' + (currentCashier() === n ? ' on' : ''), type: 'button', 'data-name': n, 'aria-pressed': String(currentCashier() === n),
-        onclick: async () => { await setCurrentCashier(currentCashier() === n ? '' : n); redraw(); } }, n))));
+    menuButton({ id: 'cashier-pick', label: T.cashier.label + (currentCashier() ? ': ' + currentCashier() : ''), cls: 'cashier-pick' + (currentCashier() ? ' on' : ''),
+      content: [icon('user', 18), h('span', { class: 'cashier-name' }, currentCashier() || T.cashier.label), icon('chevron', 14)],
+      items: () => cashierList().map((n) => ({ label: n, on: currentCashier() === n, data: { 'data-name': n }, onclick: async () => { await setCurrentCashier(currentCashier() === n ? '' : n); redraw(); } })) }));
 
   root.replaceChildren(h('div', { class: 'sell-wrap' },
-    sellSwitch('sell', openOrders.length),
-    cashierBar,
+    h('div', { class: 'sell-top' }, sellSwitch('sell', openOrders.length), cashierBar),
     banner,
     h('section', { class: 'sell' },
       menuPane,
@@ -318,5 +331,6 @@ export async function renderSell(root) {
       bar)));
   drawChips();
   drawGrid();
+  drawFind();
   paint();
 }

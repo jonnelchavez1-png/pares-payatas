@@ -1,5 +1,5 @@
 // BUONG KITA AT BENTA (second part of Ulat): every sale, three money cards, filters by date, payment method and type, details, CSV.
-import { h, openSheet, closeTopSheet, toast } from './ui.js';
+import { h, openSheet, closeTopSheet, toast, menuButton } from './ui.js';
 import { fmt } from './money.js';
 import { getSales, getUnpaidSales, getCustomers, getRefunds, getPaymentsBetween } from './db.js';
 import { salesToCsv, refundsToCsv, downloadText } from './csv.js';
@@ -37,25 +37,27 @@ export async function renderRecords(root) {
   const counts = { unpaid: unpaidAll.length, refund: periodSales.filter((s) => s.returnedC > 0).length, void: st.voidCount };
 
   const R = T.records;
-  const kcard = (id, tone, ic, label, value, hint, cls = '') => h('div', { class: `kcard tone-${tone} ${cls}`.trim(), 'data-card': id },
-    h('span', { class: 'kcard-ic' }, icon(ic, 26)), h('span', { class: 'kcard-label' }, label), h('strong', { class: 'kcard-val num' }, value),
-    hint ? h('small', { class: 'kcard-hint' }, hint) : null);
-  const cards = h('div', { class: 'kgrid three' },
-    kcard('sales', 'blue', 'sell', R.cards.sales, fmt(st.salesC), st.returnedC > 0 ? R.refundLine(fmt(st.returnedC)) : ''),
-    kcard('income', 'green', 'cash', R.cards.income, fmt(st.cashC), ''),
-    kcard('owed', 'red', 'utang', R.cards.owed, fmt(owedNow), '', owedNow > 0 ? '' : 'calm'));
+  // one card for the money: the sales big, the rest as small lines
+  const line = (id, label, value, cls = '') => h('div', { class: 'sum-item ' + cls, 'data-card': id }, h('span', { class: 'muted' }, label), h('strong', { class: 'num' }, value));
+  const cards = h('div', { class: 'card sum-card', id: 'sales-summary' },
+    h('div', { class: 'sum-main', 'data-card': 'sales' },
+      h('span', { class: 'muted' }, R.cards.sales), h('strong', { class: 'num' }, fmt(st.salesC)),
+      st.returnedC > 0 ? h('small', { class: 'muted' }, R.refundLine(fmt(st.returnedC))) : null),
+    h('div', { class: 'sum-grid' },
+      line('income', R.cards.income, fmt(st.cashC)),
+      line('owed', R.cards.owed, fmt(owedNow), owedNow > 0 ? 'owed' : ''),
+      line('cash', R.method.cash, fmt(st.cashOnlyC)),
+      line('qr', R.method.qr, fmt(st.qrC)),
+      st.unclassifiedC ? line('other', R.method.other, fmt(st.unclassifiedC)) : null));
 
-  // Cash and Online: the amounts, and tap one to see only those sales
-  const mcard = (id, ic, label, value) => h('button', { class: 'mcard' + (method === id ? ' on' : ''), type: 'button', 'data-method': id, 'aria-pressed': String(method === id),
-    onclick: () => { method = method === id ? '' : id; refresh(); } },
-    icon(ic, 24), h('span', { class: 'mcard-text' }, h('span', { class: 'mcard-label' }, label), h('strong', { class: 'num' }, value)));
-  const methods = h('div', { class: 'mrow', role: 'group', 'aria-label': R.methodLabel },
-    mcard('cash', 'cash', R.method.cash, fmt(st.cashOnlyC)), mcard('qr', 'qr', R.method.qr, fmt(st.qrC)), ...(st.unclassifiedC ? [h('div', { class: 'mcard' }, icon('wallet', 24), h('span', { class: 'mcard-text' }, h('span', { class: 'mcard-label' }, R.method.other), h('strong', { class: 'num' }, fmt(st.unclassifiedC))))] : []));
-
-  const chip = (id, text, n) => h('button', { class: 'chip' + (status === id ? ' on' : ''), 'data-mode': id, type: 'button', 'aria-pressed': String(status === id),
-    onclick: () => { status = id; refresh(); } }, text, n > 0 ? h('span', { class: 'chip-n' }, String(n)) : null);
-  const chips = h('div', { class: 'filters', role: 'group', 'aria-label': R.statusLabel },
-    chip('all', R.status.all, 0), chip('unpaid', R.status.unpaid, counts.unpaid), chip('refund', R.status.refund, counts.refund), chip('void', R.status.void, counts.void));
+  // one "filter" button: kind of sale and way of paying
+  const picked = [status === 'all' ? '' : R.status[status], method ? R.method[method] : ''].filter(Boolean).join(' · ');
+  const filterBtn = menuButton({ id: 'rec-filter', label: T.kebab.filter, cls: 'filter-btn' + (picked ? ' on' : ''),
+    content: [icon('filter', 18), h('span', null, picked || R.status.all), icon('chevron', 14)],
+    items: () => [
+      ...[['all', 0], ['unpaid', counts.unpaid], ['refund', counts.refund], ['void', counts.void]].map(([id, n]) => ({ label: R.status[id] + (n > 0 ? ` (${n})` : ''), on: status === id, data: { 'data-mode': id }, onclick: () => { status = id; refresh(); } })),
+      ...['cash', 'qr'].map((id) => ({ icon: id, label: R.method[id], on: method === id, data: { 'data-method': id }, onclick: () => { method = method === id ? '' : id; refresh(); } })),
+    ] });
 
   const PAGE = 100; // a year of sales is thousands of rows: show 100 at a time so the phone stays fast
   const rowOf = (s) => {
@@ -106,12 +108,14 @@ export async function renderRecords(root) {
     dateBar(rng, refresh),
     h('p', { class: 'period-label', role: 'status' }, h('strong', null, label)),
     bad ? h('p', { class: 'note bad', role: 'alert' }, T.dash.badRange) : null,
-    cards, methods, chips,
-    h('div', { class: 'row between list-head' },
+    cards,
+    h('div', { class: 'list-head list-tools' },
+      filterBtn,
       h('p', { class: 'muted', role: 'status', id: 'list-count' }, filtered ? R.shown(sales.length) : R.count(sales.filter((s) => s.status !== 'cancelled').length)),
-      h('div', { class: 'row wrap' },
-        h('button', { class: 'pbtn', type: 'button', id: 'csv-sales', title: R.download.replace(/^⬇\s*/, ''), 'aria-label': R.download.replace(/^⬇\s*/, ''), onclick: download }, icon('download', 22)),
-        refunds.length ? h('button', { class: 'pbtn', type: 'button', id: 'csv-refunds', title: T.dash.csvRefunds.replace(/^⬇\s*/, ''), 'aria-label': T.dash.csvRefunds.replace(/^⬇\s*/, ''), onclick: downloadRefunds }, icon('receipt', 22)) : null)),
+      menuButton({ id: 'rec-more', label: T.kebab.more, items: () => [
+        { id: 'csv-sales', icon: 'download', label: R.download.replace(/^⬇\s*/, ''), onclick: download },
+        refunds.length ? { id: 'csv-refunds', icon: 'receipt', label: T.dash.csvRefunds.replace(/^⬇\s*/, ''), onclick: downloadRefunds } : null,
+      ] })),
     sales.length
       ? h('div', { class: 'sale-wrap' }, list, moreBtn)
       : h('p', { class: 'empty-state' }, filtered ? R.noneFilter : R.none)));
@@ -162,10 +166,12 @@ function showSale(s, refresh) {
       st === 'partial' || st === 'unpaid'
         ? h('button', { class: 'btn big wide', type: 'button', onclick: () => openReceive({ target: { saleNo: s.no }, who: s.customer, owedC: s.balanceC, onDone: refresh }) }, T.records.receive)
         : null,
-      h('div', { class: 'act-grid four' },
+      h('div', { class: 'act-grid' + (st !== 'cancelled' ? ' three' : '') },
         h('button', { class: 'act-tile', type: 'button', id: 'print-receipt', title: T.print.printReceipt, 'aria-label': T.print.printReceipt, onclick: () => safePrint((cfg) => receiptNode(s, cfg)) }, icon('print', 24), h('span', null, T.short.receipt)),
         h('button', { class: 'act-tile', type: 'button', id: 'print-kitchen', title: T.done.kitchen, 'aria-label': T.done.kitchen, onclick: () => safePrint(() => kitchenNode(s)) }, icon('foods', 24), h('span', null, T.short.kitchen)),
-        st !== 'cancelled' ? h('button', { class: 'act-tile', type: 'button', 'data-act': 'refund', title: T.refund.button, 'aria-label': T.refund.button, onclick: () => startRefund(s, refresh) }, icon('back', 24), h('span', null, T.short.refund)) : null,
-        st !== 'cancelled' && !(s.returnedC > 0) ? h('button', { class: 'act-tile danger', type: 'button', 'data-act': 'void', title: T.refund.voidButton, 'aria-label': T.refund.voidButton, onclick: () => startVoid(s, refresh) }, icon('trash', 24), h('span', null, T.short.void)) : null)),
+        st !== 'cancelled' ? menuButton({ id: 'sale-more', label: T.kebab.more, cls: 'act-tile', content: [icon('more', 24), h('span', null, T.short.more)], items: () => [
+          { icon: 'back', label: T.refund.button, data: { 'data-act': 'refund' }, onclick: () => startRefund(s, refresh) },
+          s.returnedC > 0 ? null : { icon: 'trash', label: T.refund.voidButton, danger: true, data: { 'data-act': 'void' }, onclick: () => startVoid(s, refresh) },
+        ] }) : null)),
     { label: T.records.saleTitle(s.no) });
 }

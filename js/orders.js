@@ -1,7 +1,7 @@
 // Table orders that are eaten first and paid later:
 //   openHold()     the "Bayad Mamaya" window (pick a table, save, send to the kitchen)
 //   renderTables() the "Mga Mesa" screen (pay, add food, bill, kitchen slip, remove)
-import { h, openSheet, closeTopSheet, closeAllSheets, toast } from './ui.js';
+import { h, openSheet, closeTopSheet, closeAllSheets, toast, hintify } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
 import { getOrders, getOrder, saveOpenOrder, removeFromOpenOrder, saveSale, getCustomers, localParts } from './db.js';
@@ -128,7 +128,7 @@ export async function renderTables(root) {
     h('section', { class: 'page' },
       open.length
         ? [h('p', { class: 'muted', role: 'status', id: 'tables-summary' }, K.summary(open.length, fmt(open.reduce((n, o) => n + o.totalC, 0)))), h('div', { class: 'order-cards' }, open.map(card))]
-        : h('div', { class: 'card stack empty-card' }, h('h2', null, K.noneTitle), h('p', null, K.noneText), h('a', { class: 'btn big wide', href: '#/sell' }, K.newOrder)),
+        : hintify(h('div', { class: 'card stack empty-card' }, h('h2', null, K.noneTitle), h('p', null, K.noneText), h('a', { class: 'btn big wide', href: '#/sell' }, K.newOrder))),
       cancelled.length ? h('details', { class: 'acc' }, h('summary', { class: 'acc-sum' }, h('span', { class: 'acc-title' }, K.cancelledToday), h('span', { class: 'acc-right' }, String(cancelled.length)), icon('chevron', 20)),
         h('div', { class: 'acc-body' }, cancelled.map((o) => h('div', { class: 'kv' }, h('span', null, `${o.tag} · ${(o.removed || []).map((r) => `${r.qty}× ${r.name}`).join(', ')}`), h('small', { class: 'muted' }, o.cancelReason || ''))))) : null)));
 }

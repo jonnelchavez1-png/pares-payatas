@@ -42,7 +42,7 @@ export const EN = {
   help: {
     title: 'How to use',
     parts: [
-      ['Pay right away', ['On Order, tap the food. One tap = one.', 'For a note, open the order and tap "Note for the kitchen".', 'Tap "Payment", enter the cash, then CONFIRM.']],
+      ['Pay right away', ['On Order, tap the food. One tap = one.', 'For a note, open the order, tap ⋮ beside it, then "Note for the kitchen".', 'Tap "Payment", enter the cash, then CONFIRM.']],
       ['Eat first, pay later', ['Tap the food, then "Put on a table".', 'Pick the table and save. A kitchen slip is available.', 'To pay: "Tables" > "Pay Now".', 'More food: "Tables" > "+ Add".']],
       ['Cash drawer', ['Start: "Cash Drawer" > "Open Drawer" and enter the change.', 'End: "Close Drawer" and count the money.', 'Send a backup before going home.']],
       ['Printer', ['Turn on the printer and Bluetooth.', 'Tap "Printer" at the top and pick it.', 'If it does not print: turn the printer off and on, then "Try again".']],
@@ -733,7 +733,7 @@ export const EN = {
       save: 'Save', saved: 'Cashiers saved.', off: 'No cashiers. Sell will not ask for one.',
     },
   },
-  short: { receipt: 'Receipt', kitchen: 'Kitchen', refund: 'Refund', void: 'Void', add: 'Add', bill: 'Bill', remove: 'Remove' },
+  short: { more: 'More', receipt: 'Receipt', kitchen: 'Kitchen', refund: 'Refund', void: 'Void', add: 'Add', bill: 'Bill', remove: 'Remove' },
   tip: {
     label: 'Tip / Service', none: 'None', service: (p) => `Service ${p}%`, tip: 'Tip', ph: 'e.g. 20',
     metric: 'Tips and service', metricHint: 'For the crew. Not part of sales or profit; only part of the cash in the drawer.',
@@ -752,6 +752,10 @@ export const EN = {
     hourRange: (h) => { const e = (h + 1) % 24; const f = (x) => x % 12 || 12; const sS = h < 12 ? 'AM' : 'PM'; const eS = e < 12 ? 'AM' : 'PM'; return sS === eS ? `${f(h)}–${f(e)} ${eS}` : `${f(h)} ${sS}–${f(e)} ${eS}`; },
     chartHours: 'Sales by hour (all days)',
     up: 'Higher', down: 'Lower', same: 'Same',
+  },
+  kebab: {
+    more: 'More actions', extras: 'Tag, discount, tip', findFood: 'Search items', closeFind: 'Close search',
+    clearOrder: 'Clear the order', backupNow: 'Back up now', filter: 'Filter the list', printOwed: 'Print the list', csvOwed: 'Download who owes', csvPays: 'Download payments',
   },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',

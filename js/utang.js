@@ -1,5 +1,5 @@
 // UTANG (fourth part of Ulat): who owes how much, collect a payment, statement, reminder.
-import { h, openSheet, closeTopSheet, toast } from './ui.js';
+import { h, openSheet, closeTopSheet, toast, menuButton } from './ui.js';
 import { icon } from './icons.js';
 import { reportSwitch } from './reportnav.js';
 import { safePrint, owedNode, statementNode } from './print.js';
@@ -49,13 +49,14 @@ export async function renderUtang(root) {
     reportSwitch('utang'),
     h('div', { class: 'card utang-total' },
       h('div', null, h('span', { class: 'muted' }, T.dash.totalOwed), h('div', { class: 'big-num num', id: 'owed-total' }, fmt(all.total))),
-      h('div', { class: 'right' }, h('strong', null, T.dash.people(all.groups.length)), h('div', { class: 'muted' }, T.dash.salesCount(all.count)))),
+      h('div', { class: 'right' }, h('strong', null, T.dash.people(all.groups.length)), h('div', { class: 'muted' }, T.dash.salesCount(all.count))),
+      menuButton({ id: 'utang-more', label: T.kebab.more, items: () => [
+        all.groups.length ? { id: 'print-owed', icon: 'print', label: T.kebab.printOwed, onclick: () => safePrint((cfg) => owedNode({ groups: all.groups, total: all.total, today }, cfg)) } : null,
+        all.groups.length ? { id: 'csv-owed', icon: 'download', label: T.kebab.csvOwed, onclick: csvOwed } : null,
+        { id: 'csv-payments', icon: 'receipt', label: T.kebab.csvPays, onclick: csvPayments },
+      ] })),
     all.groups.length > 1 ? h('div', { class: 'row wrap tools' }, search, sorter) : null,
-    list,
-    h('div', { class: 'row wrap' },
-      h('button', { class: 'pbtn', type: 'button', title: T.dash.csvOwed.replace(/^⬇\s*/, ''), 'aria-label': T.dash.csvOwed.replace(/^⬇\s*/, ''), onclick: csvOwed, disabled: !all.groups.length }, icon('download', 22)),
-      h('button', { class: 'pbtn', type: 'button', id: 'print-owed', title: T.print.printOwed, 'aria-label': T.print.printOwed, disabled: !all.groups.length, onclick: () => safePrint((cfg) => owedNode({ groups: all.groups, total: all.total, today }, cfg)) }, icon('print', 22)),
-      h('button', { class: 'pbtn', type: 'button', title: T.dash.csvPayments.replace(/^⬇\s*/, ''), 'aria-label': T.dash.csvPayments.replace(/^⬇\s*/, ''), onclick: csvPayments }, icon('receipt', 22)))));
+    list));
   paintList();
 }
 

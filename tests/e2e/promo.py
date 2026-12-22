@@ -43,8 +43,8 @@ with sync_playwright() as p:
     chk('receipt shows Promo (10%)', 'Promo (10%)' in r['receipt'] and 'XMAS10' in r['receipt'], r['receipt'])
     chk('csv rows say Promo', len(r['csv'])==2, str(r['csv']))
     # UI
-    pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.click('.checkbar #bar-pay'); pg.wait_for_selector('#disc-toggle')
-    gross=pg.inner_text('#due-amt'); pg.click('#disc-toggle'); pg.click('#disc-promo'); pg.wait_for_timeout(150)
+    pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.click('.checkbar #bar-pay'); pg.wait_for_selector('#pay-more')
+    gross=pg.inner_text('#due-amt'); pg.click('#pay-more'); pg.click('#disc-toggle'); pg.click('#disc-promo'); pg.wait_for_timeout(150)
     chk('promo box shows, base field hidden, needs a value', pg.locator('#promo-field').is_visible() and pg.locator('#disc-base-field').is_hidden() and pg.inner_text('#due-amt')==gross)
     pg.fill('#promo-val','10'); pg.wait_for_timeout(150); after=pg.inner_text('#due-amt'); print(gross,after,pg.inner_text('#disc-sum').replace('\n',' | '))
     chk('10% lowers the amount due', after!=gross and 'Promo (10%)' in pg.inner_text('#disc-sum'))
