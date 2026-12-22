@@ -101,6 +101,14 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.16.0
+
+- **Kumpara sa dati** sa Buod: ang benta ngayon laban sa kahapon (hanggang ganitong oras), ang buwan laban sa parehong mga unang araw ng nakaraang buwan, ang taon laban sa parehong mga araw ng nakaraang taon, at ang sarili mong petsa laban sa parehong dami ng araw bago nito. May ▲/▼ at porsyento. Lumalabas ito pagkatapos mag-load ng pahina kaya hindi bumabagal ang Buod.
+- **Pinaka-abalang oras** (hal. 12–1 PM, 23 order) at graph na **Benta kada oras** para sa lahat ng araw ng napiling panahon.
+- **Para sa 2 taon ng benta (mga 60,000):** ang listahan ng Benta ay 100 ang ipinapakita at may "Dagdag pa" (dati 28,000 hilera ang sabay-sabay, 7 segundo); ang "Lahat ng petsa" ay hindi na nagbabasa ng lahat ng benta para hanapin ang unang petsa; ang limit ng backup ay itinaas mula 40 MB hanggang 250 MB (ang 2 taon ay mga 30 MB, kaya tatanggihan sana ang sarili mong backup); mas mabilis ang restore (8 → 4 na segundo); inayos ang `Math.max(...lahat)` na babagsak sa mahigit 100,000 benta.
+- Mas maikli ang Senior/PWD pay screen (magkatabi ang dalawang input), may placeholder na ang telepono sa utang, at kasya na sa 360 px na telepono ang hilera ng uri ng order.
+- Bagong test: `compare.py`, `bigdata.py` (18,000 benta sa 2 taon) at unit tests.
+
 ## 3.15.3
 
 Mas sakto na ang laki ng total sa Pay screen.

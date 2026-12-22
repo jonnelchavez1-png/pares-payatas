@@ -3,7 +3,7 @@
 import { h, openSheet, closeTopSheet } from './ui.js';
 import { icon } from './icons.js';
 import { periodRange, isYmd, niceDate } from './dates.js';
-import { getSales, getExpenses, localParts } from './db.js';
+import { firstDate, localParts } from './db.js';
 import { T } from './text.js';
 
 const state = { period: 'today', custom: { from: '', to: '' } };
@@ -14,13 +14,11 @@ export async function currentRange() {
   const today = localParts(Date.now()).date;
   const { period, custom } = state;
   if (period === 'all') {
-    const [s, e] = await Promise.all([getSales(), getExpenses()]);
-    const dates = [...s.map((x) => x.date), ...e.map((x) => x.date)].sort();
-    return { today, from: dates[0] || today, to: today, bad: false, all: true };
+    return { today, period, from: (await firstDate()) || today, to: today, bad: false, all: true };
   }
   const r = periodRange(period, today, custom);
   const bad = period === 'custom' && isYmd(custom.from) && isYmd(custom.to) && custom.from > custom.to;
-  return { today, from: r.from, to: r.to, bad, all: false };
+  return { today, period, from: r.from, to: r.to, bad, all: false };
 }
 
 // "Today", "Mar 3 – Mar 9, 2026", "All dates"

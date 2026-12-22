@@ -7,9 +7,10 @@ import { reportSwitch } from './reportnav.js';
 import { currentRange, rangeText, dateBar } from './period.js';
 import { safePrint, summaryNode } from './print.js';
 import { fmt } from './money.js';
-import { getUnpaidSales, getCustomers, getSales, getRefunds, getPaymentsBetween, getExpenses, getMenu } from './db.js';
+import { getUnpaidSales, getCustomers, getSales, getRefunds, getPaymentsBetween, getExpenses, getMenu, localParts } from './db.js';
 import { groupUnpaid, foodState } from './sales.js';
-import { computeStats, salesSeries, topFoods, expensesByCategory } from './stats.js';
+import { computeStats, salesSeries, hourSeries, peakHour, topFoods, expensesByCategory } from './stats.js';
+import { comparePeriod, pctChange } from './compare.js';
 import { columnChart, barList } from './charts.js';
 import { niceDate, isYmd } from './dates.js';
 import { exportMonth, monthLabel } from './monthexport.js';
@@ -37,8 +38,11 @@ export async function renderDashboard(root) {
     h('span', { class: 'kcard-label' }, label),
     h('strong', { class: 'kcard-val num' }, value),
     hint ? h('small', { class: 'kcard-hint' }, hint) : null);
+  const cmpSlot = h('div', { class: 'cmp-slot', id: 'cmp-slot' }); // filled in AFTER the page is shown, so a big history never slows the screen
+  const salesCard = card('sales', 'blue', 'sell', C.sales, fmt(st.salesC), S.sales, 'hero');
+  salesCard.append(cmpSlot);
   const cards = h('div', { class: 'kgrid' },
-    card('sales', 'blue', 'sell', C.sales, fmt(st.salesC), S.sales, 'hero'),
+    salesCard,
     card('cash', 'green', 'cash', C.cash, fmt(st.cashC), (st.qrC !== 0 || st.unclassifiedC !== 0) ? S.split(fmt(st.cashOnlyC), fmt(st.qrC), fmt(st.unclassifiedC || 0)) : S.cashAll),
     card('expenses', 'orange', 'wallet', C.expenses, fmt(st.expensesC), ''),
     card('net', 'green', 'trend', C.net, netTxt, S.net, st.netC == null ? 'incomplete' : st.netC < 0 ? 'neg' : ''),
@@ -61,6 +65,7 @@ export async function renderDashboard(root) {
   // ----- more graphs (folded) -----
   const shortDay = (ymd) => { const [y, m, dd] = ymd.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString(T.locale, { month: 'short', day: 'numeric' }); };
   const series = salesSeries({ sales, refunds, from, to });
+  const hours = hourSeries({ sales, refunds });
   const every = Math.max(1, Math.ceil(series.points.length / 6)); // about 6 labels under the bars
   const trendPoints = series.points.map((p, i) => {
     let label = ''; let full = '';
@@ -73,6 +78,7 @@ export async function renderDashboard(root) {
   const trendTitle = { hour: T.dash.chartHour, day: T.dash.chartDay, week: T.dash.chartWeek, month: T.dash.chartMonth }[series.kind];
   const graphs = badRange ? null : h('div', { class: 'charts' },
     columnChart({ title: trendTitle, points: trendPoints, id: 'chart-trend' }),
+    series.kind === 'hour' ? null : columnChart({ title: T.cmp.chartHours, id: 'chart-hours', points: hours.points.map((p, i) => ({ key: p.key, value: p.value, full: T.dash.chartHourLabel(p.key), label: i % 3 === 0 ? String(p.key % 12 || 12) + (p.key < 12 ? 'a' : 'p') : '' })) }),
     barList({ title: T.dash.chartTop, id: 'chart-top', rows: topFoods(st.rows).map((r) => ({ key: r.id, label: r.name, value: r.qty, valueText: T.dash.chartTopUnit(r.qty), note: fmt(r.salesC) })) }),
     barList({ title: T.dash.chartExp, id: 'chart-exp', tone: 'orange', rows: expensesByCategory(expenses).map((e) => ({ key: e.category, label: T.exp.cats[e.category] || e.category, value: e.amountC, valueText: fmt(e.amountC) })) }));
 
@@ -89,6 +95,37 @@ export async function renderDashboard(root) {
       h('span', { class: 'hl-name' }, m.name), foodState(m) === 'out' ? h('span', { class: 'tag out' }, T.dash.stockOut) : h('span', { class: 'tag low' }, T.dash.stockLow(m.stock))))),
     lowFoods.length > 5 ? h('small', { class: 'muted' }, T.dash.lowMore(lowFoods.length - 5)) : null) : null;
   const highlights = bestCard || lowCard ? h('div', { class: 'hl-grid' }, bestCard, lowCard) : null;
+
+  // ----- busiest hour (from the sales already loaded: nothing more to read) -----
+  const peak = badRange ? null : peakHour(hours);
+  const peakCard = peak ? h('div', { class: 'card cmp-card peak-card', id: 'peak-card' },
+    h('span', { class: 'cmp-ic' }, icon('clock', 24)),
+    h('div', { class: 'cmp-body' }, h('small', { class: 'muted' }, T.cmp.peakTitle), h('strong', { class: 'cmp-big' }, T.cmp.hourRange(peak.hour))),
+    h('span', { class: 'cmp-side muted num' }, T.cmp.peakOrders(peak.count))) : null;
+
+  // ----- compared with before (the chip under the big Benta number) -----
+  const cmpPlan = badRange ? null : comparePeriod({ period: rng.period, from, to, today, nowTime: localParts(Date.now()).time });
+  async function fillCompare() {
+    if (!cmpPlan) return;
+    const [ps, pr] = await Promise.all([getSales(cmpPlan.from, cmpPlan.to), getRefunds(cmpPlan.from, cmpPlan.to)]);
+    if (!cmpSlot.isConnected) return; // the person already moved on to another screen or period
+    const cut = cmpPlan.cutoff;
+    const pst = computeStats({ sales: cut ? ps.filter((x) => String(x.time) <= cut) : ps, refunds: cut ? pr.filter((x) => String(x.time) <= cut) : pr });
+    const pct = pctChange(st.salesC, pst.salesC);
+    const tone = pct == null ? 'same' : pct > 0 ? 'up' : pct < 0 ? 'down' : 'same';
+    const mon = (ymd) => { const [yy, mm] = ymd.split('-').map(Number); return new Date(yy, mm - 1, 1).toLocaleDateString(T.locale, { month: 'long', year: 'numeric' }); };
+    const sd = (ymd) => { const [yy, mm, dd] = ymd.split('-').map(Number); return new Date(yy, mm - 1, dd).toLocaleDateString(T.locale, { month: 'short', day: 'numeric' }); };
+    const what = cmpPlan.kind === 'yesterday' ? (cut ? T.cmp.yestSame : T.cmp.yest)
+      : cmpPlan.kind === 'day' ? niceDate(cmpPlan.from)
+      : cmpPlan.kind === 'month' ? (cmpPlan.partial ? sd(cmpPlan.from) + '–' + Number(cmpPlan.to.slice(8)) : mon(cmpPlan.from))
+      : cmpPlan.kind === 'year' ? cmpPlan.from.slice(0, 4) + (cmpPlan.partial ? ' · ' + T.cmp.upTo(sd(cmpPlan.to)) : '')
+      : sd(cmpPlan.from) + ' – ' + sd(cmpPlan.to);
+    cmpSlot.replaceChildren(h('div', { class: 'cmp-chip cmp-' + tone, id: 'compare-card', 'data-tone': tone },
+      h('span', { class: 'cmp-arrow' }, icon(tone === 'up' ? 'trend' : tone === 'down' ? 'trenddown' : 'flat', 18)),
+      h('strong', { class: 'num', id: 'cmp-pct' }, pct == null ? '—' : (pct > 0 ? '+' : '') + pct + '%'),
+      h('span', { class: 'cmp-what muted' }, what),
+      h('span', { class: 'cmp-prev num', id: 'cmp-prev' }, pst.salesC > 0 ? fmt(pst.salesC) : T.cmp.noBase)));
+  }
 
   // ----- Delivery: what each app (GrabFood ...) sold, what it kept, and what the shop really gets -----
   const delivCard = badRange || !st.delivery.length ? null : h('div', { class: 'card deliv-card', id: 'delivery-card' },
@@ -160,10 +197,11 @@ export async function renderDashboard(root) {
     h('div', { class: 'row between period-row' },
       h('p', { class: 'period-label', role: 'status', 'aria-label': T.dash.periodLabel }, h('strong', null, when)),
       h('button', { class: 'pbtn', type: 'button', id: 'print-summary', title: T.print.printSummary, 'aria-label': T.print.printSummary, onclick: () => safePrint((cfg) => summaryNode({ st, owedC: all.total, label: when }, cfg)) }, icon('print', 22))),
-    cards, highlights, delivCard, cashierCard, compare, ...notes,
+    cards, peakCard, highlights, delivCard, cashierCard, compare, ...notes,
     h('div', { class: 'folds' },
       graphs ? fold('graphs', T.dash.graphsTitle, '', graphs) : null,
       fold('more', T.dash.moreTitle, '', more),
       fold('foods', T.dash.perFood, '', table)),
     exportCard));
+  fillCompare().catch(() => { /* only a nice-to-have */ });
 }

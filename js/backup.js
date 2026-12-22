@@ -3,14 +3,14 @@
 
 import { cleanDelivery, cleanParts, cleanCashiers, cleanCashier, cleanServiceBp } from './sales.js';
 
-export const APP_VERSION = '3.15.3';
+export const APP_VERSION = '3.16.0';
 export const BACKUP_APP = 'pares-payatas-pos';
 const OLD_APPS = ['grace-paresan-pos', 'marisa-paresan-pos']; // earlier names of this app: still restorable
 export const BACKUP_FORMAT = 1;
 export const BACKUP_DAYS = 1; // remind every day: sales live only on this device
 export const DATA_STORES = ['sales', 'menu', 'expenses', 'customers', 'payments', 'refunds', 'orders', 'cash'];
 export const SAVED_META = ['saleCounter', 'ticketCounter', 'print', 'qr', 'useTables', 'delivery', 'cashiers', 'cashier', 'service']; // the only meta rows that travel in a backup
-const MAX_BYTES = 40 * 1024 * 1024;
+const MAX_BYTES = 250 * 1024 * 1024; // 2 years of a busy shop is about 30 MB; this only stops a wrong file, never a real backup
 
 export function makeBackup({ stores, meta, version, now = Date.now() }) {
   return { app: BACKUP_APP, format: BACKUP_FORMAT, appVersion: version, exportedAt: now, stores, meta };

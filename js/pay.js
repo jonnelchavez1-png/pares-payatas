@@ -51,7 +51,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       if (known && known.phone && !phone) { phone = known.phone; phoneInput.value = phone; }
       paint();
     } });
-  const phoneInput = h('input', { id: 'cust-phone', class: 'text-input', type: 'tel', inputmode: 'tel', maxlength: '20', autocomplete: 'off',
+  const phoneInput = h('input', { id: 'cust-phone', class: 'text-input', type: 'tel', inputmode: 'tel', maxlength: '20', autocomplete: 'off', placeholder: T.pay.phonePh, 'aria-label': T.pay.phoneLabel,
     oninput: (e) => { phone = e.target.value; } });
   const utangBox = h('div', { class: 'utang-box stack', hidden: true },
     h('div', { class: 'field' }, h('label', { for: 'cust-name', class: 'label' }, T.pay.nameLabel), nameInput,

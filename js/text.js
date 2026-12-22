@@ -186,7 +186,8 @@ export const FIL = {
     confirm: 'CONFIRM PAYMENT',
     saveUtang: 'CONFIRM UTANG',
     nameLabel: 'Pangalan ng may utang',
-    namePlaceholder: 'Halimbawa: Aling Nena',
+    namePlaceholder: 'Pangalan',
+    phonePh: 'Telepono',
     phoneLabel: 'Numero ng telepono (hindi kailangan)',
     coversAll: 'Sapat na ang pera para sa buong halaga. Piliin ang "Bayad".',
     needName: (paid, owed) => `Bayad ngayon ${paid}. Utang ${owed}. Ilagay ang pangalan ng may utang.`,
@@ -263,6 +264,7 @@ export const FIL = {
   },
 
   records: {
+    more: 'Dagdag pa',
     cards: { sales: 'Benta', income: 'Natanggap na Pera', owed: 'Utang Ngayon' },
     methodLabel: 'Paraan ng bayad',
     method: { cash: 'Cash', qr: 'Online', other: 'Unclassified / Legacy' },
@@ -779,7 +781,7 @@ export const FIL = {
   disc: {
     label: 'Diskwento', none: 'Wala', senior: 'Senior', pwd: 'PWD',
     line: (t, m, v) => t === 'promo' ? `Promo (${m === 'flat' ? '₱' + (v % 100 ? (v / 100).toFixed(2) : v / 100) : v / 100 + '%'})` : `Diskwento ${t === 'pwd' ? 'PWD' : 'Senior'} (20%)`, pays: 'Babayaran', subtotal: 'Subtotal',
-    baseLabel: 'Halaga ng order ng Senior/PWD', basePh: 'Buong order (blangko)', idLabel: 'ID no. o pangalan (puwede wala)', idPh: 'ID no. o pangalan', idShort: (id) => `ID: ${id}`,
+    baseLabel: 'Halaga ng order ng Senior/PWD', basePh: 'Bahagi ₱', idLabel: 'ID no. o pangalan (puwede wala)', idPh: 'ID no.', idShort: (id) => `ID: ${id}`,
     promo: 'Promo', promoPct: '%', promoFlat: '₱', promoValLabel: 'Laki ng diskwento sa buong order', promoPhPct: 'hal. 10', promoPhFlat: 'hal. 50',
     promoIdLabel: 'Pangalan ng promo o voucher code (puwede wala)', promoIdPh: 'hal. PASKO10', promoNeed: 'Ilagay ang diskwento para magamit ito.',
     given: 'Diskwento (Senior/PWD/Promo)', givenHint: (n) => `${n} benta. Bawas na ito sa Benta.`,
@@ -810,6 +812,16 @@ export const FIL = {
       title: 'Service charge', text: 'Kapag naglagay ka ng %, may pindutang Service sa Bayad na isang tap lang. Ang service charge at tip ay hindi benta at hindi kita ng tindahan; para ito sa crew.',
       label: 'Service charge (%)', ph: '0 = wala', save: 'I-save', saved: 'Na-save ang service charge.', off: 'Wala nang service charge.', bad: 'Ilagay ang 0 hanggang 30.',
     },
+  },
+  cmp: {
+    yest: 'Kahapon', yestSame: 'Kahapon (ganitong oras)',
+    upTo: (d) => `hanggang ${d}`,
+    noBase: 'Walang benta noon',
+    peakTitle: 'Pinaka-abalang oras',
+    peakOrders: (n) => `${n} order`,
+    hourRange: (h) => { const e = (h + 1) % 24; const f = (x) => x % 12 || 12; const sS = h < 12 ? 'AM' : 'PM'; const eS = e < 12 ? 'AM' : 'PM'; return sS === eS ? `${f(h)}–${f(e)} ${eS}` : `${f(h)} ${sS}–${f(e)} ${eS}`; },
+    chartHours: 'Benta kada oras (lahat ng araw)',
+    up: 'Mas mataas', down: 'Mas mababa', same: 'Pareho',
   },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',

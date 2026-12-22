@@ -286,6 +286,7 @@ textarea.text-input.msg { min-height: 140px; resize: vertical; line-height: 1.4;
 .summary-total { font-size: 1.75rem; font-weight: 800; color: var(--abyss); }
 .sale-list, .menu-list, .exp-list, .debt-list { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .sale-list:empty, .menu-list:empty, .exp-list:empty, .debt-list:empty { display: none; }
+.sale-wrap { display: flex; flex-direction: column; gap: 12px; }
 .sale-row { display: flex; align-items: center; gap: var(--s3); width: 100%; text-align: left; padding: var(--s3) var(--s4); min-height: 64px; background: var(--paper); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
 .sale-row:last-child, .menu-row:last-child, .exp-row:last-child, .debt-row:last-child { border-bottom: 0; }
 .sale-row:active, .exp-row:active { background: var(--foam); }
@@ -1647,7 +1648,8 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 /* ================= SETTINGS: SECTIONS ================= */
 .set-sec .acc-sum { min-height: 60px; }
 .set-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--brand-soft, #f7efe6); color: var(--brand, #352116); }
-.set-sec .acc-right { font-size: .875rem; font-weight: 600; max-width: 45%; }
+.set-sec .acc-right { font-size: .875rem; font-weight: 600; max-width: 40%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.set-sec .acc-title { min-width: 0; flex: 1 1 0; }
 .set-sec .acc-body { padding-top: 4px; }
 .set-sec .acc-body > .stack > * + *, .set-sec .acc-body > * + * { margin-top: var(--s3); }
 
@@ -1754,7 +1756,8 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .pay-head .due { margin: 0; }
 .pay-head .due strong { font-size: 2rem; line-height: 1; }
 .checkout .order-type { display: flex; gap: 8px; align-items: center; margin: 0 0 8px; }
-.checkout .order-type .seg { flex: 1 1 auto; margin: 0; }
+.checkout .order-type .seg { flex: 1 1 0; min-width: 0; margin: 0; }
+@media (max-width: 400px) { .checkout .order-type { gap: 6px; } .checkout .order-type .pbtn { width: 40px; height: 40px; } .checkout .order-type .seg-btn { padding-inline: 4px; } .ico-seg .seg-btn .lbl { font-size: .8125rem; } }
 .checkout .tag-wrap { margin: 0 0 8px; }
 .checkout .tag-wrap[hidden], .checkout .disc-row[hidden] { display: none; }
 .checkout .disc-row { margin: 0 0 8px; }
@@ -1778,6 +1781,15 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .checkout .disc-box .stack, .checkout .disc-box { --stack-gap: 8px; }
 .checkout .promo-line { grid-template-columns: auto minmax(0, 1fr); }
 .checkout .disc-sum { padding: 0; }
+.checkout .utang-box { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+.checkout .utang-box .field { margin: 0; min-width: 0; }
+/* Senior/PWD: the order-part box and the ID box sit side by side, so the keypad is not pushed down */
+.checkout .disc-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+.checkout .disc-box > .disc-sum, .checkout .disc-box > #promo-field { grid-column: 1 / -1; }
+.checkout .disc-box .field { margin: 0; min-width: 0; }
+.checkout .disc-box .text-input { min-height: 42px; padding-block: 6px; }
+.checkout .disc-box .disc-sum .kv { font-size: .875rem; color: var(--ink-soft); }
+.checkout .disc-box .disc-sum:empty { display: none; }
 
 /* ===== Buod: numbers first, small print out of the way ===== */
 .period-row { align-items: center; margin: 4px 0 8px; }
@@ -1850,3 +1862,22 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .checkout .cash-amt { font-size: 1.75rem; padding: 8px 14px; min-height: 52px; }
 .tip-row { margin: 0 0 8px; gap: 8px; }
 .checkout .keypad { width: min(100%, 300px); justify-content: stretch; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ===== Kumpara sa dati (a small chip under the big Benta number) / pinaka-abalang oras ===== */
+.cmp-slot:empty { display: none; }
+.kgrid .kcard.hero .cmp-slot { flex: 1 1 100%; margin-top: 4px; }
+.cmp-chip { display: flex; align-items: center; gap: 6px; font-size: .875rem; color: var(--ink-soft); }
+.cmp-chip strong { font-size: 1rem; font-weight: 800; }
+.cmp-arrow, .cmp-chip strong, .cmp-prev { flex: 0 0 auto; }
+.cmp-arrow { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 9px; background: var(--foam); }
+.cmp-prev { margin-left: auto; font-weight: 700; color: var(--ink); }
+.cmp-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-up { color: var(--good); } .cmp-up .cmp-arrow { background: var(--good-bg); }
+.cmp-down { color: var(--bad); } .cmp-down .cmp-arrow { background: var(--bad-bg); }
+.cmp-up .cmp-what, .cmp-down .cmp-what { color: var(--ink-soft); }
+.cmp-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.cmp-ic { display: grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; background: var(--foam); color: var(--ink-soft); }
+.cmp-body { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.cmp-big { font-size: 1.375rem; line-height: 1.15; font-weight: 800; color: var(--ink); }
+.cmp-side { flex: 0 0 auto; font-weight: 700; font-size: 1rem; text-align: right; }
+.peak-card .cmp-ic { background: var(--brand-soft); color: var(--warn); }

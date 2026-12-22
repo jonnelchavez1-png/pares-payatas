@@ -114,7 +114,8 @@ export const EN = {
     confirm: 'CONFIRM PAYMENT',
     saveUtang: 'CONFIRM UNPAID',
     nameLabel: 'Name of the person who owes',
-    namePlaceholder: 'Example: Aling Nena',
+    namePlaceholder: 'Name',
+    phonePh: 'Phone',
     phoneLabel: 'Phone number (optional)',
     coversAll: 'The cash covers the whole amount. Choose "Cash".',
     needName: (paid, owed) => `Paid now ${paid}. Unpaid ${owed}. Enter the name of the person who owes.`,
@@ -190,6 +191,7 @@ export const EN = {
   },
 
   records: {
+    more: 'Show more',
     cards: { sales: 'Sales', income: 'Money Received', owed: 'Owed Now' },
     methodLabel: 'Payment method',
     method: { cash: 'Cash', qr: 'Online', other: 'Unclassified / Legacy' },
@@ -709,7 +711,7 @@ export const EN = {
   disc: {
     label: 'Discount', none: 'None', senior: 'Senior', pwd: 'PWD',
     line: (t, m, v) => t === 'promo' ? `Promo (${m === 'flat' ? '₱' + (v % 100 ? (v / 100).toFixed(2) : v / 100) : v / 100 + '%'})` : `${t === 'pwd' ? 'PWD' : 'Senior'} discount (20%)`, pays: 'To pay', subtotal: 'Subtotal',
-    baseLabel: 'Senior/PWD part of the order', basePh: 'Whole order (blank)', idLabel: 'ID no. or name (optional)', idPh: 'ID no. or name', idShort: (id) => `ID: ${id}`,
+    baseLabel: 'Senior/PWD part of the order', basePh: 'Part ₱', idLabel: 'ID no. or name (optional)', idPh: 'ID no.', idShort: (id) => `ID: ${id}`,
     promo: 'Promo', promoPct: '%', promoFlat: '₱', promoValLabel: 'Discount on the whole order', promoPhPct: 'e.g. 10', promoPhFlat: 'e.g. 50',
     promoIdLabel: 'Promo name or voucher code (optional)', promoIdPh: 'e.g. XMAS10', promoNeed: 'Enter the discount to use it.',
     given: 'Discounts (Senior/PWD/Promo)', givenHint: (n) => `${n} sale(s). Already taken off Sales.`,
@@ -740,6 +742,16 @@ export const EN = {
       title: 'Service charge', text: 'Enter a % and Payment gets a one-tap Service button. Service charge and tips are not sales and not shop income; they are for the crew.',
       label: 'Service charge (%)', ph: '0 = none', save: 'Save', saved: 'Service charge saved.', off: 'Service charge is off.', bad: 'Enter 0 to 30.',
     },
+  },
+  cmp: {
+    yest: 'Yesterday', yestSame: 'Yesterday (this time)',
+    upTo: (d) => `up to ${d}`,
+    noBase: 'No sales then',
+    peakTitle: 'Busiest hour',
+    peakOrders: (n) => `${n} orders`,
+    hourRange: (h) => { const e = (h + 1) % 24; const f = (x) => x % 12 || 12; const sS = h < 12 ? 'AM' : 'PM'; const eS = e < 12 ? 'AM' : 'PM'; return sS === eS ? `${f(h)}–${f(e)} ${eS}` : `${f(h)} ${sS}–${f(e)} ${eS}`; },
+    chartHours: 'Sales by hour (all days)',
+    up: 'Higher', down: 'Lower', same: 'Same',
   },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',

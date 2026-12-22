@@ -139,16 +139,7 @@ export function salesSeries({ sales = [], refunds = [], from, to }) {
   const live = sales.filter((s) => s.status === 'ok');
   const rets = refunds.filter((r) => r.kind === 'return');
   const hourOf = (t) => Math.min(23, Math.max(0, parseInt(String(t || '12:00').slice(0, 2), 10) || 0));
-  if (from === to) {
-    const vals = new Array(24).fill(0);
-    for (const s of live) vals[hourOf(s.time)] += s.totalC;
-    for (const r of rets) vals[hourOf(r.time)] -= r.valueC;
-    let lo = 6; let hi = 21; // the usual shop hours; widen if something was sold outside them
-    vals.forEach((v, i) => { if (v !== 0) { lo = Math.min(lo, i); hi = Math.max(hi, i); } });
-    const points = [];
-    for (let i = lo; i <= hi; i++) points.push({ key: i, value: vals[i] });
-    return { kind: 'hour', points };
-  }
+  if (from === to) return { kind: 'hour', points: hourSeries({ sales, refunds }).points.map(({ key, value }) => ({ key, value })) };
   const days = dayDiff(from, to) + 1;
   const kind = days <= 31 ? 'day' : days <= 200 ? 'week' : 'month';
   const bucket = (ymd) => (kind === 'day' ? ymd : kind === 'week' ? weekRange(ymd).from : ymd.slice(0, 7));
@@ -163,6 +154,29 @@ export function salesSeries({ sales = [], refunds = [], from, to }) {
   for (const s of live) { const k = bucket(s.date); if (map.has(k)) map.set(k, map.get(k) + s.totalC); }
   for (const r of rets) { const k = bucket(r.date); if (map.has(k)) map.set(k, map.get(k) - r.valueC); }
   return { kind, points: [...map].map(([key, value]) => ({ key, value })) };
+}
+
+// Benta (after refunds) and number of orders for each hour of the day, added up over every day given.
+// points = the hours from the usual shop hours (6 AM to 9 PM), widened if something was sold outside them.
+export function hourSeries({ sales = [], refunds = [] }) {
+  const hourOf = (t) => Math.min(23, Math.max(0, parseInt(String(t || '12:00').slice(0, 2), 10) || 0));
+  const vals = new Array(24).fill(0); const counts = new Array(24).fill(0);
+  for (const s of sales) if (s.status === 'ok') { const h = hourOf(s.time); vals[h] += s.totalC; counts[h] += 1; }
+  for (const r of refunds) if (r.kind === 'return') vals[hourOf(r.time)] -= r.valueC;
+  let lo = 6; let hi = 21;
+  vals.forEach((v, i) => { if (v !== 0 || counts[i]) { lo = Math.min(lo, i); hi = Math.max(hi, i); } });
+  const points = [];
+  for (let i = lo; i <= hi; i++) points.push({ key: i, value: vals[i], count: counts[i] });
+  return { points, vals, counts };
+}
+
+// The busiest hour by number of orders (a tie goes to the bigger sales). null when there are too few sales to say.
+export function peakHour(series, minOrders = 10) {
+  const total = series.counts.reduce((a, b) => a + b, 0);
+  if (total < minOrders) return null;
+  let best = -1;
+  series.counts.forEach((c, i) => { if (c > 0 && (best < 0 || c > series.counts[best] || (c === series.counts[best] && series.vals[i] > series.vals[best]))) best = i; });
+  return best < 0 ? null : { hour: best, count: series.counts[best], salesC: series.vals[best] };
 }
 
 // The foods sold most (by number of orders), at most n.

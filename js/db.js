@@ -590,6 +590,19 @@ export function getSales(from, to) {
   });
 }
 
+// The first (oldest) sale or expense date, without reading every sale. null when there is none.
+export function firstDate() {
+  return run(['sales', 'expenses'], 'readonly', async (t) => {
+    const first = (name) => new Promise((res, rej) => {
+      const r = t.objectStore(name).index('date').openKeyCursor(null, 'next');
+      r.onsuccess = () => res(r.result ? r.result.key : null);
+      r.onerror = () => rej(r.error);
+    });
+    const dates = (await Promise.all([first('sales'), first('expenses')])).filter(Boolean).sort();
+    return dates[0] || null;
+  });
+}
+
 export function countSales() {
   return run(['sales'], 'readonly', (t) => rq(t.objectStore('sales').count()));
 }
@@ -870,13 +883,13 @@ export function importAll({ stores, meta }) {
       await rq(store.clear());
       for (const row of stores[n]) {
         const clean = n === 'menu' ? { ...upgradeMenuItem(row), photo: cleanPhoto(row.photo) } : n === 'sales' ? upgradeSale(row) : row;
-        await rq(store.put(clean));
+        store.put(clean); // queued, not awaited one by one (60,000 sales restore in seconds); a failed put aborts the whole transaction
       }
     }
     const m = t.objectStore('meta');
     for (const k of SAVED_META) { await rq(m.delete(k)); if (k in meta) await rq(m.put({ key: k, value: meta[k] })); }
     // the sale counter must never be behind the biggest sale number
-    const top = Math.max(0, ...stores.sales.map((r) => r.no));
+    const top = stores.sales.reduce((m, r) => Math.max(m, r.no), 0); // not Math.max(...all): too many sales would overflow the call stack
     const c = await rq(m.get('saleCounter'));
     if (!c || c.value < top) await rq(m.put({ key: 'saleCounter', value: top }));
     await rq(m.put({ key: 'lastBackup', value: Date.now() }));

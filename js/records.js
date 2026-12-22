@@ -57,7 +57,8 @@ export async function renderRecords(root) {
   const chips = h('div', { class: 'filters', role: 'group', 'aria-label': R.statusLabel },
     chip('all', R.status.all, 0), chip('unpaid', R.status.unpaid, counts.unpaid), chip('refund', R.status.refund, counts.refund), chip('void', R.status.void, counts.void));
 
-  const rows = sales.map((s) => {
+  const PAGE = 100; // a year of sales is thousands of rows: show 100 at a time so the phone stays fast
+  const rowOf = (s) => {
     const sst = saleState(s);
     const when = (status === 'unpaid' || rng.from !== rng.to ? niceDate(s.date) + ' · ' : '') + niceTime(s.time);
     return h('button', { class: 'sale-row' + (sst === 'cancelled' ? ' cancelled' : ''), type: 'button', 'data-no': s.no, onclick: () => showSale(s, refresh) },
@@ -70,7 +71,18 @@ export async function renderRecords(root) {
         s.orderType === 'deliv' ? h('span', { class: 'tag qr' }, s.platform || T.order.deliv) : s.method === 'qr' ? h('span', { class: 'tag qr' }, R.tagQr) : null,
         s.returnedC > 0 ? h('span', { class: 'tag refunded' }, R.refunded(fmt(s.returnedC))) : null,
         sst === 'partial' || sst === 'unpaid' ? h('span', { class: 'tag ' + sst }, R.state[sst] + ' ' + fmt(s.balanceC)) : null));
-  });
+  };
+  const list = h('div', { class: 'sale-list' });
+  let shownN = 0;
+  const moreBtn = h('button', { class: 'btn secondary wide', type: 'button', id: 'more-rows', onclick: () => showMore() }, icon('plus', 20), h('span', null, R.more));
+  function showMore() {
+    const next = sales.slice(shownN, shownN + PAGE);
+    list.append(...next.map(rowOf));
+    shownN += next.length;
+    moreBtn.hidden = shownN >= sales.length;
+    moreBtn.lastChild.textContent = R.more + ' (' + (sales.length - shownN) + ')';
+  }
+  showMore();
 
   async function download() {
     if (!sales.length) { toast(R.nothingToDownload, 'bad'); return; }
@@ -101,7 +113,7 @@ export async function renderRecords(root) {
         h('button', { class: 'pbtn', type: 'button', id: 'csv-sales', title: R.download.replace(/^⬇\s*/, ''), 'aria-label': R.download.replace(/^⬇\s*/, ''), onclick: download }, icon('download', 22)),
         refunds.length ? h('button', { class: 'pbtn', type: 'button', id: 'csv-refunds', title: T.dash.csvRefunds.replace(/^⬇\s*/, ''), 'aria-label': T.dash.csvRefunds.replace(/^⬇\s*/, ''), onclick: downloadRefunds }, icon('receipt', 22)) : null)),
     sales.length
-      ? h('div', { class: 'sale-list' }, rows)
+      ? h('div', { class: 'sale-wrap' }, list, moreBtn)
       : h('p', { class: 'empty-state' }, filtered ? R.noneFilter : R.none)));
 }
 
