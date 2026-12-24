@@ -758,6 +758,15 @@ export const EN = {
     clearOrder: 'Clear the order', backupNow: 'Back up now', filter: 'Filter the list', printOwed: 'Print the list', csvOwed: 'Download who owes', csvPays: 'Download payments',
   },
   lastSale: { label: (no, amt) => `Last sale #${no} · ${amt}`, fix: 'Fix', hide: 'Hide' },
+  terms: {
+    title: 'Limit and promise date', limit: 'Utang limit ₱ (optional)', promise: 'Promised to pay on', save: 'Save', saved: 'Saved.', bad: 'Check the amount.',
+    now: (l, p) => [l ? `Limit ${l}` : '', p ? `Promised ${p}` : ''].filter(Boolean).join(' · '),
+    over: (name, total, limit) => `${name} would pass the limit: ${total} owed (limit ${limit}).`,
+    overPin: "Owner's PIN to allow going over the limit.",
+    late: 'Past promise date', old: 'Over 30 days', good: 'Pays well',
+  },
+  tender: { change: 'Change: Cash / QR', toQr: 'Change this to QR / Online?', toCash: 'Change this to Cash?', yes: 'Yes, change it', done: 'Payment method changed.', fail: 'This sale can no longer be changed.' },
+  sharer: { button: 'Share', receipt: 'Share receipt', copied: 'Receipt copied. Paste it in a message.', fail: 'Could not share the receipt.' },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',

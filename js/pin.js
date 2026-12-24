@@ -112,6 +112,7 @@ export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint, en
     const msg = h('div', { class: 'pin-msg', role: 'status' });
     const paint = () => dots.replaceChildren(...[0, 1, 2, 3].map((i) => h('span', { class: 'pin-dot' + (i < digits.length ? ' on' : '') })));
     const press = async (k) => {
+      if (!box.isConnected) { detach(); return; } // the pop-up is gone: stop listening to the keyboard
       if (busy) return;
       if (k === 'back') digits = digits.slice(0, -1); else if (digits.length < 4) digits += k;
       paint();

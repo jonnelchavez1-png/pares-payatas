@@ -92,6 +92,24 @@ export function receiptNode(sale, cfg) {
     foot(cfg));
 }
 
+// The same receipt as plain text, for Messenger, SMS and other apps.
+export function receiptText(sale, cfg) {
+  return [...receiptNode(sale, cfg).children].map((el) => (el.classList.contains('rc-hr') ? '--------------------'
+    : el.children.length ? [...el.children].map((c) => c.textContent).join('  ') : el.textContent)).filter(Boolean).join('\n');
+}
+
+export async function shareReceipt(no) {
+  try {
+    const [sale, cfg] = await Promise.all([getSale(no), getPrintCfg()]);
+    const text = receiptText(sale, cfg);
+    if (navigator.share) {
+      try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    await navigator.clipboard.writeText(text);
+    toast(T.sharer.copied, 'ok');
+  } catch { toast(T.sharer.fail, 'bad'); }
+}
+
 // st = result of computeStats; owedC = everything still owed; label = the period in words
 export function summaryNode({ st, owedC, label }, cfg) {
   const C = T.dash.cards;

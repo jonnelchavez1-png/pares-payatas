@@ -4,7 +4,9 @@ import { h, toast, openSheet, closeTopSheet, menuButton } from './ui.js';
 import { fmt, toCentavos, plain } from './money.js';
 import { icon } from './icons.js';
 import { keypadEl, nextAmount, attachKeyboard } from './keypad.js';
-import { cleanName, customerKey, commissionC, discountC, promoC, pctToBp, serviceC } from './sales.js';
+import { cleanName, customerKey, commissionC, discountC, promoC, pctToBp, serviceC, overLimitC } from './sales.js';
+import { getUnpaidSales } from './db.js';
+import { requirePin } from './pin.js';
 import { T } from './text.js';
 import { serviceBp } from './sellnav.js';
 
@@ -38,6 +40,10 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
   const cashC = () => toCentavos(cash) || 0;
 
   const cashEl = h('div', { class: 'cash-amt num', 'aria-live': 'polite' });
+  const owedBy = new Map(); // what each person still owes, to check the limit
+  getUnpaidSales().then((rows) => { for (const s of rows) if (s.status === 'ok' && s.ckey) owedBy.set(s.ckey, (owedBy.get(s.ckey) || 0) + s.balanceC); paint(); }).catch(() => {});
+  const limitEl = h('div', { class: 'change short', id: 'limit-warn', role: 'alert', hidden: true });
+  let overBy = 0;
   const changeEl = h('div', { class: 'change', role: 'status' });
   const confirmBtn = h('button', { class: 'btn big wide', type: 'button', onclick: go });
   const setConfirm = (text) => confirmBtn.replaceChildren(icon('check', 22), h('span', null, text));
@@ -274,6 +280,13 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       else if (!who) { changeEl.className = 'change credit'; changeEl.textContent = T.pay.needName(fmt(c), fmt(totalC - c)); ready = false; }
       else { changeEl.className = 'change credit'; changeEl.textContent = T.pay.summary(fmt(c), fmt(totalC - c), who); ready = true; }
     }
+    const key = utang && who && !isDeliv() && !byQr ? customerKey(who) : null;
+    const known = key ? customers.find((x) => x.ckey === key) : null;
+    const owedNow = key ? owedBy.get(key) || 0 : 0;
+    overBy = known ? overLimitC({ limitC: known.limitC, owedC: owedNow, addC: totalC - c }) : 0;
+    limitEl.hidden = !overBy;
+    changeEl.hidden = !!overBy; // the warning already says what will be owed
+    if (overBy) limitEl.replaceChildren(icon('alert', 20), h('span', null, T.terms.over(known.name, fmt(owedNow + totalC - c), fmt(known.limitC))));
     confirmBtn.disabled = busy || !ready;
   }
 
@@ -291,6 +304,8 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
 
   async function go() {
     if (busy || confirmBtn.disabled || (!isDeliv() && byQr && sample)) return;
+    if (overBy && !await requirePin({ enterHint: T.terms.overPin })) return;
+    if (busy) return;
     busy = true;
     paint();
     try {
@@ -312,7 +327,9 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     }
   }
 
-  const detach = attachKeyboard(press, { onEnter: go, onEscape: () => { if (!busy) closeTopSheet(); } });
+  // keys typed into a pop-up above this one (the owner's PIN) are not money
+  const onTop = () => [...document.querySelectorAll('.sheet-back')].pop() === sheet.parentElement;
+  const detach = attachKeyboard((k) => { if (onTop()) press(k); }, { onEnter: () => { if (onTop()) go(); }, onEscape: () => { if (!busy && onTop()) closeTopSheet(); } });
 
   // put another window in this same pop-up (the "sale saved" window) and stop listening to the keyboard
   function show(node) { detach(); sheet.replaceChildren(node); sheet.scrollTop = 0; sheet.focus(); }
@@ -339,6 +356,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
         keys),
       h('div', { class: 'pay-end' },
         changeEl,
+        limitEl,
         confirmBtn)),
     { label: T.pay.title, onClose: detach, wide: true });
 

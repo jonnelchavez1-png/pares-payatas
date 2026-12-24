@@ -118,6 +118,18 @@ export function groupUnpaid(sales, customers = []) {
   return { groups, total, count };
 }
 
+// 'late' = past the promised date, 'old' = owing over 30 days, 'good' = has paid before and is neither, '' = new.
+export function payerState({ oldest, promise, paidBefore, today }) {
+  if (promise && promise < today) return 'late';
+  if (oldest && daysOld(oldest, today) > 30) return 'old';
+  return paidBefore ? 'good' : '';
+}
+
+// Centavos by which owing this much more would pass the person's limit (0 = within it, or no limit).
+export function overLimitC({ limitC, owedC, addC }) {
+  return limitC > 0 && addC > 0 ? Math.max(0, owedC + addC - limitC) : 0;
+}
+
 export function sortGroups(groups, how) {
   const list = [...groups];
   if (how === 'oldest') list.sort((a, b) => (a.oldest < b.oldest ? -1 : a.oldest > b.oldest ? 1 : b.total - a.total));

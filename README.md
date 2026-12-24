@@ -101,6 +101,14 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.19.0
+
+- Utang: limit bawat tao at petsa ng pangako (Reports > Utang > pangalan). Kapag lampas sa limit, may babala sa Bayad at kailangan ang PIN ng may-ari.
+- Utang: may markang "Lampas sa pangako", "Mahigit 30 araw", o "Maayos magbayad".
+- Resibo: puwedeng i-share bilang text (Messenger, SMS).
+- Maling Cash o QR: mapapalitan sa loob ng araw, may PIN.
+- Naayos: ang mga PIN pop-up ay hindi na nakikinig sa keyboard pagkasara.
+
 ## 3.18.0
 
 - Seguridad: ang pag-sign in ay hindi na nagbubukas ng refund, void, presyo, at Settings. Hihingin ulit ang PIN, at naka-lock na ulit pagbalik sa Benta.

@@ -3,9 +3,10 @@ import { h, openSheet, closeTopSheet, toast, menuButton } from './ui.js';
 import { icon } from './icons.js';
 import { reportSwitch } from './reportnav.js';
 import { safePrint, owedNode, statementNode } from './print.js';
-import { fmt, plain } from './money.js';
-import { getUnpaidSales, getCustomers, getPayments, localParts } from './db.js';
-import { groupUnpaid, sortGroups, daysOld, reminderText } from './sales.js';
+import { fmt, plain, toCentavos } from './money.js';
+import { getUnpaidSales, getCustomers, getPayments, localParts, setCustomerTerms } from './db.js';
+import { groupUnpaid, sortGroups, daysOld, reminderText, payerState } from './sales.js';
+import { requirePin } from './pin.js';
 import { openReceive } from './receive.js';
 import { paymentsToCsv, downloadText, safeCell } from './csv.js';
 import { niceDate, niceTime } from './dates.js';
@@ -17,8 +18,15 @@ let sort = 'biggest';
 export async function renderUtang(root) {
   const refresh = () => { if (root.isConnected) renderUtang(root); };
   const today = localParts(Date.now()).date;
-  const [unpaid, customers] = await Promise.all([getUnpaidSales(), getCustomers()]);
+  const [unpaid, customers, paid] = await Promise.all([getUnpaidSales(), getCustomers(), getPayments()]);
   const all = groupUnpaid(unpaid, customers);
+  const known = new Map(customers.map((c) => [c.ckey, c]));
+  const paidKeys = new Set(paid.map((p) => p.ckey));
+  for (const g of all.groups) {
+    const c = known.get(g.ckey) || {};
+    g.limitC = c.limitC || 0; g.promise = c.promise || '';
+    g.state = payerState({ oldest: g.oldest, promise: g.promise, paidBefore: paidKeys.has(g.ckey), today });
+  }
 
   const list = h('div', { class: 'debt-list' });
   const paintList = () => {
@@ -65,7 +73,8 @@ function debtRow(g, today, refresh) {
   return h('div', { class: 'debt-row', 'data-ckey': g.ckey },
     h('button', { class: 'debt-main', type: 'button', onclick: () => showCustomer(g, today, refresh) },
       h('span', { class: 'debt-name' }, g.name),
-      h('small', { class: 'muted' }, T.dash.salesCount(g.count) + ' · ' + T.dash.daysOld(age))),
+      h('small', { class: 'muted' }, T.dash.salesCount(g.count) + ' · ' + T.dash.daysOld(age)),
+      g.state ? h('small', { class: 'pay-state ' + g.state }, T.terms[g.state]) : null),
     h('strong', { class: 'num debt-amt' }, fmt(g.total)),
     h('button', { class: 'btn small', type: 'button', onclick: () => openReceive({ target: { ckey: g.ckey }, who: g.name, owedC: g.total, onDone: refresh }) }, T.dash.receive));
 }
@@ -78,7 +87,9 @@ async function showCustomer(g, today, refresh) {
         h('h2', null, g.name),
         h('button', { class: 'pbtn', type: 'button', title: T.common.close, 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'due' }, h('span', null, T.dash.owesNow), h('strong', { class: 'num' }, fmt(g.total))),
+      g.state ? h('p', null, h('span', { class: 'pay-state ' + g.state }, T.terms[g.state])) : null,
       g.phone ? h('p', null, '📞 ', h('a', { href: 'tel:' + g.phone }, g.phone)) : null,
+      termsBox(g, refresh),
       h('button', { class: 'btn secondary wide', type: 'button', id: 'print-statement', onclick: () => safePrint((cfg) => statementNode({ g, pays, today }, cfg)) }, icon('print', 20), T.print.printStatement),
       h('div', { class: 'row wrap' },
         h('button', { class: 'btn', type: 'button', onclick: () => openReceive({ target: { ckey: g.ckey }, who: g.name, owedC: g.total, onDone: refresh }) }, T.dash.receive),
@@ -96,6 +107,27 @@ async function showCustomer(g, today, refresh) {
       pays.length ? h('div', null, pays.slice(0, 20).map((p) =>
         h('div', { class: 'kv' }, h('span', null, niceDate(p.date) + ' · ' + niceTime(p.time) + ' · ' + (p.method === 'qr' ? T.records.method.qr : p.method === 'cash' ? T.records.method.cash : T.records.method.other)), h('strong', { class: 'num' }, fmt(p.amountC))))) : null),
     { label: g.name });
+}
+
+function termsBox(g, refresh) {
+  const limit = h('input', { class: 'text-input', id: 'term-limit', type: 'number', inputmode: 'decimal', min: '0', step: '1', value: g.limitC ? String(g.limitC / 100) : '' });
+  const date = h('input', { class: 'text-input', id: 'term-date', type: 'date', value: g.promise });
+  async function save() {
+    const limitC = limit.value.trim() === '' ? 0 : toCentavos(limit.value);
+    if (limitC == null || limitC < 0) { toast(T.terms.bad, 'bad'); return; }
+    if (!await requirePin()) return;
+    await setCustomerTerms(g.ckey, g.name, { limitC, promise: date.value });
+    toast(T.terms.saved, 'ok');
+    closeTopSheet();
+    refresh();
+  }
+  return h('details', { class: 'terms', id: 'terms' },
+    h('summary', null, T.terms.title),
+    h('div', { class: 'stack' },
+      g.limitC || g.promise ? h('p', { class: 'muted' }, T.terms.now(g.limitC ? fmt(g.limitC) : '', g.promise ? niceDate(g.promise) : '')) : null,
+      h('label', { class: 'label', for: 'term-limit' }, T.terms.limit), limit,
+      h('label', { class: 'label', for: 'term-date' }, T.terms.promise), date,
+      h('button', { class: 'btn wide', type: 'button', id: 'term-save', onclick: save }, T.terms.save)));
 }
 
 function showReminder(g) {

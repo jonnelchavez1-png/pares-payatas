@@ -276,7 +276,7 @@ export function saveSale(input) {
     if (ckey) {
       const store = t.objectStore('customers');
       const old = await rq(store.get(ckey));
-      await rq(store.put({ ckey, name: customer, phone: phone || (old && old.phone) || '' }));
+      await rq(store.put({ ...(old || {}), ckey, name: customer, phone: phone || (old && old.phone) || '' }));
     }
     return { no, q, paidC, balanceC, changeC, customer: customer || null };
   });
@@ -554,6 +554,10 @@ export function receivePayment({ saleNo, ckey, amountC, method = 'cash', uid }) 
     // what this person still owes in total (even when only one sale was paid)
     const stillOpen = await rq(sales.index('unpaid').getAll(1));
     const owedAfter = stillOpen.filter((s) => s.ckey === targets[0].ckey).reduce((sum, s) => sum + s.balanceC, 0);
+    if (owedAfter === 0 && known && known.promise) {
+      const { promise, ...rest } = known;
+      await rq(t.objectStore('customers').put(rest));
+    }
     return { who, owedBefore, owedAfter, applied };
   });
 }
@@ -568,6 +572,34 @@ export function getUnpaidSales() {
 
 export function getCustomers() {
   return run(['customers'], 'readonly', (t) => rq(t.objectStore('customers').getAll()));
+}
+
+// Credit limit (centavos, 0 = none) and the date the person promised to pay ('' = none).
+export function setCustomerTerms(ckey, name, { limitC = 0, promise = '' }) {
+  if (!Number.isInteger(limitC) || limitC < 0 || (promise && !/^\d{4}-\d{2}-\d{2}$/.test(promise))) return Promise.reject(new Error('BAD_AMOUNT'));
+  return run(['customers'], 'readwrite', async (t) => {
+    const store = t.objectStore('customers');
+    const { limitC: _l, promise: _p, ...old } = (await rq(store.get(ckey))) || { ckey, name, phone: '' };
+    await rq(store.put({ ...old, ...(limitC ? { limitC } : {}), ...(promise ? { promise } : {}) }));
+  });
+}
+
+// Fixes a sale that was recorded as Cash but paid by QR, or the other way round. Only a fully paid sale of
+// today with nothing returned, so a drawer that was already counted and closed never changes.
+export function changeTender(saleNo, method, via = '') {
+  if (method !== 'cash' && method !== 'qr') return Promise.reject(new Error('BAD_AMOUNT'));
+  return run(['sales'], 'readwrite', async (t) => {
+    const store = t.objectStore('sales');
+    const row = await rq(store.get(saleNo));
+    if (!row || !canChangeTender(upgradeSale(row), localParts(Date.now()).date)) throw new Error('CANNOT_CHANGE');
+    const got = row.totalC + (row.tipC || 0);
+    await rq(store.put({ ...row, method, via: method === 'qr' ? String(via).slice(0, 30) : '', cashC: got, changeC: 0 }));
+  });
+}
+
+export function canChangeTender(s, today) {
+  return !!s && s.status === 'ok' && s.date === today && s.balanceC === 0 && !s.customer && s.orderType !== 'deliv'
+    && !(s.payments && s.payments.length) && !(s.returns && s.returns.length) && !s.returnedC;
 }
 
 // Payments received for utang, newest first. Pass a ckey to see one person's payments.

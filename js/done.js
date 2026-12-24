@@ -4,7 +4,7 @@ import { h, toast, closeTopSheet } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
 import { commissionC } from './sales.js';
-import { printSale } from './print.js';
+import { printSale, shareReceipt } from './print.js';
 import { T } from './text.js';
 
 // res: what saveSale gave back. cashC: cash the customer handed over. method: 'qr' for an online payment.
@@ -45,8 +45,9 @@ export function saleDoneNode(res, { totalC, cashC, method, platform = '', commBp
       deliv ? h('div', { id: 'done-net' }, h('span', null, T.deliv.net), h('strong', { class: 'num' }, fmt(totalC - commC))) : null,
       !deliv && received > 0 ? h('div', null, h('span', null, D.received), h('strong', { class: 'num' }, fmt(received))) : null),
     h('div', { class: 'done-btns' },
-      h('div', { class: 'act-grid two' },
+      h('div', { class: 'act-grid three' },
         h('button', { class: 'act-tile', type: 'button', id: 'sale-print', title: T.done.print, 'aria-label': T.done.print, onclick: () => { printSale(res.no).catch(() => toast(T.print.failed, 'bad')); } }, icon('print', 24), h('span', null, T.short.receipt)),
-        h('button', { class: 'act-tile', type: 'button', id: 'sale-kitchen', title: T.done.kitchen, 'aria-label': T.done.kitchen, onclick: () => { printSale(res.no, { receipt: false, kitchen: true }).catch(() => toast(T.print.failed, 'bad')); } }, icon('foods', 24), h('span', null, T.short.kitchen))),
+        h('button', { class: 'act-tile', type: 'button', id: 'sale-kitchen', title: T.done.kitchen, 'aria-label': T.done.kitchen, onclick: () => { printSale(res.no, { receipt: false, kitchen: true }).catch(() => toast(T.print.failed, 'bad')); } }, icon('foods', 24), h('span', null, T.short.kitchen)),
+        h('button', { class: 'act-tile', type: 'button', id: 'sale-share', title: T.sharer.button, 'aria-label': T.sharer.button, onclick: () => shareReceipt(res.no) }, icon('share', 24), h('span', null, T.sharer.button))),
       h('button', { class: 'btn big wide-row', type: 'button', id: 'sale-done', onclick: closeTopSheet }, icon('check', 22), T.done.done)));
 }

@@ -1838,7 +1838,7 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .cat-grid.icons .chip.cat span { overflow-wrap: anywhere; }
 .more-fields[open] > summary { margin-bottom: 8px; }
 .sheet-body.pay > .pay-end { position: sticky; bottom: 0; z-index: 2; background: #fff; padding: 8px 0 4px; box-shadow: 0 -10px 10px -8px rgba(13, 31, 60, .12); }
-.done-btns .act-grid { grid-template-columns: 1fr 1fr; }
+.done-btns .act-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .done-btns { gap: 10px; }
 .cat-grid.icons .chip.cat { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .more-fields > summary { list-style: none; margin: 2px 0 6px auto; display: grid; }
@@ -1967,3 +1967,9 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .last-sale .pbtn { width: 40px; height: 40px; flex: none; }
 @media (max-height: 700px) { .checkout .ico-seg .seg-btn, .checkout .ico-seg .seg-btn.on { min-height: 42px; padding: 2px; gap: 1px; } }
 @media (max-width: 380px) { .segmented .seg-btn { flex: 1 1 auto; min-width: 0; } .segmented { display: flex; } }
+/* 3.19: utang terms */
+.pay-state { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: .75rem; font-weight: 800; }
+.pay-state.late { background: #fde4e1; color: var(--bad); }
+.pay-state.old { background: #fdf0d2; color: #7a5200; }
+.pay-state.good { background: #e1f3e8; color: #1c6b3f; }
+.terms summary { font-weight: 700; cursor: pointer; padding: 10px 0; }

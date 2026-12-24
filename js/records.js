@@ -1,7 +1,9 @@
 // BUONG KITA AT BENTA (second part of Ulat): every sale, three money cards, filters by date, payment method and type, details, CSV.
-import { h, openSheet, closeTopSheet, toast, menuButton } from './ui.js';
+import { h, openSheet, closeTopSheet, toast, menuButton, confirmSheet } from './ui.js';
 import { fmt } from './money.js';
-import { getSales, getUnpaidSales, getCustomers, getRefunds, getPaymentsBetween } from './db.js';
+import { getSales, getUnpaidSales, getCustomers, getRefunds, getPaymentsBetween, changeTender, canChangeTender, localParts } from './db.js';
+import { getQr } from './qr.js';
+import { requirePin } from './pin.js';
 import { salesToCsv, refundsToCsv, downloadText } from './csv.js';
 import { saleState, groupUnpaid, saleCommissionC, isDisc } from './sales.js';
 import { computeStats } from './stats.js';
@@ -10,7 +12,7 @@ import { niceDate, niceTime } from './dates.js';
 import { openReceive } from './receive.js';
 import { startRefund, startVoid } from './refund.js';
 import { reportSwitch } from './reportnav.js';
-import { safePrint, receiptNode, kitchenNode, orderLabel } from './print.js';
+import { safePrint, receiptNode, kitchenNode, orderLabel, shareReceipt } from './print.js';
 import { icon } from './icons.js';
 import { T } from './text.js';
 
@@ -121,6 +123,20 @@ export async function renderRecords(root) {
       : h('p', { class: 'empty-state' }, filtered ? R.noneFilter : R.none)));
 }
 
+// Recorded as Cash but paid by QR (or the other way round): the owner can put it right.
+async function fixTender(s, refresh) {
+  if (!await requirePin()) return;
+  const to = s.method === 'qr' ? 'cash' : 'qr';
+  if (!await confirmSheet({ title: to === 'qr' ? T.tender.toQr : T.tender.toCash, message: `${T.records.saleTitle(s.no)} · ${fmt(s.cashC)}`, yes: T.tender.yes })) return;
+  try {
+    const qr = to === 'qr' ? await getQr() : null;
+    await changeTender(s.no, to, qr ? qr.label || '' : '');
+    toast(T.tender.done, 'ok');
+    closeTopSheet();
+    refresh();
+  } catch { toast(T.tender.fail, 'bad'); }
+}
+
 export function showSale(s, refresh) {
   const st = saleState(s);
   openSheet(
@@ -170,6 +186,8 @@ export function showSale(s, refresh) {
         h('button', { class: 'act-tile', type: 'button', id: 'print-receipt', title: T.print.printReceipt, 'aria-label': T.print.printReceipt, onclick: () => safePrint((cfg) => receiptNode(s, cfg)) }, icon('print', 24), h('span', null, T.short.receipt)),
         h('button', { class: 'act-tile', type: 'button', id: 'print-kitchen', title: T.done.kitchen, 'aria-label': T.done.kitchen, onclick: () => safePrint(() => kitchenNode(s)) }, icon('foods', 24), h('span', null, T.short.kitchen)),
         st !== 'cancelled' ? menuButton({ id: 'sale-more', label: T.kebab.more, cls: 'act-tile', content: [icon('more', 24), h('span', null, T.short.more)], items: () => [
+          { icon: 'share', label: T.sharer.receipt, data: { 'data-act': 'share' }, onclick: () => shareReceipt(s.no) },
+          canChangeTender(s, localParts(Date.now()).date) ? { icon: 'cash', label: T.tender.change, data: { 'data-act': 'tender' }, onclick: () => fixTender(s, refresh) } : null,
           { icon: 'back', label: T.refund.button, data: { 'data-act': 'refund' }, onclick: () => startRefund(s, refresh) },
           s.returnedC > 0 ? null : { icon: 'trash', label: T.refund.voidButton, danger: true, data: { 'data-act': 'void' }, onclick: () => startVoid(s, refresh) },
         ] }) : null)),

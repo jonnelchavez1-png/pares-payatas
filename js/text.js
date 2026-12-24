@@ -828,6 +828,15 @@ export const FIL = {
     clearOrder: 'Burahin ang order', backupNow: 'Mag-backup ngayon', filter: 'Salain ang listahan', printOwed: 'I-print ang listahan', csvOwed: 'I-download ang may utang', csvPays: 'I-download ang mga bayad',
   },
   lastSale: { label: (no, amt) => `Huling benta #${no} · ${amt}`, fix: 'Ayusin', hide: 'Itago' },
+  terms: {
+    title: 'Limit at petsa ng pangako', limit: 'Limit ng utang ₱ (puwedeng wala)', promise: 'Nangakong magbabayad sa', save: 'I-save', saved: 'Na-save.', bad: 'Ayusin ang halaga.',
+    now: (l, p) => [l ? `Limit ${l}` : '', p ? `Pangako ${p}` : ''].filter(Boolean).join(' · '),
+    over: (name, total, limit) => `Lampas sa limit si ${name}: ${total} na ang magiging utang (limit ${limit}).`,
+    overPin: 'PIN ng may-ari para payagan ang lampas sa limit.',
+    late: 'Lampas sa pangako', old: 'Mahigit 30 araw', good: 'Maayos magbayad',
+  },
+  tender: { change: 'Palitan: Cash / QR', toQr: 'Gawing QR / Online ang bayad?', toCash: 'Gawing Cash ang bayad?', yes: 'Oo, palitan', done: 'Napalitan ang paraan ng bayad.', fail: 'Hindi na puwedeng palitan ang bentang ito.' },
+  sharer: { button: 'Share', receipt: 'I-share ang resibo', copied: 'Nakopya ang resibo. I-paste sa message.', fail: 'Hindi ma-share ang resibo.' },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',
