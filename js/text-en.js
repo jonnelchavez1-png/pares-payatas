@@ -711,7 +711,7 @@ export const EN = {
   disc: {
     label: 'Discount', none: 'None', senior: 'Senior', pwd: 'PWD',
     line: (t, m, v) => t === 'promo' ? `Promo (${m === 'flat' ? '₱' + (v % 100 ? (v / 100).toFixed(2) : v / 100) : v / 100 + '%'})` : `${t === 'pwd' ? 'PWD' : 'Senior'} discount (20%)`, pays: 'To pay', subtotal: 'Subtotal',
-    baseLabel: 'Senior/PWD part of the order', basePh: 'Part ₱', idLabel: 'ID no. or name (optional)', idPh: 'ID no.', idShort: (id) => `ID: ${id}`,
+    baseLabel: 'Senior/PWD part of the order', basePh: 'Their order ₱', idLabel: 'ID no. or name (optional)', idPh: 'ID no.', idShort: (id) => `ID: ${id}`,
     promo: 'Promo', promoPct: '%', promoFlat: '₱', promoValLabel: 'Discount on the whole order', promoPhPct: 'e.g. 10', promoPhFlat: 'e.g. 50',
     promoIdLabel: 'Promo name or voucher code (optional)', promoIdPh: 'e.g. XMAS10', promoNeed: 'Enter the discount to use it.',
     given: 'Discounts (Senior/PWD/Promo)', givenHint: (n) => `${n} sale(s). Already taken off Sales.`,
@@ -757,6 +757,7 @@ export const EN = {
     more: 'More actions', extras: 'Tag, discount, tip', findFood: 'Search items', closeFind: 'Close search',
     clearOrder: 'Clear the order', backupNow: 'Back up now', filter: 'Filter the list', printOwed: 'Print the list', csvOwed: 'Download who owes', csvPays: 'Download payments',
   },
+  lastSale: { label: (no, amt) => `Last sale #${no} · ${amt}`, fix: 'Fix', hide: 'Hide' },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',

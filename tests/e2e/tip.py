@@ -3,6 +3,11 @@ from playwright.sync_api import sync_playwright
 U=os.environ.get('BASE','http://localhost:8801/'); ok=[]
 def chk(n,c,e=''): ok.append(c); print('PASS' if c else 'FAIL',n,e)
 S=os.environ.get('SHOTS','/tmp')
+def pin_gate(pg):  # Settings asks for the PIN again after signing in
+    pg.wait_for_timeout(400)
+    if pg.locator('.lock-page .keypad').count():
+        for d in '1357': pg.keyboard.press(d)
+
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844}); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(U); pg.wait_for_selector('#sign-in'); pg.click('#sign-in'); pg.wait_for_selector('#login-box .keypad'); pg.wait_for_timeout(300)
@@ -66,7 +71,7 @@ with sync_playwright() as p:
     chk('drawer expects the tips too', r['drawer']['tipC']==r['stat']['tips'] and r['drawer']['expected']==r['drawer']['cashSales']+r['drawer']['tipC'], str(r['drawer']))
     chk('a return does not give the tip back', r['afterReturn']['tip']==3000, str(r['afterReturn']))
     # settings: service %
-    pg.click('.tab[data-tab="settings"]'); pg.wait_for_selector('#sec-service summary'); pg.click('#sec-service summary'); pg.fill('#svc-pct','10'); pg.click('#svc-save'); pg.wait_for_timeout(300)
+    pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-service summary'); pg.click('#sec-service summary'); pg.fill('#svc-pct','10'); pg.click('#svc-save'); pg.wait_for_timeout(300)
     pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.click('.checkbar #bar-pay'); pg.wait_for_selector('#pay-more'); pg.click('#pay-more'); pg.click('#tip-toggle')
     chk('Service 10% button appears', pg.locator('#tip-service').count()==1 and '10' in pg.inner_text('#tip-service'))
     g=float(pg.inner_text('#due-amt').replace('₱','').replace(',','').strip()); pg.click('#tip-service'); pg.wait_for_timeout(150)

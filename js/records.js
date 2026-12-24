@@ -121,7 +121,7 @@ export async function renderRecords(root) {
       : h('p', { class: 'empty-state' }, filtered ? R.noneFilter : R.none)));
 }
 
-function showSale(s, refresh) {
+export function showSale(s, refresh) {
   const st = saleState(s);
   openSheet(
     h('div', { class: 'sheet-body stack' },

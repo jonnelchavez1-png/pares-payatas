@@ -100,7 +100,8 @@ function recoveryCard(code) {
 }
 
 // onDone(true) when the PIN is accepted. cancel (optional) = a function that closes the box.
-export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint, enterTitle, setupTitle }) {
+// keepOpen: false = the PIN only opens the app; refunds, prices and Settings ask for it again.
+export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint, enterTitle, setupTitle, keepOpen = true }) {
   let detach = () => {};
   const show = (...nodes) => { detach(); box.replaceChildren(...nodes); };
 
@@ -142,7 +143,7 @@ export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint, en
       ...recoveryCard(code),
       h('button', { class: 'btn big wide', type: 'button', onclick: async () => {
         await savePin(pin, code);
-        unlock();
+        if (keepOpen) unlock();
         onDone(true);
       } }, T.pin.recoveryWritten)));
   }
@@ -179,7 +180,7 @@ export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint, en
     const forgot = h('button', { class: 'btn secondary wide', type: 'button', onclick: () => recoveryEnterPage() }, T.pin.forgot);
     padPage({ title: enterTitle || T.pin.enterTitle, hint: enterHint || T.pin.enterHint, extra: forgot, onComplete: async (d) => {
       const r = await checkPin(d);
-      if (r.ok) { unlock(); onDone(true); return undefined; }
+      if (r.ok) { if (keepOpen) unlock(); onDone(true); return undefined; }
       return r.wait ? T.pin.lockedMsg(r.wait) : T.pin.wrong(r.left);
     } });
   }

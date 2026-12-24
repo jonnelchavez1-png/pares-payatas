@@ -101,6 +101,13 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.18.0
+
+- Seguridad: ang pag-sign in ay hindi na nagbubukas ng refund, void, presyo, at Settings. Hihingin ulit ang PIN, at naka-lock na ulit pagbalik sa Benta.
+- Benta: bawat tap sa paninda ay dagdag 1; may − sa card. Isang bilang lang ang aksidenteng dobleng tap.
+- Benta: "Huling benta" na may Ayusin (resibo, refund, void) sa loob ng 10 minuto.
+- Bayad: may pangalan na ang Dine-in, Take-out, Delivery, at mga paraan ng bayad.
+
 ## 3.17.0
 
 Mas malinis na screen. Walang tinanggal na feature; ang mga hindi madalas gamitin ay nasa loob na ng menu (⋮) o dropdown.

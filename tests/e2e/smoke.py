@@ -2,6 +2,11 @@ import os
 import subprocess,time
 from playwright.sync_api import sync_playwright
 srv=subprocess.Popen(['python3','-I','srv.py'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+def pin_gate(pg):  # Settings asks for the PIN again after signing in
+    pg.wait_for_timeout(400)
+    if pg.locator('.lock-page .keypad').count():
+        for d in '1357': pg.keyboard.press(d)
+
 U=os.environ.get('BASE','http://localhost:8801/'); res=[]
 def chk(n,ok,x=''):
     res.append(ok); print('PASS' if ok else 'FAIL',n,x)
@@ -41,7 +46,7 @@ try:
         pg.click(f'.report-switch a[data-view="{k}"]'); pg.wait_for_timeout(500)
         chk('reports part '+k, pg.locator('.report-switch a.on').get_attribute('data-view')==k)
     # Settings sections
-    pg.click('.tab[data-tab="settings"]'); pg.wait_for_selector('#sec-backup')
+    pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-backup')
     for sid in ('backup','printer','qr','pin','lang','install','data'):
         pg.click(f'#sec-{sid} > summary'); pg.wait_for_timeout(120)
     chk('all settings sections open', pg.locator('details.set-sec[open]').count()==7)

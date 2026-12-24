@@ -10,7 +10,7 @@ import { renderKaha } from './kaha.js';
 import { renderUtang } from './utang.js';
 import { openHelp } from './help.js';
 import { sendDayReport } from './dayreport.js';
-import { requirePin } from './pin.js';
+import { requirePin, lockNow } from './pin.js';
 import { renderFoods } from './foods.js';
 import { renderDashboard } from './dashboard.js';
 import { renderRecords } from './records.js';
@@ -102,6 +102,7 @@ async function route() {
   const id = (location.hash.match(/^#\/(\w+)/) || [])[1];
   const view0 = (Object.hasOwn(VIEWS, id) && VIEWS[id]) || VIEWS.sell; // Benta opens first
   const tab = TABS.find((t) => t.id === view0.id);
+  if (tab.id === 'sell') lockNow(); // back at the counter: whoever holds the phone next needs the PIN again
   for (const [tid, el] of tabButtons) {
     el.classList.toggle('on', tid === tab.id);
     if (tid === tab.id) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');

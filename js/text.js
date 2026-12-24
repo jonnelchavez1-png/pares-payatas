@@ -77,7 +77,7 @@ export const FIL = {
     expected: 'Dapat laman ng kaha',
     counted: 'Nabilang na pera',
     since: (d) => `Bukas mula ${d}`,
-    openOrders: (n, x) => `May ${n} order pang hindi bayad (${x}). Hindi pa ito kasama.`,
+    openOrders: (n, x) => `${n} order ang hindi pa bayad (${x}). Hindi pa ito kasama.`,
     closeButton: 'Isara ang Kaha (Bilangin)',
     closeTitle: 'Bilangin ang Pera',
     closeHint: 'Bilangin LAHAT ng cash na nasa kaha ngayon, kasama ang panimulang barya.',
@@ -781,7 +781,7 @@ export const FIL = {
   disc: {
     label: 'Diskwento', none: 'Wala', senior: 'Senior', pwd: 'PWD',
     line: (t, m, v) => t === 'promo' ? `Promo (${m === 'flat' ? '₱' + (v % 100 ? (v / 100).toFixed(2) : v / 100) : v / 100 + '%'})` : `Diskwento ${t === 'pwd' ? 'PWD' : 'Senior'} (20%)`, pays: 'Babayaran', subtotal: 'Subtotal',
-    baseLabel: 'Halaga ng order ng Senior/PWD', basePh: 'Bahagi ₱', idLabel: 'ID no. o pangalan (puwede wala)', idPh: 'ID no.', idShort: (id) => `ID: ${id}`,
+    baseLabel: 'Halaga ng order ng Senior/PWD', basePh: 'Order niya ₱', idLabel: 'ID no. o pangalan (puwede wala)', idPh: 'ID no.', idShort: (id) => `ID: ${id}`,
     promo: 'Promo', promoPct: '%', promoFlat: '₱', promoValLabel: 'Laki ng diskwento sa buong order', promoPhPct: 'hal. 10', promoPhFlat: 'hal. 50',
     promoIdLabel: 'Pangalan ng promo o voucher code (puwede wala)', promoIdPh: 'hal. PASKO10', promoNeed: 'Ilagay ang diskwento para magamit ito.',
     given: 'Diskwento (Senior/PWD/Promo)', givenHint: (n) => `${n} benta. Bawas na ito sa Benta.`,
@@ -827,6 +827,7 @@ export const FIL = {
     more: 'Iba pang gawain', extras: 'Tag, diskwento, tip', findFood: 'Maghanap ng paninda', closeFind: 'Isara ang paghahanap',
     clearOrder: 'Burahin ang order', backupNow: 'Mag-backup ngayon', filter: 'Salain ang listahan', printOwed: 'I-print ang listahan', csvOwed: 'I-download ang may utang', csvPays: 'I-download ang mga bayad',
   },
+  lastSale: { label: (no, amt) => `Huling benta #${no} · ${amt}`, fix: 'Ayusin', hide: 'Itago' },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',

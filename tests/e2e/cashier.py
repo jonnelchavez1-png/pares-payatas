@@ -3,6 +3,11 @@ from playwright.sync_api import sync_playwright
 U=os.environ.get('BASE','http://localhost:8801/'); ok=[]
 def chk(n,c,e=''): ok.append(c); print('PASS' if c else 'FAIL',n,e)
 S=os.environ.get('SHOTS','/tmp')
+def pin_gate(pg):  # Settings asks for the PIN again after signing in
+    pg.wait_for_timeout(400)
+    if pg.locator('.lock-page .keypad').count():
+        for d in '1357': pg.keyboard.press(d)
+
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844}); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(U); pg.wait_for_selector('#sign-in'); pg.click('#sign-in'); pg.wait_for_selector('#login-box .keypad'); pg.wait_for_timeout(300)
@@ -12,7 +17,7 @@ with sync_playwright() as p:
     pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('.food')
     chk('no cashier names: no chip bar on Sell', pg.locator('#cashier-bar').count()==0)
     # Settings: add two names
-    pg.click('.tab[data-tab="settings"]'); pg.wait_for_selector('#sec-cashier summary'); pg.click('#sec-cashier summary')
+    pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-cashier summary'); pg.click('#sec-cashier summary')
     pg.fill('#cs-name-0','Ana'); pg.click('#cs-save'); pg.wait_for_selector('#cs-name-1'); pg.wait_for_timeout(200)
     pg.fill('#cs-name-1','  Ben  '); pg.click('#cs-save'); pg.wait_for_selector('#cs-name-2'); pg.wait_for_timeout(200)
     chk('names saved and cleaned', pg.input_value('#cs-name-0')=='Ana' and pg.input_value('#cs-name-1')=='Ben')
@@ -54,7 +59,7 @@ with sync_playwright() as p:
     k=pg.evaluate('''async()=>{const bk=await import('./js/backup.js'); const db=await import('./js/db.js'); return {m:await db.getMeta('cashiers'), c:await db.getMeta('cashier'), saved:bk.SAVED_META||null}}''')
     chk('meta stored', k['m']==['Ana','Ben'] and k['c']=='Ana', str(k))
     # clearing all names hides the bar
-    pg.click('.tab[data-tab="settings"]'); pg.wait_for_selector('#sec-cashier summary')
+    pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-cashier summary')
     if pg.locator('#sec-cashier[open]').count()==0: pg.click('#sec-cashier summary')
     pg.fill('#cs-name-0',''); pg.fill('#cs-name-1',''); pg.click('#cs-save'); pg.wait_for_timeout(300)
     pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); chk('no names: bar gone again', pg.locator('#cashier-bar').count()==0)

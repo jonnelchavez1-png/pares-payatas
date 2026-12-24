@@ -1950,3 +1950,20 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .stepper .line-more { width: 32px; min-width: 32px; padding: 0; }
 .order-summary-footer .order-btns { grid-template-columns: 1.15fr 1fr; }
 .order-summary-footer .act-hold { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+
+/* 3.18: every way of paying and of serving shows its name */
+.ico-seg .seg-btn, .ico-seg .seg-btn.on { flex: 1 1 0; flex-direction: column; gap: 2px; min-height: 52px; padding: 5px 2px; }
+.ico-seg .seg-btn .lbl, .ico-seg .seg-btn:not(.on) .lbl { display: block; font-size: .75rem; line-height: 1.15; }
+/* 3.18: food card with its own minus */
+.food-cell { position: relative; display: grid; min-width: 0; }
+.food-minus { position: absolute; top: 4px; left: 4px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--abyss); font-size: 1.75rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 8px rgba(13,31,60,.28); }
+.food-minus[hidden] { display: none; }
+/* 3.18: the date choices fit a 360px phone */
+@media (max-width: 380px) { .segmented .seg-btn { padding-inline: 2px; font-size: .875rem; } }
+/* 3.18: the last sale, one tap from fixing */
+.last-sale { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; margin: 0 0 8px; border-radius: 12px; background: #fff; box-shadow: var(--shadow); font-weight: 700; font-size: .9375rem; }
+.last-sale > span { flex: 1; min-width: 0; }
+.last-sale .btn { min-height: 40px; width: auto; }
+.last-sale .pbtn { width: 40px; height: 40px; flex: none; }
+@media (max-height: 700px) { .checkout .ico-seg .seg-btn, .checkout .ico-seg .seg-btn.on { min-height: 42px; padding: 2px; gap: 1px; } }
+@media (max-width: 380px) { .segmented .seg-btn { flex: 1 1 auto; min-width: 0; } .segmented { display: flex; } }

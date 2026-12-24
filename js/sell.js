@@ -5,8 +5,9 @@
 import { h, toast, openSheet, closeTopSheet, confirmSheet, menuButton } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
-import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts } from './db.js';
-import { FOOD_CATS, CAT_ICONS, foodState, effectiveMenu, isCombo } from './sales.js';
+import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts, getSales } from './db.js';
+import { FOOD_CATS, CAT_ICONS, foodState, effectiveMenu, isCombo, saleState } from './sales.js';
+import { showSale } from './records.js';
 import { openPayment } from './pay.js';
 import { openHold, showSlipDone, newUid, stockMessage } from './orders.js';
 import { getQr } from './qr.js';
@@ -26,6 +27,10 @@ let draftLoaded = false;
 let search = '';
 let catFilter = 'all';
 let searchOpen = false; // the search box stays behind a magnifier until it is wanted
+
+const TAP_GUARD_MS = 350;
+const LAST_SALE_MS = 10 * 60 * 1000; // how long the last sale stays on the Benta screen
+let hiddenSaleNo = 0;
 
 function loadDraft() {
   if (draftLoaded) return;
@@ -89,6 +94,12 @@ export async function renderSell(root) {
         onclick: () => { catFilter = c; drawChips(); drawGrid(); menuPane.scrollTop = 0; } }, icon(CAT_ICONS[c], 16), T.cats[c])));
   }
 
+  // the card and its minus button side by side in one grid cell (a button cannot hold another button)
+  function foodCell(m) {
+    return h('div', { class: 'food-cell' }, foodButton(m),
+      h('button', { class: 'food-minus', type: 'button', 'data-minus': m.id, hidden: true, 'aria-label': T.sell.lessOf(m.name), onclick: () => add(m.id, -1) }, '−'));
+  }
+
   function foodButton(m) {
     const state = foodState(m);
     const note = state === 'out' ? T.sell.out : m.stock != null ? (state === 'low' ? T.sell.stockLow(m.stock) : T.sell.stockLeft(m.stock)) : isCombo(m) ? T.combo.tag : '';
@@ -106,8 +117,8 @@ export async function renderSell(root) {
     const shown = menu.filter((m) => (catFilter === 'all' || catOf(m) === catFilter) && (!q || m.name.toLowerCase().includes(q)));
     let kids;
     if (!shown.length) kids = [h('p', { class: 'muted empty-state' }, menu.length ? T.sell.noMatch : T.sell.noFoods)];
-    else if (catFilter === 'all' && !q) kids = usedCats.flatMap((c) => [h('h3', { class: 'group-head' }, T.cats[c]), ...shown.filter((m) => catOf(m) === c).map(foodButton)]);
-    else kids = shown.map(foodButton);
+    else if (catFilter === 'all' && !q) kids = usedCats.flatMap((c) => [h('h3', { class: 'group-head' }, T.cats[c]), ...shown.filter((m) => catOf(m) === c).map(foodCell)]);
+    else kids = shown.map(foodCell);
     grid.replaceChildren(...kids);
     paintPicked(); // keep the badges after searching or changing category
   }
@@ -117,12 +128,17 @@ export async function renderSell(root) {
       const l = cart.get(card.dataset.id);
       card.classList.toggle('picked', !!l);
       if (l) card.dataset.qty = String(l.qty); else delete card.dataset.qty;
+      card.parentElement.querySelector('.food-minus').hidden = !l;
     }
   }
 
-  // A menu tap adds an item only once. Quantity changes happen in the Order Summary stepper.
+  // Every tap adds one. Nothing is recorded until payment is confirmed, so a wrong tap costs nothing.
+  // A shaky or double tap on the same card counts only once.
+  let lastTap = { id: null, at: 0 };
   function addFromMenu(id) {
-    if (cart.has(id)) { toast(T.sell.alreadyIn); return; }
+    const at = Date.now();
+    if (lastTap.id === id && at - lastTap.at < TAP_GUARD_MS) return;
+    lastTap = { id, at };
     add(id, 1);
   }
 
@@ -317,9 +333,19 @@ export async function renderSell(root) {
       content: [icon('user', 18), h('span', { class: 'cashier-name' }, currentCashier() || T.cashier.label), icon('chevron', 14)],
       items: () => cashierList().map((n) => ({ label: n, on: currentCashier() === n, data: { 'data-name': n }, onclick: async () => { await setCurrentCashier(currentCashier() === n ? '' : n); redraw(); } })) }));
 
+  const today = localParts(Date.now()).date;
+  const last = target ? null : (await getSales(today, today)).reduce((a, s) => (!a || s.no > a.no ? s : a), null);
+  const lastBar = last && last.no !== hiddenSaleNo && saleState(last) !== 'cancelled' && Date.now() - last.ts < LAST_SALE_MS
+    ? h('div', { class: 'last-sale', id: 'last-sale' }, icon('check', 18),
+      h('span', { class: 'num' }, T.lastSale.label(last.no, fmt(last.totalC))),
+      h('button', { class: 'btn secondary small', type: 'button', id: 'last-fix', onclick: () => showSale(last, redraw) }, T.lastSale.fix),
+      h('button', { class: 'pbtn', type: 'button', id: 'last-hide', title: T.lastSale.hide, 'aria-label': T.lastSale.hide, onclick: () => { hiddenSaleNo = last.no; lastBar.remove(); } }, icon('close', 18)))
+    : null;
+
   root.replaceChildren(h('div', { class: 'sell-wrap' },
     h('div', { class: 'sell-top' }, sellSwitch('sell', openOrders.length), cashierBar),
     banner,
+    lastBar,
     h('section', { class: 'sell' },
       menuPane,
       h('aside', { class: 'order-pane', 'aria-label': T.sell.orderLabel },

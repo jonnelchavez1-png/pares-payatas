@@ -50,7 +50,7 @@ export function showHome() {
       box.replaceChildren();
       area.replaceChildren(box, h('button', { class: 'login-back', id: 'login-back', type: 'button', onclick: showStart }, '← ' + T.home.back));
       runPinFlow(box, {
-        enterTitle: greeting(), enterHint: T.home.enterHint, setupTitle: T.home.welcome, setupHint: T.home.setupHint,
+        keepOpen: false, enterTitle: greeting(), enterHint: T.home.enterHint, setupTitle: T.home.welcome, setupHint: T.home.setupHint,
         onDone: () => {
           mark(true);
           home.classList.add('leaving');

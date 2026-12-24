@@ -2,6 +2,11 @@ import os
 from playwright.sync_api import sync_playwright
 U=os.environ.get('BASE','http://localhost:8801/'); ok=[]
 def chk(n,c,e=''): ok.append(c); print('PASS' if c else 'FAIL',n,e)
+def pin_gate(pg):  # Settings asks for the PIN again after signing in
+    pg.wait_for_timeout(400)
+    if pg.locator('.lock-page .keypad').count():
+        for d in '1357': pg.keyboard.press(d)
+
 with sync_playwright() as p:
     b=p.chromium.launch(); ctx=b.new_context(viewport={'width':390,'height':844}); pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(U); pg.wait_for_selector('#sign-in'); pg.click('#sign-in'); pg.wait_for_selector('#login-box .keypad'); pg.wait_for_timeout(300)
@@ -42,7 +47,7 @@ with sync_playwright() as p:
     chk('return gives back its share of commission', r['st2']['comm']==2500 and r['st2']['sales']==20000 and r['saleComm']==2500, str(r['st2'])+str(r['saleComm']))
     chk('return record keeps rate', any(x['k']=='return' and x['bp']==2500 and x['pl']=='GrabFood' for x in r['refund']), str(r['refund']))
     # ---- settings: set rate
-    pg.click('.tab[data-tab="settings"]'); pg.wait_for_selector('#sec-delivery'); pg.click('#sec-delivery summary')
+    pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-delivery'); pg.click('#sec-delivery summary')
     chk('settings shows default platforms', pg.input_value('#dv-name-0')=='GrabFood' and pg.input_value('#dv-name-1')=='Foodpanda')
     pg.fill('#dv-pct-0','20'); pg.fill('#dv-pct-1','abc'); pg.click('#dv-save'); pg.wait_for_timeout(300)
     chk('bad % is refused', pg.locator('.toast').count()>0 and pg.input_value('#dv-pct-0')=='20')
