@@ -8,6 +8,7 @@ import { FOOD_CATS, CAT_ICONS, foodState, lowLimit, LOW_STOCK, effectiveMenu, is
 import { openFoodEditor } from './menu.js';
 import { productPhoto } from './product-images.js';
 import { requirePin } from './pin.js';
+import { openShop, getShop } from './shop.js';
 import { T } from './text.js';
 
 let search = '';
@@ -93,6 +94,7 @@ export async function renderFoods(root) {
     refresh();
   }
 
+  const toBuy = (await getShop()).length;
   const searchBox = h('input', { type: 'search', class: 'text-input', id: 'foods-search', 'aria-label': T.foods.search, placeholder: T.foods.search, autocomplete: 'off', value: search,
     oninput: (e) => { search = e.target.value; paintList(); } });
 
@@ -100,7 +102,10 @@ export async function renderFoods(root) {
     h('div', { class: 'row between' },
       h('h2', null, T.foods.title),
       h('button', { class: 'btn small', type: 'button', id: 'add-food', onclick: async () => { if (await requirePin()) openFoodEditor(null, refresh); } }, T.foods.add)),
-    searchBox, chips, countEl, list,
+    searchBox, chips,
+    h('div', { class: 'row between count-row' }, countEl,
+      h('button', { class: 'btn small secondary', type: 'button', id: 'open-shop', onclick: () => openShop(refresh) }, icon('cart', 18), T.plan.shop.btn(toBuy))),
+    list,
     h('div', { class: 'stack' },
       h('p', { class: 'muted small' }, T.foods.intro),
       h('p', { class: 'muted small' }, T.foods.starterHint),

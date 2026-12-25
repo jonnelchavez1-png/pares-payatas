@@ -5,7 +5,12 @@
 import { h, toast, openSheet, closeTopSheet, confirmSheet, menuButton } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
-import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts, getSales } from './db.js';
+import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts, getSales, getRefunds, getMeta, countSales } from './db.js';
+import { goalProgress } from './plan.js';
+import { goalBar } from './goal.js';
+import { computeStats } from './stats.js';
+import { counterMode } from './pin.js';
+import { openGuide, guideSeen, markGuideSeen } from './guide.js';
 import { FOOD_CATS, CAT_ICONS, foodState, effectiveMenu, isCombo, saleState } from './sales.js';
 import { showSale } from './records.js';
 import { openPayment } from './pay.js';
@@ -334,7 +339,24 @@ export async function renderSell(root) {
       items: () => cashierList().map((n) => ({ label: n, on: currentCashier() === n, data: { 'data-name': n }, onclick: async () => { await setCurrentCashier(currentCashier() === n ? '' : n); redraw(); } })) }));
 
   const today = localParts(Date.now()).date;
-  const last = target ? null : (await getSales(today, today)).reduce((a, s) => (!a || s.no > a.no ? s : a), null);
+  const todays = await getSales(today, today);
+  const last = target ? null : todays.reduce((a, s) => (!a || s.no > a.no ? s : a), null);
+  // today's goal: the owner's number, so the helper does not see it in Kahera mode
+  let goalLine = null;
+  const goalC = counterMode() || target ? 0 : await getMeta('goalC');
+  if (goalC) {
+    const salesC = computeStats({ sales: todays, refunds: await getRefunds(today, today) }).salesC;
+    const goal = goalProgress({ goalC, salesC, count: todays.filter((s) => saleState(s) !== 'cancelled').length });
+    if (goal) goalLine = goalBar(goal, { goalC, salesC, href: '#/dashboard' });
+  }
+  // only on a brand new app, and only until it is opened or closed once
+  let offer = null;
+  if (!guideSeen() && !counterMode() && !target && !todays.length && (await countSales()) === 0) {
+    const G = T.plan.guide;
+    offer = h('div', { class: 'last-sale guide-offer', id: 'guide-offer' }, icon('help', 18), h('span', null, G.offer),
+      h('button', { class: 'btn small', type: 'button', id: 'guide-open', onclick: () => { offer.remove(); openGuide(); } }, G.offerBtn),
+      h('button', { class: 'pbtn', type: 'button', id: 'guide-no', title: G.dismiss, 'aria-label': G.dismiss, onclick: () => { markGuideSeen(); offer.remove(); } }, icon('close', 18)));
+  }
   const lastBar = last && last.no !== hiddenSaleNo && saleState(last) !== 'cancelled' && Date.now() - last.ts < LAST_SALE_MS
     ? h('div', { class: 'last-sale', id: 'last-sale' }, icon('check', 18),
       h('span', { class: 'num' }, T.lastSale.label(last.no, fmt(last.totalC))),
@@ -345,6 +367,8 @@ export async function renderSell(root) {
   root.replaceChildren(h('div', { class: 'sell-wrap' },
     h('div', { class: 'sell-top' }, sellSwitch('sell', openOrders.length), cashierBar),
     banner,
+    offer,
+    goalLine,
     lastBar,
     h('section', { class: 'sell' },
       menuPane,

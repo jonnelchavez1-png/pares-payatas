@@ -2,14 +2,15 @@
 // The PIN is NOT saved in a backup (the file may be shared by chat). Restore keeps the PIN of this device.
 
 import { cleanDelivery, cleanParts, cleanCashiers, cleanCashier, cleanServiceBp } from './sales.js';
+import { cleanGoalC, cleanShop } from './plan.js';
 
-export const APP_VERSION = '3.20.0';
+export const APP_VERSION = '3.21.0';
 export const BACKUP_APP = 'pares-payatas-pos';
 const OLD_APPS = ['grace-paresan-pos', 'marisa-paresan-pos']; // earlier names of this app: still restorable
 export const BACKUP_FORMAT = 1;
 export const BACKUP_DAYS = 1; // remind every day: sales live only on this device
 export const DATA_STORES = ['sales', 'menu', 'expenses', 'customers', 'payments', 'refunds', 'orders', 'cash'];
-export const SAVED_META = ['saleCounter', 'ticketCounter', 'print', 'qr', 'useTables', 'delivery', 'cashiers', 'cashier', 'service']; // the only meta rows that travel in a backup
+export const SAVED_META = ['saleCounter', 'ticketCounter', 'print', 'qr', 'useTables', 'delivery', 'cashiers', 'cashier', 'service', 'goalC', 'shopList']; // the only meta rows that travel in a backup
 const MAX_BYTES = 250 * 1024 * 1024; // 2 years of a busy shop is about 30 MB; this only stops a wrong file, never a real backup
 
 export function makeBackup({ stores, meta, version, now = Date.now() }) {
@@ -104,6 +105,8 @@ export function checkBackup(text) {
   if ('cashiers' in meta) meta.cashiers = cleanCashiers(meta.cashiers);
   if ('service' in meta) meta.service = cleanServiceBp(meta.service);
   if ('cashier' in meta) meta.cashier = cleanCashier(meta.cashier);
+  if ('goalC' in meta) meta.goalC = cleanGoalC(meta.goalC);
+  if ('shopList' in meta) meta.shopList = cleanShop(meta.shopList);
   if ('delivery' in meta) meta.delivery = cleanDelivery(meta.delivery); // a damaged list falls back to the usual platforms
   if ('qr' in meta) { const q = cleanQr(meta.qr); if (q) meta.qr = q; else delete meta.qr; } // a damaged QR is left out, the rest is restored
   const counts = Object.fromEntries(DATA_STORES.map((n) => [n, S[n].length]));

@@ -1983,6 +1983,50 @@ button.pill.backup { background: var(--gold); color: var(--night); }
 .bio-btn { gap: 8px; }
 .pin-extra { gap: var(--s2); }
 
+/* ---------- daily goal, profit line, shopping list, guide ---------- */
+.goal-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s2); row-gap: 2px; flex: none; margin: 4px 10px 0; padding: 6px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--ink); text-decoration: none; font-size: .8125rem; }
+.page .goal-bar { margin: 0 0 var(--s3); padding: var(--s3); }
+.goal-bar .goal-title { flex: 1 0 100%; }
+.goal-bar .goal-amt { font-weight: 800; color: var(--abyss); }
+.goal-bar progress { flex: 1 1 80px; min-width: 60px; height: 8px; border: 0; border-radius: 4px; overflow: hidden; -webkit-appearance: none; appearance: none; background: var(--foam); }
+.goal-bar progress::-webkit-progress-bar { background: var(--foam); }
+.goal-bar progress::-webkit-progress-value { background: var(--brand); border-radius: 4px; }
+.goal-bar progress::-moz-progress-bar { background: var(--brand); }
+.goal-bar.reached progress::-webkit-progress-value { background: var(--good); }
+.goal-left { color: var(--ink-soft); font-weight: 700; }
+.guide-offer span { font-weight: 700; }
+.forecast { display: block; font-size: .8125rem; }
+.margin-line { margin: 4px 0 0; font-weight: 800; color: var(--good); }
+.margin-line.loss { color: var(--bad); }
+.margin-line:empty { display: none; }
+.pack-box > summary { cursor: pointer; font-weight: 700; color: var(--brand); padding: 8px 0; }
+.pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); align-items: end; }
+.pack-grid .text-input { width: 100%; min-width: 0; }
+.count-row { align-items: center; }
+.count-row p { margin: 0; }
+#open-shop { gap: 6px; }
+.shop-list { display: flex; flex-direction: column; }
+.shop-row { display: flex; align-items: center; gap: var(--s2); padding: 10px 0; border-bottom: 1px solid var(--line); }
+.shop-main { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.shop-row .btn { gap: 4px; flex: none; }
+.shop-add { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.shop-add .text-input { width: 100%; min-width: 0; }
+.shop-add #shop-name, .shop-add .btn { grid-column: 1 / -1; }
+.shop-low-title { flex: 1 0 100%; }
+.guide-body { min-height: 260px; text-align: center; }
+.guide-ic { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto var(--s3); border-radius: 50%; background: var(--brand-soft); color: var(--brand); }
+.guide-lines, .guide-check { list-style: none; margin: var(--s3) 0 0; padding: 0; text-align: left; }
+.guide-lines li { padding: 10px 0; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.guide-check li { display: flex; align-items: center; gap: var(--s2); min-height: 52px; border-bottom: 1px solid var(--line); }
+.guide-mark { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-strong); }
+.guide-check li.done .guide-mark { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+.guide-label { flex: 1; }
+.guide-dots { display: flex; justify-content: center; gap: 8px; margin-top: var(--s3); }
+.guide-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--mist); }
+.guide-dots span.on { background: var(--brand); }
+.guide-nav { display: flex; gap: var(--s2); }
+.guide-nav .btn.big { flex: 1; }
+
 /* ---------- Text size (chosen in the ⋮ menu or Setting). Everything is sized in rem, so it all grows together. ---------- */
 :root[data-text="l"] { font-size: 112.5%; }
 :root[data-text="xl"] { font-size: 125%; }

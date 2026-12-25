@@ -12,6 +12,7 @@ import { openHelp } from './help.js';
 import { sendDayReport } from './dayreport.js';
 import { requirePin, lockNow, onLock, isUnlocked, counterMode, loadCounterMode } from './pin.js';
 import { openLook } from './look.js';
+import { openGuide } from './guide.js';
 import { renderFoods } from './foods.js';
 import { renderDashboard } from './dashboard.js';
 import { renderRecords } from './records.js';
@@ -55,6 +56,7 @@ setLabel(backupPill, T.backup.pillLabel);
 const moreBtn = menuButton({ id: 'app-more', label: T.kebab.more, cls: 'icon-btn', items: () => [
   { id: 'help-btn', icon: 'help', label: T.help.title, onclick: openHelp },
   { id: 'menu-look', icon: 'moon', label: T.look.title, onclick: openLook },
+  counterMode() ? null : { id: 'menu-guide', icon: 'info', label: T.plan.guide.title, onclick: openGuide },
   { id: 'menu-backup', icon: 'backup', label: T.kebab.backupNow, onclick: async () => { if (await requirePin()) await sendDayReport(); } },
   isInstalled() ? null : { id: 'install-btn', icon: 'install', label: T.top.install.replace(/^⬇\s*/, ''), onclick: async () => {
     if (canInstall()) { const result = await promptInstall(); if (result === 'accepted') toast(T.settings.installing, 'ok'); }

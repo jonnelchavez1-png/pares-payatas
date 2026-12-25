@@ -29,6 +29,11 @@
       "purpose": "maskable"
     }
   ],
+  "shortcuts": [
+    { "name": "Benta", "url": "./#/sell", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Utang", "url": "./#/utang", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Ulat", "url": "./#/dashboard", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
   "lang": "fil",
   "dir": "ltr",
   "categories": [

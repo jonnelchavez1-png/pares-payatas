@@ -848,6 +848,26 @@ export const FIL = {
     bioEnable: 'I-on ang fingerprint', bioDisable: 'I-off ang fingerprint', bioOn: 'Naka-on na ang fingerprint.', bioOff: 'Naka-off na ang fingerprint.',
     bioNo: 'Walang fingerprint o screen lock na magagamit sa device na ito.', bioUse: 'Gamitin ang fingerprint', bioFail: 'Hindi nakumpirma. Gamitin ang PIN.',
   },
+  plan: {
+    goal: { label: 'Benta goal bawat araw ₱', hint: 'Lalabas sa Benta at Buod. Iwanang blangko kung ayaw.', save: 'I-save ang goal', saved: 'Na-save ang goal.', off: 'Inalis ang goal.', bad: 'Ayusin ang halaga.', title: 'Goal ngayong araw', reached: 'Naabot na ang goal!', orders: (n) => `mga ${n} order pa`, left: (amt) => `${amt} pa` },
+    margin: { profit: (amt, pct) => `Tubo: ${amt} bawat isa (${pct}%)`, loss: (amt) => `Lugi ng ${amt} bawat isa`, pack: 'Kuwentahin mula sa pack', packPrice: 'Presyo ng isang pack ₱', packCount: 'Ilang serving ang nagagawa' },
+    forecast: { today: 'mauubos ngayong araw', days: (n) => `mga ${n} araw na lang` },
+    shop: {
+      title: 'Bibilhin', btn: (n) => (n ? `Bibilhin (${n})` : 'Bibilhin'), name: 'Ano ang bibilhin', namePh: 'Hal. baka, sibuyas', qty: 'Dami', qtyPh: 'Dami', price: 'Presyo bawat isa', pricePh: '₱ isa', add: 'Idagdag',
+      arrived: 'Dumating na', done: (name) => `${name}: dumating na.`, times: (q) => `Dami: ${q}`, toStock: (q) => `+${q} sa stock`, lowTitle: 'Paubos na. I-tap para ilista:', empty: 'Wala pang bibilhin.',
+      toExpense: 'Ilista sa Gastos ang binayad', fromDrawer: 'Galing sa kaha ang pambayad', badQty: 'Ayusin ang dami.', badPrice: 'Ayusin ang presyo.', full: 'Puno na ang listahan.',
+    },
+    guide: {
+      title: 'Gabay', offer: 'Bago ka rito?', offerBtn: 'Tingnan ang gabay', dismiss: 'Huwag muna', back: 'Bumalik', next: 'Susunod', close: 'Tapos na', skip: 'Isara ang gabay', go: 'Puntahan', done: 'Tapos na', todo: 'Hindi pa',
+      pages: [
+        { title: 'Pagbebenta', lines: ['I-tap ang paninda. Isang tap, isang order.', 'Sobra? I-tap ang − sa card.', 'I-tap ang Bayad, ilagay ang perang inabot, tapos Confirm.'] },
+        { title: 'Utang at Mesa', lines: ['Kakain muna bago magbayad? I-tap ang Mesa.', 'Utang? Sa Bayad, piliin ang Hulog / Utang at isulat ang pangalan.', 'Sa Reports → Utang makikita kung sino ang may utang.'] },
+        { title: 'Ulat at Backup', lines: ['Sa Reports makikita ang benta at kita.', 'Mag-backup araw-araw. Nasa phone lang ang datos mo.', 'PIN ang susi ng Settings at ng mga pagbabago.'] },
+      ],
+      checkTitle: 'Checklist bago magsimula',
+      check: { pin: 'May PIN na', cost: 'Ilagay ang puhunan ng paninda', qr: 'Ilagay ang QR pambayad', printer: 'I-setup ang printer', backup: 'Gumawa ng unang backup' },
+    },
+  },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',

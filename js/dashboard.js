@@ -7,7 +7,9 @@ import { reportSwitch } from './reportnav.js';
 import { currentRange, rangeText, dateBar } from './period.js';
 import { safePrint, summaryNode } from './print.js';
 import { fmt } from './money.js';
-import { getUnpaidSales, getCustomers, getSales, getRefunds, getPaymentsBetween, getExpenses, getMenu, localParts } from './db.js';
+import { getUnpaidSales, getCustomers, getSales, getRefunds, getPaymentsBetween, getExpenses, getMenu, getMeta, localParts } from './db.js';
+import { goalProgress, usePerDay, daysLeft } from './plan.js';
+import { goalBar } from './goal.js';
 import { groupUnpaid, foodState } from './sales.js';
 import { computeStats, salesSeries, hourSeries, peakHour, topFoods, expensesByCategory } from './stats.js';
 import { comparePeriod, pctChange } from './compare.js';
@@ -83,7 +85,19 @@ export async function renderDashboard(root) {
     barList({ title: T.dash.chartExp, id: 'chart-exp', tone: 'orange', rows: expensesByCategory(expenses).map((e) => ({ key: e.category, label: T.exp.cats[e.category] || e.category, value: e.amountC, valueText: fmt(e.amountC) })) }));
 
   // ----- foods that are running out (now, not only in this period) + the three best sellers: shown right under the cards -----
-  const lowFoods = menu.filter((m) => !m.hidden && foodState(m) !== 'ok');
+  const goalC = await getMeta('goalC');
+  const goal = !badRange && from === today && to === today ? goalProgress({ goalC, salesC: st.salesC, count: st.count }) : null;
+  const goalCard = goal ? goalBar(goal, { goalC, salesC: st.salesC, title: T.plan.goal.title }) : null;
+  // how fast each counted food has been going: the last 7 days before today (today itself on a brand new shop)
+  const ago = (n) => localParts(Date.now() - n * 86400000).date;
+  let recent = await getSales(ago(7), ago(1));
+  if (!recent.length) recent = await getSales(today, today);
+  const perDay = usePerDay(recent);
+  const forecast = (m) => {
+    const d = daysLeft(m.stock, perDay.get(m.id));
+    return d == null || d >= 8 || m.stock === 0 ? '' : d < 1 ? T.plan.forecast.today : T.plan.forecast.days(Math.floor(d));
+  };
+  const lowFoods = menu.filter((m) => !m.hidden && (foodState(m) !== 'ok' || forecast(m) === T.plan.forecast.today));
   const best = badRange ? [] : topFoods(st.rows, 3);
   const bestCard = best.length ? h('div', { class: 'card hl-card', id: 'best-sellers' },
     h('h3', { class: 'hl-title' }, icon('trend', 20), T.dash.topTitle),
@@ -92,7 +106,8 @@ export async function renderDashboard(root) {
   const lowCard = lowFoods.length ? h('div', { class: 'card hl-card warn', id: 'stock-alert' },
     h('h3', { class: 'hl-title' }, icon('alert', 20), T.dash.lowTitle),
     h('ul', { class: 'hl-list' }, lowFoods.slice(0, 5).map((m) => h('li', { 'data-id': m.id },
-      h('span', { class: 'hl-name' }, m.name), foodState(m) === 'out' ? h('span', { class: 'tag out' }, T.dash.stockOut) : h('span', { class: 'tag low' }, T.dash.stockLow(m.stock))))),
+      h('span', { class: 'hl-name' }, m.name, forecast(m) ? h('small', { class: 'muted forecast' }, forecast(m)) : null),
+      foodState(m) === 'out' ? h('span', { class: 'tag out' }, T.dash.stockOut) : h('span', { class: 'tag low' }, T.dash.stockLow(m.stock))))),
     lowFoods.length > 5 ? h('small', { class: 'muted' }, T.dash.lowMore(lowFoods.length - 5)) : null) : null;
   const highlights = bestCard || lowCard ? h('div', { class: 'hl-grid' }, bestCard, lowCard) : null;
 
@@ -197,7 +212,7 @@ export async function renderDashboard(root) {
     h('div', { class: 'row between period-row' },
       h('p', { class: 'period-label', role: 'status', 'aria-label': T.dash.periodLabel }, h('strong', null, when)),
       h('button', { class: 'pbtn', type: 'button', id: 'print-summary', title: T.print.printSummary, 'aria-label': T.print.printSummary, onclick: () => safePrint((cfg) => summaryNode({ st, owedC: all.total, label: when }, cfg)) }, icon('print', 22))),
-    cards, peakCard, highlights, delivCard, cashierCard, compare, ...notes,
+    goalCard, cards, peakCard, highlights, delivCard, cashierCard, compare, ...notes,
     h('div', { class: 'folds' },
       graphs ? fold('graphs', T.dash.graphsTitle, '', graphs) : null,
       fold('more', T.dash.moreTitle, '', more),

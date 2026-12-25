@@ -934,7 +934,7 @@ export function resetAll() {
     for (const n of DATA_STORES) await rq(t.objectStore(n).clear());
     seedMenu(t.objectStore('menu'));
     const m = t.objectStore('meta');
-    for (const k of ['saleCounter', 'ticketCounter', 'print', 'qr', 'lastBackup']) await rq(m.delete(k));
+    for (const k of ['saleCounter', 'ticketCounter', 'print', 'qr', 'lastBackup', 'shopList']) await rq(m.delete(k));
     await rq(m.put({ key: 'installedAt', value: Date.now() }));
   });
 }

@@ -3,7 +3,9 @@
 import { tablesOn, setTablesFlag, deliveryList, setDeliveryList, cashierList, setCashiers, serviceBp, setServiceBp } from './sellnav.js';
 import { MAX_PLATFORMS, MAX_CASHIERS, cleanCashiers, MAX_SERVICE_BP, pctToBp, bpToPct, cleanPlatform } from './sales.js';
 import { h, toast, confirmSheet, hintify } from './ui.js';
-import { countSales, getMeta } from './db.js';
+import { countSales, getMeta, setMeta } from './db.js';
+import { cleanGoalC } from './plan.js';
+import { parseMoney } from './money.js';
 import { runPinFlow, isUnlocked, onLock, lockNow, changePinFlow, newCodeFlow, counterMode, setCounterMode } from './pin.js';
 import { bioSupported, bioSaved, bioEnroll, bioForget } from './bio.js';
 import { lookPanel, getTheme, getTextSize } from './look.js';
@@ -159,9 +161,21 @@ export async function renderSettings(root) {
       h('button', { class: 'btn secondary', type: 'button', id: 'lock-now', onclick: () => lockNow() }, S.lockNow),
       h('button', { class: 'btn', type: 'button', id: 'sign-out', onclick: () => { signOut().then(() => { location.hash = '#/sell'; location.reload(); }); } }, S.signOut)));
   const tablesIn = h('input', { type: 'checkbox', id: 'use-tables', checked: tablesOn(), onchange: async () => { try { await setTablesFlag(tablesIn.checked); const rt = document.querySelector('#sec-store .acc-right'); if (rt) rt.textContent = tablesOn() ? S.tablesOn : S.tablesOff; toast(S.saved, 'ok'); } catch { toast(T.sell.saveFail, 'bad'); } } });
+  const G = T.plan.goal;
+  const goalC = cleanGoalC(await getMeta('goalC'));
+  const goalIn = h('input', { class: 'text-input num', id: 'goal-in', type: 'text', inputmode: 'decimal', maxlength: '10', autocomplete: 'off', placeholder: '0', value: goalC ? String(goalC / 100) : '' });
+  const goalSave = h('button', { class: 'btn secondary wide', type: 'button', id: 'goal-save', onclick: async () => {
+    const t = goalIn.value.trim();
+    const c = t === '' ? 0 : parseMoney(t);
+    if (c !== 0 && !cleanGoalC(c)) { toast(G.bad, 'bad'); return; }
+    try { await setMeta('goalC', c); } catch { toast(T.sell.saveFail, 'bad'); return; }
+    toast(c ? G.saved : G.off, 'ok');
+  } }, G.save);
   const storeCard = h('div', { class: 'stack' },
     h('p', null, S.tablesHint),
-    h('label', { class: 'check-row' }, tablesIn, h('span', null, S.tablesLabel)));
+    h('label', { class: 'check-row' }, tablesIn, h('span', null, S.tablesLabel)),
+    h('label', { class: 'label', for: 'goal-in' }, G.label), goalIn,
+    h('p', { class: 'muted small', id: 'goal-hint' }, G.hint), goalSave);
   // ----- Delivery apps and the commission each one keeps -----
   const DV = T.deliv.set;
   const savedDeliv = deliveryList();

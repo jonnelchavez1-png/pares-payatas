@@ -778,6 +778,26 @@ export const EN = {
     bioEnable: 'Turn on fingerprint', bioDisable: 'Turn off fingerprint', bioOn: 'Fingerprint is on.', bioOff: 'Fingerprint is off.',
     bioNo: 'This device has no fingerprint or screen lock to use.', bioUse: 'Use fingerprint', bioFail: 'Not confirmed. Use the PIN.',
   },
+  plan: {
+    goal: { label: 'Daily sales goal ₱', hint: 'Shows on Sales and Summary. Leave blank if not wanted.', save: 'Save goal', saved: 'Goal saved.', off: 'Goal removed.', bad: 'Check the amount.', title: 'Today’s goal', reached: 'Goal reached!', orders: (n) => `about ${n} more orders`, left: (amt) => `${amt} to go` },
+    margin: { profit: (amt, pct) => `Profit: ${amt} each (${pct}%)`, loss: (amt) => `Loses ${amt} each`, pack: 'Work it out from a pack', packPrice: 'Price of one pack ₱', packCount: 'Servings it makes' },
+    forecast: { today: 'will run out today', days: (n) => `about ${n} days left` },
+    shop: {
+      title: 'To buy', btn: (n) => (n ? `To buy (${n})` : 'To buy'), name: 'What to buy', namePh: 'e.g. beef, onions', qty: 'Qty', qtyPh: 'Qty', price: 'Price each', pricePh: '₱ each', add: 'Add',
+      arrived: 'Arrived', done: (name) => `${name}: arrived.`, times: (q) => `Qty: ${q}`, toStock: (q) => `+${q} to stock`, lowTitle: 'Running out. Tap to list:', empty: 'Nothing to buy yet.',
+      toExpense: 'Record the payment in Expenses', fromDrawer: 'Paid from the cash drawer', badQty: 'Check the quantity.', badPrice: 'Check the price.', full: 'The list is full.',
+    },
+    guide: {
+      title: 'Guide', offer: 'New here?', offerBtn: 'See the guide', dismiss: 'Not now', back: 'Back', next: 'Next', close: 'Done', skip: 'Close the guide', go: 'Go', done: 'Done', todo: 'Not yet',
+      pages: [
+        { title: 'Selling', lines: ['Tap an item. One tap, one order.', 'Too many? Tap − on the card.', 'Tap Pay, enter the money received, then Confirm.'] },
+        { title: 'Utang and tables', lines: ['Eating first, paying later? Tap Table.', 'Utang? In Pay, choose Installment / Utang and write the name.', 'Reports → Utang shows who owes.'] },
+        { title: 'Reports and backup', lines: ['Reports shows sales and profit.', 'Back up every day. Your data is only on this phone.', 'The PIN protects Settings and changes.'] },
+      ],
+      checkTitle: 'Checklist before you start',
+      check: { pin: 'PIN is set', cost: 'Enter the cost of your items', qr: 'Add the payment QR', printer: 'Set up the printer', backup: 'Make the first backup' },
+    },
+  },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',

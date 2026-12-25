@@ -101,6 +101,15 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.21.0
+
+- **Benta goal** bawat araw (Settings → Paraan ng Bentahan): makikita sa Benta at Buod, pati ilang order pa.
+- **Tubo** habang nagse-set ng presyo, at kuwenta ng puhunan mula sa presyo ng pack.
+- **Paubos na**: tantiya kung ilang araw na lang, mula sa sariling benta.
+- **Bibilhin** (Paninda): listahan na may dami, presyo at total. "Dumating na" ang nagdadagdag ng stock at gastos.
+- **Gabay** sa unang gamit at checklist (⋮ menu).
+- **Shortcuts**: pindutin nang matagal ang icon ng app para dumiretso sa Benta, Utang o Ulat.
+
 ## 3.20.0
 
 - **Kahera mode** (Settings → PIN): benta lang ang bukas. Paninda, Ulat, Kaha at Settings ay PIN ng may-ari. Bubukas ang app nang diretso sa Benta.

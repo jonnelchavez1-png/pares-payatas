@@ -7,6 +7,7 @@ import { saveMenuItem, deleteMenuItem, moveMenuItem, getMenu } from './db.js';
 import { FOOD_CATS, guessCat, isCombo, comboCostC, MAX_PARTS, MAX_PART_QTY } from './sales.js';
 import { fmt } from './money.js';
 import { T } from './text.js';
+import { margin, servingCostC } from './plan.js';
 import { shrinkPhoto } from './photo.js';
 import { productPhoto } from './product-images.js';
 
@@ -134,7 +135,23 @@ export async function openFoodEditor(item, done) {
   const checkOver = () => {
     const p = parseMoney(priceInput.value); const c = costInput.value.trim() === '' ? null : parseMoney(costInput.value);
     warn.textContent = p && c != null && c > p ? T.menu.costOver : '';
+    const m = margin(p, c);
+    profitLine.textContent = !m ? '' : m.profitC < 0 ? T.plan.margin.loss(fmt(-m.profitC)) : T.plan.margin.profit(fmt(m.profitC), m.pct);
+    profitLine.classList.toggle('loss', !!m && m.profitC < 0);
   };
+  const profitLine = h('p', { class: 'margin-line num', id: 'margin-line', role: 'status' });
+  const M = T.plan.margin;
+  const packPrice = h('input', { id: 'pack-price', class: 'text-input num', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0' });
+  const packCount = h('input', { id: 'pack-count', class: 'text-input num', type: 'text', inputmode: 'numeric', maxlength: '6', autocomplete: 'off', placeholder: '0' });
+  const fromPack = () => {
+    const c = servingCostC(parseMoney(packPrice.value), Number(packCount.value.trim()));
+    if (c != null) { costInput.value = pesos(c); checkOver(); }
+  };
+  packPrice.addEventListener('input', fromPack); packCount.addEventListener('input', fromPack);
+  const packBox = h('details', { class: 'more pack-box', id: 'pack-box' }, h('summary', null, M.pack),
+    h('div', { class: 'pack-grid' },
+      h('label', { class: 'field' }, h('span', { class: 'label' }, M.packPrice), packPrice),
+      h('label', { class: 'field' }, h('span', { class: 'label' }, M.packCount), packCount)));
   priceInput.addEventListener('input', checkOver); costInput.addEventListener('input', checkOver);
   for (const el of [nameInput, priceInput, costInput, stockInput]) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
 
@@ -158,7 +175,8 @@ export async function openFoodEditor(item, done) {
           h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'up', onclick: () => move(-1) }, '▲ ' + T.menu.moveUp),
           h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'down', onclick: () => move(1) }, '▼ ' + T.menu.moveDown))),
       isNew ? null : h('button', { class: 'btn secondary danger-text wide', type: 'button', onclick: remove }, T.menu.remove));
-  costField.append(h('label', { for: 'm-cost', class: 'label' }, T.menu.cost + ' (₱)'), costInput, h('small', { class: 'muted' }, T.menu.costHint));
+  costField.append(h('label', { for: 'm-cost', class: 'label' }, T.menu.cost + ' (₱)'), costInput, h('small', { class: 'muted' }, T.menu.costHint), profitLine, packBox);
+  checkOver();
   stockWrap.append(h('label', { class: 'check', for: 'm-track' }, track, h('span', null, T.menu.track)), stockBox);
   openSheet(hintify(body), { label: isNew ? T.menu.newTitle : T.menu.editTitle(item.name), onClose: done });
   comboOn.addEventListener('change', () => { err.textContent = ''; paintCombo(); });
