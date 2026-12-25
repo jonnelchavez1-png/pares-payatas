@@ -4,7 +4,9 @@ import { tablesOn, setTablesFlag, deliveryList, setDeliveryList, cashierList, se
 import { MAX_PLATFORMS, MAX_CASHIERS, cleanCashiers, MAX_SERVICE_BP, pctToBp, bpToPct, cleanPlatform } from './sales.js';
 import { h, toast, confirmSheet, hintify } from './ui.js';
 import { countSales, getMeta } from './db.js';
-import { runPinFlow, isUnlocked, onLock, lockNow, changePinFlow, newCodeFlow } from './pin.js';
+import { runPinFlow, isUnlocked, onLock, lockNow, changePinFlow, newCodeFlow, counterMode, setCounterMode } from './pin.js';
+import { bioSupported, bioSaved, bioEnroll, bioForget } from './bio.js';
+import { lookPanel, getTheme, getTextSize } from './look.js';
 import { canInstall, isInstalled, isIos, promptInstall } from './install.js';
 import { icon } from './icons.js';
 import { APP_VERSION, backupDue } from './backup.js';
@@ -127,7 +129,28 @@ export async function renderSettings(root) {
     d.addEventListener('toggle', () => { openSec[id] = d.open; });
     return d;
   }
+  // ----- Kahera mode and fingerprint -----
+  const SC = T.secure;
+  const counterIn = h('input', { type: 'checkbox', id: 'counter-mode', checked: counterMode(), onchange: async () => {
+    try { await setCounterMode(counterIn.checked); } catch { counterIn.checked = !counterIn.checked; toast(T.sell.saveFail, 'bad'); return; }
+    toast(counterIn.checked ? SC.counterOn : SC.counterOff, 'ok');
+    const right = root.querySelector('#sec-pin .acc-right');
+    if (right) right.textContent = counterIn.checked ? SC.counterTag : '';
+  } });
+  const bioBox = h('div', { class: 'stack', id: 'bio-settings' });
+  const paintBio = async () => {
+    const [can, saved] = await Promise.all([bioSupported(), bioSaved()]);
+    bioBox.replaceChildren(h('h3', null, SC.bioTitle), h('p', { class: 'muted small' }, can ? SC.bioHint : SC.bioNo),
+      can ? h('button', { class: 'btn secondary', type: 'button', id: 'bio-toggle', onclick: async () => {
+        if (saved) { await bioForget(); toast(SC.bioOff, 'ok'); } else if (await bioEnroll(T.appName)) toast(SC.bioOn, 'ok'); else toast(SC.bioFail, 'bad');
+        await paintBio();
+      } }, icon('finger', 20), saved ? SC.bioDisable : SC.bioEnable) : '');
+  };
+  paintBio().catch(() => {});
   const pinCard = h('div', { class: 'stack' },
+    h('label', { class: 'check-row' }, counterIn, h('span', null, SC.counterLabel)),
+    h('p', { class: 'muted small', id: 'counter-hint' }, SC.counterHint),
+    bioBox,
     h('p', null, S.pinText),
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn secondary', type: 'button', id: 'change-pin', onclick: () => changePinFlow() }, S.changePin),
@@ -216,7 +239,8 @@ export async function renderSettings(root) {
       section('delivery', 'bike', T.deliv.set.title, savedDeliv.map((p) => p.name).join(', '), delivCard),
       section('cashier', 'user', CS.title, savedCash.join(', '), cashCard),
       section('service', 'gift', SV.title, serviceBp() ? serviceBp() / 100 + '%' : '', svcCard),
-      section('pin', 'lock', S.pinTitle, '', pinCard),
+      section('pin', 'lock', S.pinTitle, counterMode() ? SC.counterTag : '', pinCard),
+      section('look', 'moon', T.look.title, T.look.themes[getTheme()] + ' · ' + T.look.sizes[getTextSize()], lookPanel()),
       section('lang', 'globe', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
       section('install', 'install', S.installTitle, isInstalled() ? S.installedShort : '', installCard),
       section('data', 'settings', S.dataTitle, 'v' + APP_VERSION, dataCard))));

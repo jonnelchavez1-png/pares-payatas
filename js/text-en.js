@@ -767,6 +767,17 @@ export const EN = {
   },
   tender: { change: 'Change: Cash / QR', toQr: 'Change this to QR / Online?', toCash: 'Change this to Cash?', yes: 'Yes, change it', done: 'Payment method changed.', fail: 'This sale can no longer be changed.' },
   sharer: { button: 'Share', receipt: 'Share receipt', copied: 'Receipt copied. Paste it in a message.', fail: 'Could not share the receipt.' },
+  look: {
+    title: 'Look and text', theme: 'Colour', themes: { light: 'Light', dark: 'Dark', auto: 'Same as phone' },
+    size: 'Text size', sizes: { n: 'Normal', l: 'Large', xl: 'Larger' }, done: 'Done',
+  },
+  secure: {
+    counterLabel: 'Cashier mode', counterHint: 'Only selling is open. Items, Reports, Cash drawer and Settings ask for the PIN. The app opens straight to Sales.',
+    counterOn: 'Cashier mode is on.', counterOff: 'Cashier mode is off.', counterEnter: 'Owner PIN', counterTag: 'Cashier mode',
+    bioTitle: 'Fingerprint', bioHint: 'Faster than the PIN. The PIN still works. Note: a helper who knows your phone lock can also get in.',
+    bioEnable: 'Turn on fingerprint', bioDisable: 'Turn off fingerprint', bioOn: 'Fingerprint is on.', bioOff: 'Fingerprint is off.',
+    bioNo: 'This device has no fingerprint or screen lock to use.', bioUse: 'Use fingerprint', bioFail: 'Not confirmed. Use the PIN.',
+  },
   monthx: {
     title: 'For the Accountant', hint: 'One ZIP with Sales, Refunds, Expenses, Utang payments and a Summary for the whole month. Open in Excel or Google Sheets.',
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',

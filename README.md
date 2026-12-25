@@ -101,6 +101,12 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.20.0
+
+- **Kahera mode** (Settings → PIN): benta lang ang bukas. Paninda, Ulat, Kaha at Settings ay PIN ng may-ari. Bubukas ang app nang diretso sa Benta.
+- **Fingerprint**: opsyonal na pamalit sa pag-type ng PIN, gamit ang lock ng phone. Gagana pa rin ang PIN.
+- **Madilim na kulay** at **laki ng letra**: sa ⋮ menu o sa Settings.
+
 ## 3.19.0
 
 - Utang: limit bawat tao at petsa ng pangako (Reports > Utang > pangalan). Kapag lampas sa limit, may babala sa Bayad at kailangan ang PIN ng may-ari.

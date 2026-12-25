@@ -837,6 +837,17 @@ export const FIL = {
   },
   tender: { change: 'Palitan: Cash / QR', toQr: 'Gawing QR / Online ang bayad?', toCash: 'Gawing Cash ang bayad?', yes: 'Oo, palitan', done: 'Napalitan ang paraan ng bayad.', fail: 'Hindi na puwedeng palitan ang bentang ito.' },
   sharer: { button: 'Share', receipt: 'I-share ang resibo', copied: 'Nakopya ang resibo. I-paste sa message.', fail: 'Hindi ma-share ang resibo.' },
+  look: {
+    title: 'Itsura at letra', theme: 'Kulay', themes: { light: 'Maliwanag', dark: 'Madilim', auto: 'Gaya ng phone' },
+    size: 'Laki ng letra', sizes: { n: 'Normal', l: 'Malaki', xl: 'Mas malaki' }, done: 'Tapos na',
+  },
+  secure: {
+    counterLabel: 'Kahera mode', counterHint: 'Benta lang ang bukas. Kailangan ng PIN sa Paninda, Ulat, Kaha at Settings. Bubukas ang app nang diretso sa Benta.',
+    counterOn: 'Naka-on na ang Kahera mode.', counterOff: 'Naka-off na ang Kahera mode.', counterEnter: 'PIN ng may-ari', counterTag: 'Kahera mode',
+    bioTitle: 'Fingerprint', bioHint: 'Mas mabilis kaysa PIN. Gagana pa rin ang PIN. Babala: kung alam ng katulong ang lock ng phone mo, makakapasok din siya.',
+    bioEnable: 'I-on ang fingerprint', bioDisable: 'I-off ang fingerprint', bioOn: 'Naka-on na ang fingerprint.', bioOff: 'Naka-off na ang fingerprint.',
+    bioNo: 'Walang fingerprint o screen lock na magagamit sa device na ito.', bioUse: 'Gamitin ang fingerprint', bioFail: 'Hindi nakumpirma. Gamitin ang PIN.',
+  },
   monthx: {
     title: 'Para sa Accountant', hint: 'ZIP na may Benta, Refund, Gastos, Bayad sa Utang at Buod ng buong buwan. Buksan sa Excel o Google Sheets.',
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',

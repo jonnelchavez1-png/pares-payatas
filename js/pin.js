@@ -7,11 +7,21 @@ import { getMeta, setMeta } from './db.js';
 import { attachKeyboard } from './keypad.js';
 import { T } from './text.js';
 import { icon } from './icons.js';
+import { bioSaved, bioSupported, bioVerify } from './bio.js';
 
 let idleMs = 3 * 60 * 1000;
 let unlockedUntil = 0;
 let lockTimer = null;
 const lockListeners = new Set();
+
+let counter = false; // Kahera mode: only selling is open without the PIN
+export const counterMode = () => counter;
+export async function loadCounterMode() { counter = (await getMeta('counterMode')) === true && !!(await getMeta('pin')); }
+export async function setCounterMode(on) {
+  await setMeta('counterMode', !!on);
+  counter = !!on;
+  window.dispatchEvent(new Event('gp-counter'));
+}
 
 export const _setIdleMs = (ms) => { idleMs = ms; }; // used by tests only
 export const isUnlocked = () => Date.now() < unlockedUntil;
@@ -179,11 +189,19 @@ export async function runPinFlow(box, { onDone, cancel, enterHint, setupHint, en
 
   function enterPage() {
     const forgot = h('button', { class: 'btn secondary wide', type: 'button', onclick: () => recoveryEnterPage() }, T.pin.forgot);
-    padPage({ title: enterTitle || T.pin.enterTitle, hint: enterHint || T.pin.enterHint, extra: forgot, onComplete: async (d) => {
+    const accept = () => { if (keepOpen) unlock(); onDone(true); };
+    let msg = null;
+    const finger = h('button', { class: 'btn wide bio-btn', type: 'button', id: 'bio-go', hidden: true, onclick: async () => {
+      const ok = await bioVerify();
+      if (!box.isConnected) return;
+      if (ok) accept(); else msg.textContent = T.secure.bioFail;
+    } }, icon('finger', 22), T.secure.bioUse);
+    msg = padPage({ title: enterTitle || T.pin.enterTitle, hint: enterHint || T.pin.enterHint, extra: h('div', { class: 'stack pin-extra' }, finger, forgot), onComplete: async (d) => {
       const r = await checkPin(d);
-      if (r.ok) { if (keepOpen) unlock(); onDone(true); return undefined; }
+      if (r.ok) { accept(); return undefined; }
       return r.wait ? T.pin.lockedMsg(r.wait) : T.pin.wrong(r.left);
     } });
+    Promise.all([bioSaved(), bioSupported()]).then(([saved, can]) => { finger.hidden = !(saved && can); }).catch(() => {});
   }
 
   if (await hasPin()) enterPage(); else setupPage();

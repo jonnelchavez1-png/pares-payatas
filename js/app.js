@@ -1,6 +1,6 @@
 // App shell: header, the 4 always-visible tabs (Benta, Paninda, Ulat, Setting), offline note, install button, service worker.
 import { loadTablesFlag, loadDeliveryList, loadCashiers, loadService } from './sellnav.js';
-import { h, toast, menuButton } from './ui.js';
+import { h, toast, menuButton, sheetOpen } from './ui.js';
 import { openDb, setMeta, getMeta } from './db.js';
 import { backupDue } from './backup.js';
 import { FLASH_KEY, backupTimes } from './backupflow.js';
@@ -10,7 +10,8 @@ import { renderKaha } from './kaha.js';
 import { renderUtang } from './utang.js';
 import { openHelp } from './help.js';
 import { sendDayReport } from './dayreport.js';
-import { requirePin, lockNow } from './pin.js';
+import { requirePin, lockNow, onLock, isUnlocked, counterMode, loadCounterMode } from './pin.js';
+import { openLook } from './look.js';
 import { renderFoods } from './foods.js';
 import { renderDashboard } from './dashboard.js';
 import { renderRecords } from './records.js';
@@ -53,6 +54,7 @@ const backupPill = h('button', { class: 'icon-btn backup-btn', id: 'backup-pill'
 setLabel(backupPill, T.backup.pillLabel);
 const moreBtn = menuButton({ id: 'app-more', label: T.kebab.more, cls: 'icon-btn', items: () => [
   { id: 'help-btn', icon: 'help', label: T.help.title, onclick: openHelp },
+  { id: 'menu-look', icon: 'moon', label: T.look.title, onclick: openLook },
   { id: 'menu-backup', icon: 'backup', label: T.kebab.backupNow, onclick: async () => { if (await requirePin()) await sendDayReport(); } },
   isInstalled() ? null : { id: 'install-btn', icon: 'install', label: T.top.install.replace(/^⬇\s*/, ''), onclick: async () => {
     if (canInstall()) { const result = await promptInstall(); if (result === 'accepted') toast(T.settings.installing, 'ok'); }
@@ -62,7 +64,8 @@ const moreBtn = menuButton({ id: 'app-more', label: T.kebab.more, cls: 'icon-btn
 
 const tabButtons = new Map();
 const nav = h('nav', { class: 'tabs', 'aria-label': T.tabsLabel }, TABS.map((t) => {
-  const a = h('a', { class: 'tab', href: '#/' + t.id, 'data-tab': t.id }, h('span', { class: 'tab-icon' }, icon(t.icon, 24)), h('span', { class: 'tab-label' }, t.label));
+  const a = h('a', { class: 'tab', href: '#/' + t.id, 'data-tab': t.id }, h('span', { class: 'tab-icon' }, icon(t.icon, 24)), h('span', { class: 'tab-label' }, t.label),
+    t.id === 'sell' ? null : h('span', { class: 'tab-lock', 'aria-hidden': 'true' }, icon('lock', 14)));
   tabButtons.set(t.id, a);
   return a;
 }));
@@ -97,21 +100,37 @@ async function syncBackup() {
 }
 window.addEventListener('gp-backup', syncBackup);
 
+// In Kahera mode only selling is open: Paninda, Ulat, Kaha and Settings are the owner's.
+const viewNow = () => { const id = (location.hash.match(/^#\/(\w+)/) || [])[1]; return (Object.hasOwn(VIEWS, id) && VIEWS[id]) || VIEWS.sell; };
+const guarded = (v) => counterMode() && (v.id !== 'sell' || v === VIEWS.cash);
+function syncCounter() { nav.classList.toggle('counter', counterMode() && !isUnlocked()); }
+window.addEventListener('gp-counter', syncCounter);
+onLock(() => {
+  syncCounter();
+  if (guarded(viewNow()) && !isUnlocked() && !sheetOpen() && signedInDone) location.replace('#/sell'); // left alone for 3 minutes
+});
+
 let drawing = 0;
+let signedInDone = false;
 async function route() {
   const id = (location.hash.match(/^#\/(\w+)/) || [])[1];
   const view0 = (Object.hasOwn(VIEWS, id) && VIEWS[id]) || VIEWS.sell; // Benta opens first
   const tab = TABS.find((t) => t.id === view0.id);
-  if (tab.id === 'sell') lockNow(); // back at the counter: whoever holds the phone next needs the PIN again
+  const mine = ++drawing;
+  if (guarded(view0)) { // Kahera mode: the owner's PIN first, or stay on Benta
+    const ok = await requirePin({ enterHint: T.secure.counterEnter });
+    if (mine !== drawing) return;
+    if (!ok) { location.replace('#/sell'); return; }
+  } else if (tab.id === 'sell') lockNow(); // back at the counter: whoever holds the phone next needs the PIN again
   for (const [tid, el] of tabButtons) {
     el.classList.toggle('on', tid === tab.id);
     if (tid === tab.id) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
-  const mine = ++drawing;
   try {
     const box = h('div', { class: 'view-inner' });
     await view0.render(box);
     if (mine === drawing) view.replaceChildren(box);
+    syncCounter();
   } catch (e) {
     if (mine === drawing) view.replaceChildren(problem(e));
   }
@@ -143,7 +162,10 @@ window.addEventListener('hashchange', route);
   await loadDeliveryList();
   await loadCashiers();
   await loadService();
-  if (!signedIn()) await showHome(); // the Home screen first; the app opens after the PIN
+  await loadCounterMode();
+  // the Home screen first; the app opens after the PIN. In Kahera mode the helper can sell at once.
+  if (!counterMode() && !signedIn()) await showHome();
+  signedInDone = true;
   await route();
   syncBackup();
   reconnectPrinter();
