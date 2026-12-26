@@ -2,8 +2,10 @@
 import { loadTablesFlag, loadDeliveryList, loadCashiers, loadService } from './sellnav.js';
 import { h, toast, menuButton, sheetOpen } from './ui.js';
 import { openDb, setMeta, getMeta } from './db.js';
-import { backupDue } from './backup.js';
-import { FLASH_KEY, backupTimes } from './backupflow.js';
+import { FLASH_KEY } from './backupflow.js';
+import { collectNotices, urgentCount, openNotices } from './notify.js';
+import { netState, onNetChange, checkNet, watchNet } from './net.js';
+import { watchPeek } from './peek.js';
 import { renderSell } from './sell.js';
 import { renderTables } from './orders.js';
 import { renderKaha } from './kaha.js';
@@ -18,7 +20,7 @@ import { renderDashboard } from './dashboard.js';
 import { renderRecords } from './records.js';
 import { renderGastos } from './gastos.js';
 import { renderSettings } from './settings.js';
-import { canInstall, isInstalled, isIos, promptInstall } from './install.js';
+import { onInstallChange } from './install.js';
 import { printerConnected, printerBusy, onPrinterChange, getMethod, isDirect, connectPrinter, reconnectPrinter } from './printer-connection.js';
 import { icon } from './icons.js';
 import { signedIn, showHome } from './home.js';
@@ -29,7 +31,7 @@ const TABS = [
   { id: 'sell', label: T.tabs.sell, icon: 'sell', render: renderSell },
   { id: 'foods', label: T.tabs.foods, icon: 'foods', render: renderFoods },
   { id: 'dashboard', label: T.tabs.report, icon: 'report', render: renderDashboard },
-  { id: 'settings', label: T.tabs.settings, icon: 'settings', render: renderSettings },
+  { id: 'settings', label: T.tabs.settings, icon: 'gear', render: renderSettings },
 ];
 const VIEWS = { sell: TABS[0], foods: TABS[1], dashboard: TABS[2], records: { ...TABS[2], render: renderRecords }, expenses: { ...TABS[2], render: renderGastos }, utang: { ...TABS[2], render: renderUtang }, tables: { ...TABS[0], render: renderTables }, cash: { ...TABS[0], render: renderKaha }, settings: TABS[3] };
 
@@ -38,35 +40,35 @@ const app = document.getElementById('app');
 const view = h('main', { id: 'view', class: 'view' });
 const toastBox = h('div', { id: 'toast', class: 'toast', role: 'status', 'aria-live': 'polite' });
 
-// Header = logo + only what is needed now (printer state, a backup that is due, offline) + one ⋮ menu for the rest.
-// Names live in aria-label/title, so the bar stays clean.
-const setLabel = (el, text) => { el.setAttribute('aria-label', text); el.title = text; };
-const offlinePill = h('span', { class: 'icon-btn status-only offline', id: 'offline-ind', role: 'status', hidden: true }, icon('offline', 22));
-setLabel(offlinePill, T.top.offline);
+// Header = logo and screen name, then: internet, the bell, the printer, and one ⋮ menu for the rest.
+// Names live in aria-label and a floating name tag, so the bar stays clean and nothing is pushed around.
+const setLabel = (el, text) => { el.setAttribute('aria-label', text); el.dataset.tip = text; };
+// green glow = online, red = no internet. The icon changes too, so it does not depend on colour alone.
+const netBtn = h('button', { class: 'icon-btn net-btn', type: 'button', id: 'net-ind', onclick: async () => {
+  await checkNet();
+  toast(netState() === 'off' ? T.notify.netOffMsg : T.notify.netOnMsg, netState() === 'off' ? 'bad' : 'ok');
+} });
+const badge = h('span', { class: 'bell-count', 'aria-hidden': 'true', hidden: true });
+const bellBtn = h('button', { class: 'icon-btn bell-btn', type: 'button', id: 'bell', onclick: async () => openNotices(await gather()) }, icon('bell', 22), badge);
+setLabel(bellBtn, T.notify.title);
 // One tap connects the printer (no PIN needed, so the cashier can do it). When it is already connected the tap opens the printer setting.
 const printerPill = h('button', { class: 'icon-btn printer-btn is-off', type: 'button', id: 'printer-pill', onclick: async () => {
   if (isDirect(getMethod()) && !printerConnected()) {
     try { await connectPrinter(); toast(T.print.connected, 'ok'); } catch (e) { toast(T.print.errors[e.code] || T.print.errors.FAILED, 'bad'); }
   } else location.hash = '#/settings';
 } }, icon('print', 22), h('span', { class: 'status-dot', 'aria-hidden': 'true' }));
-// shows when the last backup is a day old (or older); one tap sends the backup (PIN first: it holds all the sales)
-const backupPill = h('button', { class: 'icon-btn backup-btn', id: 'backup-pill', type: 'button', hidden: true,
-  onclick: async () => { if (await requirePin()) await sendDayReport(); } }, icon('backup', 22), h('span', { class: 'status-dot warn', 'aria-hidden': 'true' }));
-setLabel(backupPill, T.backup.pillLabel);
 const moreBtn = menuButton({ id: 'app-more', label: T.kebab.more, cls: 'icon-btn', items: () => [
   { id: 'help-btn', icon: 'help', label: T.help.title, onclick: openHelp },
   { id: 'menu-look', icon: 'moon', label: T.look.title, onclick: openLook },
   counterMode() ? null : { id: 'menu-guide', icon: 'info', label: T.plan.guide.title, onclick: openGuide },
   { id: 'menu-backup', icon: 'backup', label: T.kebab.backupNow, onclick: async () => { if (await requirePin()) await sendDayReport(); } },
-  isInstalled() ? null : { id: 'install-btn', icon: 'install', label: T.top.install.replace(/^⬇\s*/, ''), onclick: async () => {
-    if (canInstall()) { const result = await promptInstall(); if (result === 'accepted') toast(T.settings.installing, 'ok'); }
-    else toast(isIos() ? T.settings.ios : T.settings.manual);
-  } },
 ] });
+moreBtn.dataset.tip = T.kebab.more;
 
 const tabButtons = new Map();
 const nav = h('nav', { class: 'tabs', 'aria-label': T.tabsLabel }, TABS.map((t) => {
-  const a = h('a', { class: 'tab', href: '#/' + t.id, 'data-tab': t.id }, h('span', { class: 'tab-icon' }, icon(t.icon, 24)), h('span', { class: 'tab-label' }, t.label),
+  const a = h('a', { class: 'tab', href: '#/' + t.id, 'data-tab': t.id },
+    h('span', { class: 'tab-pill' }, h('span', { class: 'tab-icon' }, icon(t.icon, 24)), h('span', { class: 'tab-label' }, t.label)),
     t.id === 'sell' ? null : h('span', { class: 'tab-lock', 'aria-hidden': 'true' }, icon('lock', 14)));
   tabButtons.set(t.id, a);
   return a;
@@ -77,7 +79,7 @@ const screenName = h('span', { id: 'screen-name' }, T.appName);
 app.replaceChildren(
   h('header', { class: 'topbar' },
     h('div', { class: 'brand' }, h('img', { src: 'icons/icon-192.png', alt: '', width: 32, height: 32 }), screenName),
-    h('div', { class: 'top-right' }, offlinePill, backupPill, printerPill, moreBtn)),
+    h('div', { class: 'top-right' }, netBtn, bellBtn, printerPill, moreBtn)),
   view, nav, toastBox);
 
 function syncPrinterStatus(connected = printerConnected(), reason = 'state') {
@@ -94,21 +96,43 @@ function syncPrinterStatus(connected = printerConnected(), reason = 'state') {
 }
 syncPrinterStatus();
 onPrinterChange(syncPrinterStatus);
-function syncOnline() { offlinePill.hidden = navigator.onLine; }
-window.addEventListener('online', syncOnline);
-window.addEventListener('offline', syncOnline);
-syncOnline();
-
-async function syncBackup() {
-  try { backupPill.hidden = !backupDue(await backupTimes()); } catch { /* the pill is only a reminder */ }
+function syncNet() {
+  const off = netState() === 'off';
+  netBtn.replaceChildren(icon(off ? 'offline' : 'wifi', 20));
+  netBtn.classList.toggle('off', off);
+  setLabel(netBtn, off ? T.notify.netOff : T.notify.netOn);
 }
-window.addEventListener('gp-backup', syncBackup);
+syncNet();
+onNetChange(() => { syncNet(); syncBell(); });
+
+// ----- the bell -----
+let updateReady = false;
+const gather = () => collectNotices({ owner: !counterMode() || isUnlocked(), updateReady });
+let bellTimer = 0;
+let started = false; // nothing is read before the database is open
+function syncBell() {
+  clearTimeout(bellTimer);
+  bellTimer = setTimeout(async () => {
+    if (!started) return;
+    try {
+      const n = urgentCount(await gather());
+      badge.hidden = !n;
+      badge.textContent = n > 9 ? '9+' : String(n);
+      setLabel(bellBtn, n ? `${T.notify.title} (${n})` : T.notify.title);
+    } catch { /* the bell is only a reminder */ }
+  }, 600);
+}
+window.addEventListener('gp-backup', syncBell);
+window.addEventListener('popstate', syncBell); // a sale, a payment or an edit ends by closing its pop-up
+onPrinterChange(syncBell);
+onInstallChange(syncBell);
+setInterval(() => { if (document.visibilityState === 'visible') syncBell(); }, 60000);
 
 // In Kahera mode only selling is open: Paninda, Ulat, Kaha and Settings are the owner's.
 const viewNow = () => { const id = (location.hash.match(/^#\/(\w+)/) || [])[1]; return (Object.hasOwn(VIEWS, id) && VIEWS[id]) || VIEWS.sell; };
 const guarded = (v) => counterMode() && (v.id !== 'sell' || v === VIEWS.cash);
 function syncCounter() { nav.classList.toggle('counter', counterMode() && !isUnlocked()); }
-window.addEventListener('gp-counter', syncCounter);
+window.addEventListener('gp-counter', () => { syncCounter(); syncBell(); });
 onLock(() => {
   syncCounter();
   if (guarded(viewNow()) && !isUnlocked() && !sheetOpen() && signedInDone) location.replace('#/sell'); // left alone for 3 minutes
@@ -136,6 +160,7 @@ async function route() {
     await view0.render(box);
     if (mine === drawing) view.replaceChildren(box);
     syncCounter();
+    syncBell();
   } catch (e) {
     if (mine === drawing) view.replaceChildren(problem(e));
   }
@@ -148,6 +173,7 @@ function problem(e) {
 }
 
 window.addEventListener('hashchange', route);
+watchPeek();
 
 (async function start() {
   view.replaceChildren(h('p', { class: 'muted loading' }, T.loading));
@@ -171,8 +197,10 @@ window.addEventListener('hashchange', route);
   // the Home screen first; the app opens after the PIN. In Kahera mode the helper can sell at once.
   if (!counterMode() && !signedIn()) await showHome();
   signedInDone = true;
+  started = true;
   await route();
-  syncBackup();
+  syncBell();
+  watchNet();
   reconnectPrinter();
   keepAwake();
 })();
@@ -183,7 +211,14 @@ async function keepAwake() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); reconnectPrinter(); } });
 
-// Offline support. Only on https (or localhost).
+// Offline support and updates. Only on https (or localhost).
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const hadApp = !!navigator.serviceWorker.controller; // the very first install is not an "update"
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadApp) { updateReady = true; syncBell(); } });
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then((reg) => {
+    let last = Date.now();
+    document.addEventListener('visibilitychange', () => { // an app left open for days still finds new versions
+      if (document.visibilityState === 'visible' && Date.now() - last > 3600000) { last = Date.now(); reg.update().catch(() => {}); }
+    });
+  }).catch(() => {}));
 }

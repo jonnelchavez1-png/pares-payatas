@@ -101,6 +101,16 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.23.0
+
+- **Mga paalala (kampanilya)** sa tabi ng printer: ubos at paubos na, utang, Mesa, kaha, bibilhin, huling backup, printer, at bagong version. Sa Kahera mode, walang pera o utang na ipinapakita sa helper.
+- **Internet**: berde kapag may koneksyon, pula kapag wala. Tuloy ang benta kahit pula.
+- **Mga tab sa baba**: laging may pangalan; may pill na bumubukas sa napiling tab. Gear na ang icon ng Settings.
+- **Pangalan ng mga icon sa taas**: i-hover o pindutin nang matagal.
+- **Benta**: bentahan lang ang laman. Ang goal ay nasa Reports at kampanilya; ang "Huling benta" ay lumulutang nang ilang segundo at nasa kampanilya rin.
+- **Bagong font** (Plus Jakarta Sans, lisensya sa `fonts/OFL.txt`) at mas mainit na light mode.
+- **App at update** sa Settings: i-install, version, at "Tingnan kung may update".
+
 ## 3.22.0
 
 - **Bagong itsura**: minimalist, parang totoong app sa Android at iPhone. Puting header na may pangalan ng screen, mas malinis na tabs sa baba, at mga sheet na umaakyat mula sa ibaba.

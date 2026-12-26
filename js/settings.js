@@ -38,7 +38,19 @@ export async function renderSettings(root) {
   const persisted = await getMeta('persisted');
   const S = T.settings;
 
-  const installCard = (() => {
+  const check = h('button', { class: 'btn secondary big wide', type: 'button', id: 'check-update', onclick: async () => {
+    const N = T.notify;
+    check.disabled = true;
+    check.textContent = N.checking;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg.update();
+      toast(reg.installing || reg.waiting ? N.found : N.latest, 'ok');
+    } catch { toast(N.checkFail, 'bad'); }
+    check.disabled = false;
+    check.textContent = N.check;
+  } }, T.notify.check);
+  const installBox = (() => {
     if (isInstalled()) return h('p', null, S.installed);
     return h('div', { class: 'stack' },
       h('p', null, S.installText),
@@ -52,6 +64,7 @@ export async function renderSettings(root) {
       } }, S.installBtn),
       h('p', { class: 'muted small' }, S.manual));
   })();
+  const installCard = h('div', { class: 'stack' }, installBox, h('p', { class: 'app-version' }, T.notify.version(APP_VERSION)), check);
 
   // ----- backup, restore -----
   const times = await backupTimes();
@@ -259,7 +272,7 @@ export async function renderSettings(root) {
       section('printer', 'print', ROW.printer, '', bodyOf(printer)),
       section('look', 'moon', ROW.look, T.look.themes[getTheme()], lookPanel()),
       section('lang', 'globe', ROW.lang, S.langNames[getLang()], bodyOf(langCard)),
-      section('install', 'install', ROW.install, isInstalled() ? S.installedShort : '', installCard)),
+      section('install', 'install', T.notify.appRow, 'v' + APP_VERSION, installCard)),
     group(GR.safe,
       section('pin', 'lock', ROW.pin, counterMode() ? SC.counterTag : '', pinCard),
       section('data', 'settings', ROW.data, 'v' + APP_VERSION, dataCard))));

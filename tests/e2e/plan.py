@@ -41,16 +41,19 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     if pg.locator('#view .keypad').count(): pin()
     pg.wait_for_selector('#sec-store'); pg.click('#sec-store summary'); pg.fill('#goal-in', '1000'); pg.click('#goal-save'); pg.wait_for_timeout(300)
-    tab('sell'); pg.wait_for_selector('#goal-bar')
-    check('goal line on Benta', '₱1,000' in pg.inner_text('#goal-bar'))
+    tab('sell'); pg.wait_for_selector('.food')
+    check('Benta stays clean: no goal bar', pg.locator('#goal-bar').count() == 0)
+    def goal_note():
+        pg.click('#bell'); pg.wait_for_selector('[data-notice="goal"]'); text = pg.inner_text('[data-notice="goal"]'); pg.go_back(); pg.wait_for_timeout(500); return text
+    check('goal is in the reminders', '₱1,000' in goal_note())
     pg.evaluate('''async()=>{const db=await import('./js/db.js');const now=Date.now();
       const id=(await db.getMenu()).sort((a,b)=>a.sort-b.sort)[0].id; await db.adjustStock({id,set:50});
       const mk=(uid,ts,qty)=>db.saveSale({uid,ts,...db.localParts(ts),items:[{id,name:'x',priceC:9900,costC:4500,qty:1}],totalC:9900,cashC:9900});
       await db.saveSale({uid:'y1',ts:now-86400000,...db.localParts(now-86400000),items:[{id,name:'x',priceC:9900,costC:4500,qty:1}],totalC:9900,cashC:9900});
       await mk('t1',now,1); await mk('t2',now,1);
       await db.saveSale({uid:'y2',ts:now-86400000,...db.localParts(now-86400000),items:[{id,name:'x',priceC:9900,costC:4500,qty:9}],totalC:89100,cashC:89100}); await db.adjustStock({id,set:3});}''')
-    pg.reload(); pg.wait_for_selector('#goal-bar')
-    check('orders still needed', '9 order pa' in pg.inner_text('#goal-bar')); shot('benta')
+    pg.reload(); pg.wait_for_selector('.food')
+    check('orders still needed', '9 order pa' in goal_note()); shot('benta')
     tab('dashboard'); pg.wait_for_selector('#goal-bar')
     check('goal on the summary', '₱198' in pg.inner_text('#goal-bar'))
     check('forecast on the running-out card', 'mauubos ngayong araw' in pg.inner_text('#stock-alert')); shot('buod')

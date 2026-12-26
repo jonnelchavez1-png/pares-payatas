@@ -2,13 +2,10 @@
 // Phones and narrow screens: a bar at the bottom always shows the count and the total; tapping it opens the order.
 // Wide landscape tablets: the order sits at the side.
 // Food buttons keep the same place every day (the order set in Paninda), so the cashier learns where they are.
-import { h, toast, openSheet, closeTopSheet, confirmSheet, menuButton } from './ui.js';
+import { h, toast, openSheet, closeTopSheet, confirmSheet, menuButton, sheetOpen } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
-import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts, getSales, getRefunds, getMeta, countSales } from './db.js';
-import { goalProgress } from './plan.js';
-import { goalBar } from './goal.js';
-import { computeStats } from './stats.js';
+import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts, getSales, countSales } from './db.js';
 import { counterMode } from './pin.js';
 import { openGuide, guideSeen, markGuideSeen } from './guide.js';
 import { FOOD_CATS, CAT_ICONS, foodState, effectiveMenu, isCombo, saleState } from './sales.js';
@@ -341,14 +338,6 @@ export async function renderSell(root) {
   const today = localParts(Date.now()).date;
   const todays = await getSales(today, today);
   const last = target ? null : todays.reduce((a, s) => (!a || s.no > a.no ? s : a), null);
-  // today's goal: the owner's number, so the helper does not see it in Kahera mode
-  let goalLine = null;
-  const goalC = counterMode() || target ? 0 : await getMeta('goalC');
-  if (goalC) {
-    const salesC = computeStats({ sales: todays, refunds: await getRefunds(today, today) }).salesC;
-    const goal = goalProgress({ goalC, salesC, count: todays.filter((s) => saleState(s) !== 'cancelled').length });
-    if (goal) goalLine = goalBar(goal, { goalC, salesC, href: '#/dashboard' });
-  }
   // only on a brand new app, and only until it is opened or closed once
   let offer = null;
   if (!guideSeen() && !counterMode() && !target && !todays.length && (await countSales()) === 0) {
@@ -364,12 +353,11 @@ export async function renderSell(root) {
       h('button', { class: 'pbtn', type: 'button', id: 'last-hide', title: T.lastSale.hide, 'aria-label': T.lastSale.hide, onclick: () => { hiddenSaleNo = last.no; lastBar.remove(); } }, icon('close', 18)))
     : null;
 
+  // Benta is for selling only. These two float over the screen, so nothing pushes the food down.
+  if (lastBar) fadeAway(lastBar, last.no);
   root.replaceChildren(h('div', { class: 'sell-wrap' },
     h('div', { class: 'sell-top' }, sellSwitch('sell', openOrders.length), cashierBar),
     banner,
-    offer,
-    goalLine,
-    lastBar,
     h('section', { class: 'sell' },
       menuPane,
       h('aside', { class: 'order-pane', 'aria-label': T.sell.orderLabel },
@@ -378,9 +366,19 @@ export async function renderSell(root) {
         h('div', { class: 'order-foot' },
           h('div', { class: 'total-row' }, h('span', null, T.sell.total), totalEl),
           h('div', { class: 'order-btns' }, paneActions))),
-      bar)));
+      bar),
+    offer || lastBar ? h('div', { class: 'float-notes' }, offer, lastBar) : null));
   drawChips();
   drawGrid();
   drawFind();
   paint();
+}
+
+// The "last sale" note leaves by itself after a few seconds on screen (the bell still has it, to fix a mistake later).
+function fadeAway(note, saleNo) {
+  let seen = 0;
+  const timer = setInterval(() => {
+    if (!note.isConnected) { if (seen) clearInterval(timer); return; }
+    if (!sheetOpen() && ++seen >= 8) { hiddenSaleNo = saleNo; note.remove(); clearInterval(timer); }
+  }, 1000);
 }
