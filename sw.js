@@ -1,7 +1,7 @@
 /* Service worker: saves the whole app on the device so it opens with no internet.
    All files are saved together under one version name, so old and new files never get mixed.
    WHEN YOU CHANGE ANY APP FILE: change VERSION below (and add new files to SHELL). The tests check this list. */
-const VERSION = 'pares-payatas-3.23.0';
+const VERSION = 'pares-payatas-3.24.0';
 const SHELL = [
   './', 'index.html', 'privacy.html', 'manifest.webmanifest', 'css/doc.css',
   'css/style.css', 'css/app.css', 'fonts/jakarta-latin.woff2', 'fonts/jakarta-latin-ext.woff2', 'css/paper-58.css', 'css/paper-80.css', 'css/paper-a4.css',

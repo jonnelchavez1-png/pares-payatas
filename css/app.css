@@ -184,18 +184,34 @@ body, button, input, select, textarea, .home h1 { font-family: var(--font); }
 .bell-btn .bell-count[hidden] { display: none; }
 
 /* ---------- reminders ---------- */
-.notices { list-style: none; margin: 0; padding: 0; }
-.notice { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-.notice + .notice { border-top: 1px solid var(--hair); }
-.notice-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--seg); color: var(--abyss); }
+/* The inbox behind the bell: grouped rows, the whole row is the button. */
+.sheet.inbox { background: var(--canvas); }
+@media (max-width: 639px) { .sheet.inbox { height: 92vh; height: 92dvh; display: flex; flex-direction: column; } }
+.sheet-body.inbox-body { flex: 1 0 auto; display: flex; flex-direction: column; padding: 0 14px 18px; }
+.inbox-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 -14px; padding: 12px 16px 8px 20px; background: var(--canvas); }
+.inbox-head h2 { margin: 0; font-size: 1.625rem; letter-spacing: -.02em; }
+.inbox-count { margin: 0; font-size: .8125rem; color: var(--quiet); }
+.inbox-head .pbtn { flex: none; border-radius: 50%; background: var(--card); }
+.inbox-body section + section { margin-top: 2px; }
+.inbox-body .set-title, .inbox-body .set-title:first-child { margin: 12px 6px 6px; }
+.notices { list-style: none; margin: 0; padding: 0; border-radius: 16px; overflow: hidden; background: var(--card); }
+.notices li { position: relative; }
+.notices li + li::before { content: ''; position: absolute; top: 0; left: 60px; right: 0; height: 1px; background: var(--hair); }
+.notice { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; min-height: 60px; padding: 10px 10px 10px 12px; margin: 0; border: 0; background: transparent; color: var(--ink); font: inherit; text-align: left; }
+button.notice:active { background: var(--seg); }
+button.notice:focus-visible { outline: 2px solid var(--abyss); outline-offset: -3px; border-radius: 14px; }
+.notice-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--seg); color: var(--abyss); }
 .notice.tone-bad .notice-ic { background: var(--bad-bg); color: var(--bad); }
 .notice.tone-warn .notice-ic { background: var(--warn-bg); color: var(--warn); }
 .notice.tone-ok .notice-ic { background: var(--good-bg); color: var(--good); }
-.notice-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.notice-main strong { font-size: .9375rem; }
-.notice-main small { color: var(--quiet); overflow-wrap: anywhere; }
-.notice .btn { flex: none; min-height: 40px; }
-.notice-foot { margin: 0; text-align: center; }
+.notice-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.35; }
+.notice-main strong { font-size: .9375rem; font-weight: 600; overflow-wrap: anywhere; }
+.notice.tone-bad strong, .notice.tone-warn strong { font-weight: 800; }
+.notice-main small { font-size: .8125rem; color: var(--quiet); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.notice-end { flex: none; display: flex; align-items: center; gap: 6px; color: var(--quiet); }
+.notice-end > .icon { transform: rotate(-90deg); opacity: .55; }
+.notice-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+.notice-foot { margin: auto 0 0; padding-top: 16px; text-align: center; font-size: .75rem; color: var(--quiet); }
 .app-version { margin: 0; font-weight: 700; }
 
 /* ---------- floating name tag (hover or press and hold) ---------- */

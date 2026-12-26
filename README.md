@@ -101,6 +101,11 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.24.0
+
+- Ang bell ay **Inbox** na: naka-grupo sa "Kailangan ng pansin" at "Iba pa", buong row ang pipindutin (wala nang mga button na "Tingnan"), at may pulang tuldok ang hindi pa nababasa.
+- Nawawala ang numero sa bell kapag nabuksan na ang Inbox. Bumabalik ito kinabukasan o kapag may nagbago, hangga't hindi pa naaayos.
+
 ## 3.23.0
 
 - **Mga paalala (kampanilya)** sa tabi ng printer: ubos at paubos na, utang, Mesa, kaha, bibilhin, huling backup, printer, at bagong version. Sa Kahera mode, walang pera o utang na ipinapakita sa helper.

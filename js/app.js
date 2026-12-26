@@ -3,7 +3,7 @@ import { loadTablesFlag, loadDeliveryList, loadCashiers, loadService } from './s
 import { h, toast, menuButton, sheetOpen } from './ui.js';
 import { openDb, setMeta, getMeta } from './db.js';
 import { FLASH_KEY } from './backupflow.js';
-import { collectNotices, urgentCount, openNotices } from './notify.js';
+import { collectNotices, unreadCount, openNotices } from './notify.js';
 import { netState, onNetChange, checkNet, watchNet } from './net.js';
 import { watchPeek } from './peek.js';
 import { renderSell } from './sell.js';
@@ -49,7 +49,7 @@ const netBtn = h('button', { class: 'icon-btn net-btn', type: 'button', id: 'net
   toast(netState() === 'off' ? T.notify.netOffMsg : T.notify.netOnMsg, netState() === 'off' ? 'bad' : 'ok');
 } });
 const badge = h('span', { class: 'bell-count', 'aria-hidden': 'true', hidden: true });
-const bellBtn = h('button', { class: 'icon-btn bell-btn', type: 'button', id: 'bell', onclick: async () => openNotices(await gather()) }, icon('bell', 22), badge);
+const bellBtn = h('button', { class: 'icon-btn bell-btn', type: 'button', id: 'bell', onclick: async () => { openNotices(await gather()); syncBell(); } }, icon('bell', 22), badge);
 setLabel(bellBtn, T.notify.title);
 // One tap connects the printer (no PIN needed, so the cashier can do it). When it is already connected the tap opens the printer setting.
 const printerPill = h('button', { class: 'icon-btn printer-btn is-off', type: 'button', id: 'printer-pill', onclick: async () => {
@@ -115,7 +115,7 @@ function syncBell() {
   bellTimer = setTimeout(async () => {
     if (!started) return;
     try {
-      const n = urgentCount(await gather());
+      const n = unreadCount(await gather());
       badge.hidden = !n;
       badge.textContent = n > 9 ? '9+' : String(n);
       setLabel(bellBtn, n ? `${T.notify.title} (${n})` : T.notify.title);
