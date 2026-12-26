@@ -434,4 +434,14 @@ function deepMerge(a, b) {
   }
   return out;
 }
-export const TAGLISH = deepMerge(BASE, MORE);
+// Last layer: the shortest wording. Screens stay clean; the longer explanations stay inside the pages.
+const SHORT = {
+  sell: { search: 'Hanapin' },
+  foods: { add: 'Bago', search: 'Hanapin' },
+  exp: { add: '+ Gastos' },
+  tables: { noneTitle: 'Walang bukas na order' },
+  pay: { modeFull: 'Cash', modeUtang: 'Utang', confirm: 'Confirm' },
+  records: { receive: 'Bayad', cards: { sales: 'Benta', income: 'Pumasok', owed: 'Utang' } },
+  dash: { receive: 'Bayad', cards: { cash: 'Pumasok', profit: 'Tubo (tantiya)', net: 'Kita (tantiya)', count: 'Mga benta', owed: 'Utang' } },
+};
+export const TAGLISH = deepMerge(deepMerge(BASE, MORE), SHORT);

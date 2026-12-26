@@ -30,10 +30,10 @@ with sync_playwright() as p:
     chk('peak hour card names 12 PM with 10 orders', '12–1 PM' in pg.inner_text('#peak-card') and '10' in pg.inner_text('#peak-card'), pg.inner_text('#peak-card').replace('\n',' | '))
     pg.screenshot(path=S+'/cmp_today.png')
     # yesterday: against the day before (no sales then)
-    pg.click('.seg-btn[data-period="yesterday"]'); pg.wait_for_selector('.seg-btn[data-period="yesterday"].on'); pg.wait_for_selector('#compare-card',timeout=10000)
+    pg.click('#period-pick'); pg.click('#period-pick-menu [data-period="yesterday"]'); pg.wait_for_selector('#period-pick[data-period="yesterday"]'); pg.wait_for_selector('#compare-card',timeout=10000)
     chk('yesterday with nothing before it shows a dash, not a crash', pg.inner_text('#cmp-pct').strip()=='—', pg.inner_text('#compare-card'))
     # month
-    pg.click('.seg-btn[data-period="month"]'); pg.wait_for_selector('.seg-btn[data-period="month"].on'); pg.wait_for_selector('#compare-card',timeout=10000)
+    pg.click('#period-pick'); pg.click('#period-pick-menu [data-period="month"]'); pg.wait_for_selector('#period-pick[data-period="month"]'); pg.wait_for_selector('#compare-card',timeout=10000)
     cur=30000+((20000+77700) if yest.month==today.month else 0)
     exp=round((cur-40000)/40000*100)
     chk('month: this month so far against the first days of last month', pg.inner_text('#cmp-pct').strip()==('%+d%%'%exp) and '400' in pg.inner_text('#cmp-prev'), f"{pg.inner_text('#compare-card')} expected {exp}")
@@ -41,6 +41,6 @@ with sync_playwright() as p:
     chk('month shows the by-hour graph for all days', pg.locator('#chart-hours .vcol').count()>=16)
     pg.screenshot(path=S+'/cmp_month.png')
     # all dates / custom: no card for all dates
-    pg.click('#pick-date'); pg.wait_for_timeout(500)
+    pg.click('#period-pick'); pg.click('#pick-date'); pg.wait_for_timeout(500)
     chk('no errors', not errs, str(errs))
 print(sum(ok),'/',len(ok))

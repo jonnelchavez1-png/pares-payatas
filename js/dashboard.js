@@ -208,10 +208,8 @@ export async function renderDashboard(root) {
 
   root.replaceChildren(h('section', { class: 'page report' },
     reportSwitch('dashboard'),
-    dateBar(rng, refresh),
-    h('div', { class: 'row between period-row' },
-      h('p', { class: 'period-label', role: 'status', 'aria-label': T.dash.periodLabel }, h('strong', null, when)),
-      h('button', { class: 'pbtn', type: 'button', id: 'print-summary', title: T.print.printSummary, 'aria-label': T.print.printSummary, onclick: () => safePrint((cfg) => summaryNode({ st, owedC: all.total, label: when }, cfg)) }, icon('print', 22))),
+    dateBar(rng, refresh, { label: when,
+      tool: h('button', { class: 'pbtn', type: 'button', id: 'print-summary', title: T.print.printSummary, 'aria-label': T.print.printSummary, onclick: () => safePrint((cfg) => summaryNode({ st, owedC: all.total, label: when }, cfg)) }, icon('print', 22)) }),
     goalCard, cards, peakCard, highlights, delivCard, cashierCard, compare, ...notes,
     h('div', { class: 'folds' },
       graphs ? fold('graphs', T.dash.graphsTitle, '', graphs) : null,

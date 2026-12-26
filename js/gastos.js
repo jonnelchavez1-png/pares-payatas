@@ -5,7 +5,7 @@ import { icon } from './icons.js';
 import { fmt } from './money.js';
 import { getExpenses } from './db.js';
 import { EXPENSE_CATS, IN_FOOD_COST } from './sales.js';
-import { currentRange, rangeText, dateBar } from './period.js';
+import { currentRange, dateBar } from './period.js';
 import { niceDate } from './dates.js';
 import { reportSwitch } from './reportnav.js';
 import { openExpenseEditor } from './expenses.js';
@@ -57,7 +57,6 @@ export async function renderGastos(root) {
   root.replaceChildren(h('section', { class: 'page report' },
     reportSwitch('expenses'),
     dateBar(rng, refresh),
-    h('p', { class: 'period-label', role: 'status' }, h('strong', null, rangeText(rng))),
     bad ? h('p', { class: 'note bad', role: 'alert' }, T.dash.badRange) : null,
     h('button', { class: 'btn big wide', type: 'button', id: 'add-expense', onclick: () => openExpenseEditor({ date: from === to ? from : today, onDone: refresh }) }, E.add),
     total, cats,

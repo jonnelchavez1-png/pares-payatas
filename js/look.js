@@ -17,6 +17,12 @@ export function applyLook() {
   const root = document.documentElement;
   root.dataset.theme = theme === 'dark' || (theme === 'auto' && phoneDark?.matches) ? 'dark' : 'light';
   root.dataset.text = getTextSize();
+  paintStatusBar();
+}
+// The status bar of an installed app takes the colour of whatever is at the top: dark on the Home screen, the top bar everywhere else.
+export function paintStatusBar(home = !!document.getElementById('home')) {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = home ? '#120d0a' : document.documentElement.dataset.theme === 'dark' ? '#1f1a17' : '#ffffff';
 }
 phoneDark?.addEventListener?.('change', applyLook);
 applyLook();

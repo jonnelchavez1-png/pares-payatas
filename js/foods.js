@@ -82,8 +82,9 @@ export async function renderFoods(root) {
           : h('span', { class: 'menu-thumb menu-thumb-icon cat-icon-' + (m.cat || 'pares') }, icon(CAT_ICONS[m.cat || 'pares'], 22)),
         h('span', { class: 'menu-main' },
           h('strong', null, label.name, label.variant ? h('small', { class: 'product-variant' }, ' ' + label.variant) : null),
-          h('span', { class: 'num menu-price' }, fmt(m.priceC) + (m.hidden ? ' · ' + T.menu.hiddenTag : ''))),
-        m.stock == null && foodState(m) !== 'out' ? (isCombo(m) ? h('span', { class: 'tag soft' }, T.combo.tag) : null) : stockTag(m),
+          h('span', { class: 'menu-sub' },
+            h('span', { class: 'num menu-price' }, fmt(m.priceC) + (m.hidden ? ' · ' + T.menu.hiddenTag : '')),
+            m.stock == null && foodState(m) !== 'out' ? (isCombo(m) ? h('span', { class: 'tag soft' }, T.combo.tag) : null) : stockTag(m))),
         icon('more', 18));
     }) : [h('p', { class: 'empty-state' }, menu.length ? T.foods.noMatch : T.foods.none)]));
   }
@@ -98,10 +99,9 @@ export async function renderFoods(root) {
   const searchBox = h('input', { type: 'search', class: 'text-input', id: 'foods-search', 'aria-label': T.foods.search, placeholder: T.foods.search, autocomplete: 'off', value: search,
     oninput: (e) => { search = e.target.value; paintList(); } });
 
-  root.replaceChildren(h('section', { class: 'page' },
-    h('div', { class: 'row between' },
-      h('h2', null, T.foods.title),
-      h('button', { class: 'btn small', type: 'button', id: 'add-food', onclick: async () => { if (await requirePin()) openFoodEditor(null, refresh); } }, T.foods.add)),
+  root.replaceChildren(h('section', { class: 'page foods-page' },
+    h('h2', { class: 'sr-only' }, T.foods.title),
+    h('button', { class: 'btn fab', type: 'button', id: 'add-food', onclick: async () => { if (await requirePin()) openFoodEditor(null, refresh); } }, icon('plus', 22), T.foods.add),
     searchBox, chips,
     h('div', { class: 'row between count-row' }, countEl,
       h('button', { class: 'btn small secondary', type: 'button', id: 'open-shop', onclick: () => openShop(refresh) }, icon('cart', 18), T.plan.shop.btn(toBuy))),

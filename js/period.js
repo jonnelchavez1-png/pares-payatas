@@ -1,6 +1,6 @@
 // ONE date filter for the three Ulat screens (Dashboard, Buong Kita at Benta, Mga Gastos).
 // The choice is kept while you move between them, so every screen always shows the same dates.
-import { h, openSheet, closeTopSheet } from './ui.js';
+import { h, openSheet, closeTopSheet, menuButton } from './ui.js';
 import { icon } from './icons.js';
 import { periodRange, isYmd, niceDate } from './dates.js';
 import { firstDate, localParts } from './db.js';
@@ -27,15 +27,21 @@ export function rangeText(r) {
   return r.from === r.to ? niceDate(r.from) : `${niceDate(r.from)} – ${niceDate(r.to)}`;
 }
 
-// The row with Ngayon | Linggo | Buwan | Taon and the calendar button (Kahapon, Lahat ng petsa, or your own dates).
-export function dateBar(r, refresh) {
-  const segs = h('div', { class: 'segmented', role: 'group', 'aria-label': T.dash.segLabel }, SEGMENTS.map((p) =>
-    h('button', { class: 'seg-btn' + (state.period === p ? ' on' : ''), type: 'button', 'data-period': p, 'aria-pressed': String(state.period === p),
-      onclick: () => { state.period = p; refresh(); } }, T.dash.seg[p])));
-  const calOn = state.period === 'custom';
-  const calBtn = h('button', { class: 'cal-btn' + (calOn ? ' on' : ''), type: 'button', id: 'pick-date', 'aria-label': T.dash.calendar, 'aria-pressed': String(calOn),
-    onclick: () => openDatePicker(r, refresh) }, icon('calendar', 22));
-  return h('div', { class: 'datebar' }, segs, calBtn);
+// One pill, "Today ▾". The list holds Kahapon, Ngayon, Buwan, Taon and your own dates.
+export function dateBar(r, refresh, { label = null, tool = null } = {}) {
+  const custom = state.period === 'custom' || state.period === 'all';
+  const now = custom ? rangeText(r) : T.dash.seg[state.period];
+  const pick = menuButton({ id: 'period-pick', label: T.dash.segLabel, cls: 'period-pick',
+    content: [icon('calendar', 18), h('span', { class: 'period-now' }, now), icon('chevron', 18)],
+    items: () => [
+      ...SEGMENTS.map((p) => ({ icon: 'calendar', label: T.dash.seg[p], on: state.period === p, data: { 'data-period': p }, onclick: () => { state.period = p; refresh(); } })),
+      { id: 'pick-date', icon: 'edit', label: T.dash.calendar, on: state.period === 'custom', onclick: () => openDatePicker(r, refresh) },
+    ] });
+  pick.dataset.period = state.period;
+  const text = label || rangeText(r);
+  return h('div', { class: 'datebar' }, pick,
+    h('p', { class: 'period-label', role: 'status', 'aria-label': T.dash.periodLabel }, text === now ? '' : text),
+    tool);
 }
 
 function openDatePicker(r, refresh) {

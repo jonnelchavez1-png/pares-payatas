@@ -4,6 +4,7 @@
 import { h } from './ui.js';
 import { runPinFlow, lockNow } from './pin.js';
 import { T } from './text.js';
+import { paintStatusBar } from './look.js';
 
 const KEY = 'grace-paresan.in'; // sessionStorage: kept when the page reloads, gone when the app is closed
 
@@ -34,6 +35,7 @@ export function showHome() {
       area);
     const home = h('main', { class: 'home start', id: 'home', 'aria-label': T.appName }, login);
     document.body.append(home);
+    paintStatusBar(true);
 
     // Step 1: the Sign in button
     function showStart() {
@@ -54,7 +56,7 @@ export function showHome() {
         onDone: () => {
           mark(true);
           home.classList.add('leaving');
-          setTimeout(() => { home.remove(); resolve(); }, 220);
+          setTimeout(() => { home.remove(); paintStatusBar(false); resolve(); }, 220);
         },
       });
     }

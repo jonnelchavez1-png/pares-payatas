@@ -101,6 +101,14 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.22.0
+
+- **Bagong itsura**: minimalist, parang totoong app sa Android at iPhone. Puting header na may pangalan ng screen, mas malinis na tabs sa baba, at mga sheet na umaakyat mula sa ibaba.
+- **Petsa sa Reports**: isang dropdown (Today, Yesterday, Month, Year, o sariling date).
+- **Settings**: naka-grupo (Tindahan, Phone na ito, Seguridad at data) at maiikli ang pangalan.
+- **Paninda**: nakalutang na "Bago" button. Ang bar ng bayad sa Benta ay lalabas lang kapag may order.
+- Mas maiikling salita sa mga button at card.
+
 ## 3.21.0
 
 - **Benta goal** bawat araw (Settings → Paraan ng Bentahan): makikita sa Benta at Buod, pati ilang order pa.

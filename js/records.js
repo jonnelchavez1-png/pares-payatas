@@ -107,8 +107,7 @@ export async function renderRecords(root) {
   const filtered = !!method || status !== 'all';
   root.replaceChildren(h('section', { class: 'records' },
     reportSwitch('records'),
-    dateBar(rng, refresh),
-    h('p', { class: 'period-label', role: 'status' }, h('strong', null, label)),
+    dateBar(rng, refresh, { label }),
     bad ? h('p', { class: 'note bad', role: 'alert' }, T.dash.badRange) : null,
     cards,
     h('div', { class: 'list-head list-tools' },

@@ -122,6 +122,9 @@ export async function renderSettings(root) {
         onclick: () => { if (getLang() !== l) { setLang(l); location.reload(); } } }, S.langNames[l]))));
 
   // One list of sections. Tap a title to open it. Backup and Printer come first because they matter most.
+  const ROW = S.rows;
+  const GR = S.groups;
+  const group = (title, ...rows) => [title ? h('h2', { class: 'set-title' }, title) : null, h('div', { class: 'set-group' }, rows)];
   const bodyOf = (card) => { const t = card.querySelector(':scope > h2'); if (t) t.remove(); card.classList.remove('card'); return card; };
   function section(id, ic, title, right, body, open = false) {
     const d = h('details', { class: 'acc set-sec', id: 'sec-' + id },
@@ -245,17 +248,19 @@ export async function renderSettings(root) {
     h('div', { class: 'kv' }, h('span', null, S.version), h('strong', null, APP_VERSION)));
 
   root.replaceChildren(h('section', { class: 'page' },
-    h('div', { class: 'folds' },
-      section('backup', 'backup', T.backup.title, due ? S.needsBackup : times.lastBackup ? niceStamp(times.lastBackup) : '', bodyOf(backupCard), due),
-      section('printer', 'print', T.print.title, '', bodyOf(printer)),
-      section('qr', 'qr', Q.title, savedQr ? S.qrOn : S.qrOff, bodyOf(qrCard)),
-      section('store', 'sell', S.storeTitle, tablesOn() ? S.tablesOn : S.tablesOff, storeCard),
-      section('delivery', 'bike', T.deliv.set.title, savedDeliv.map((p) => p.name).join(', '), delivCard),
-      section('cashier', 'user', CS.title, savedCash.join(', '), cashCard),
-      section('service', 'gift', SV.title, serviceBp() ? serviceBp() / 100 + '%' : '', svcCard),
-      section('pin', 'lock', S.pinTitle, counterMode() ? SC.counterTag : '', pinCard),
-      section('look', 'moon', T.look.title, T.look.themes[getTheme()] + ' · ' + T.look.sizes[getTextSize()], lookPanel()),
-      section('lang', 'globe', S.langTitle, S.langNames[getLang()], bodyOf(langCard)),
-      section('install', 'install', S.installTitle, isInstalled() ? S.installedShort : '', installCard),
-      section('data', 'settings', S.dataTitle, 'v' + APP_VERSION, dataCard))));
+    group(null, section('backup', 'backup', ROW.backup, due ? S.needsBackup : times.lastBackup ? niceStamp(times.lastBackup) : '', bodyOf(backupCard), due)),
+    group(GR.store,
+      section('store', 'sell', ROW.store, tablesOn() ? S.tablesOn : S.tablesOff, storeCard),
+      section('qr', 'qr', ROW.qr, savedQr ? S.qrOn : S.qrOff, bodyOf(qrCard)),
+      section('delivery', 'bike', ROW.delivery, savedDeliv.map((p) => p.name).join(', '), delivCard),
+      section('cashier', 'user', ROW.cashier, savedCash.join(', '), cashCard),
+      section('service', 'gift', ROW.service, serviceBp() ? serviceBp() / 100 + '%' : '', svcCard)),
+    group(GR.phone,
+      section('printer', 'print', ROW.printer, '', bodyOf(printer)),
+      section('look', 'moon', ROW.look, T.look.themes[getTheme()], lookPanel()),
+      section('lang', 'globe', ROW.lang, S.langNames[getLang()], bodyOf(langCard)),
+      section('install', 'install', ROW.install, isInstalled() ? S.installedShort : '', installCard)),
+    group(GR.safe,
+      section('pin', 'lock', ROW.pin, counterMode() ? SC.counterTag : '', pinCard),
+      section('data', 'settings', ROW.data, 'v' + APP_VERSION, dataCard))));
 }

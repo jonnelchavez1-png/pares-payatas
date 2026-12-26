@@ -72,9 +72,11 @@ const nav = h('nav', { class: 'tabs', 'aria-label': T.tabsLabel }, TABS.map((t) 
   return a;
 }));
 
+const screenName = h('span', { id: 'screen-name' }, T.appName);
+
 app.replaceChildren(
   h('header', { class: 'topbar' },
-    h('div', { class: 'brand' }, h('img', { src: 'icons/icon-192.png', alt: '', width: 36, height: 36 }), h('span', null, T.appName)),
+    h('div', { class: 'brand' }, h('img', { src: 'icons/icon-192.png', alt: '', width: 32, height: 32 }), screenName),
     h('div', { class: 'top-right' }, offlinePill, backupPill, printerPill, moreBtn)),
   view, nav, toastBox);
 
@@ -128,6 +130,7 @@ async function route() {
     el.classList.toggle('on', tid === tab.id);
     if (tid === tab.id) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
+  screenName.textContent = tab.id === 'sell' ? T.appName : tab.label;
   try {
     const box = h('div', { class: 'view-inner' });
     await view0.render(box);

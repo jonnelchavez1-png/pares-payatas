@@ -34,7 +34,7 @@ with sync_playwright() as p:
     fd=pg.evaluate("async()=>{const db=await import('./js/db.js');const t=performance.now();const f=await db.firstDate();return {f,ms:performance.now()-t}}")
     chk('the oldest date is found without reading every sale (fast)', fd['f']==r['oldest'] and fd['ms']<300, str(fd))
     pg.reload(); pg.wait_for_selector('.food'); pg.click('.tab[data-tab="dashboard"]'); pg.wait_for_selector('.kgrid')
-    pg.click('.seg-btn[data-period="year"]'); pg.wait_for_selector('.seg-btn[data-period="year"].on'); pg.wait_for_selector('.kgrid')
+    pg.click('#period-pick'); pg.click('#period-pick-menu [data-period="year"]'); pg.wait_for_selector('#period-pick[data-period="year"]'); pg.wait_for_selector('.kgrid')
     t=time.time(); pg.click('.report-switch a >> nth=1'); pg.wait_for_selector('.sale-list')
     el=time.time()-t
     chk('Benta list for the year opens fast (< 8 s) even with thousands of sales', el<8, f'{el:.1f}s')

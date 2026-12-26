@@ -1,0 +1,170 @@
+/* App skin: the quiet, native-app look. Loaded after style.css and only changes how things look.
+   One idea throughout: a soft grey canvas, white surfaces, hairlines instead of shadows, gold only for the main action.
+   The food photos are the only loud thing on the screen. */
+
+:root { --canvas: #f5f5f4; --card: #fff; --hair: #ebe8e5; --seg: #e9e7e5; --quiet: #766d67; --lift: 0 1px 3px rgba(20, 12, 6, .14); }
+@media screen {
+  :root[data-theme="dark"] { --canvas: #14110f; --card: #1f1a17; --hair: #2f2824; --seg: #2a2420; --quiet: #b0a59b; --lift: 0 1px 3px rgba(0, 0, 0, .5); }
+}
+
+/* ---------- behaves like an installed app: no grey tap flash, no text selection on controls, no page bounce ---------- */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior: none; background: var(--canvas); -webkit-font-smoothing: antialiased; }
+button, a, summary, .tabs, .topbar, .food, .menu-row2 { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button, a, summary { touch-action: manipulation; }
+.view { background: var(--canvas); }
+.btn, .chip, .food, .icon-btn, .pbtn, .tab-icon { transition: transform .1s ease, background-color .15s ease; }
+.btn:active:not(:disabled), .chip:active, .food:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .btn, .chip, .food, .icon-btn, .pbtn, .tab-icon { transition: none; } .btn:active:not(:disabled), .chip:active, .food:active { transform: none; } }
+
+/* ---------- top bar: screen name on a plain surface ---------- */
+.topbar { background: var(--card); color: var(--abyss); box-shadow: 0 1px 0 var(--hair); }
+.brand { min-width: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }
+.brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand img { width: 32px; height: 32px; }
+.icon-btn, .icon-btn.help-btn, .icon-btn.backup-btn { color: var(--abyss); border-radius: 50%; }
+.icon-btn:active { background: var(--seg); }
+.status-dot, .status-dot.warn { border-color: var(--card); }
+@media (max-width: 560px) { .brand { font-size: 1.1rem; } }
+@media (max-width: 360px) { .brand span { font-size: 1rem; } }
+
+/* ---------- bottom tabs: the chosen one sits in a soft pill ---------- */
+.tabs { background: var(--card); border-top: 1px solid var(--hair); box-shadow: none; }
+.tab { gap: 2px; font-size: .75rem; font-weight: 600; color: var(--quiet); letter-spacing: .01em; }
+.tab .tab-icon, .tab.on .tab-icon { display: grid; place-items: center; width: 56px; height: 30px; padding: 0; border-radius: 999px; }
+.tab.on { color: var(--abyss); font-weight: 800; }
+.tab.on .tab-icon { background: var(--brand-soft, #f7efe6); color: var(--abyss); }
+.tab.on::before { display: none; }
+.tab-lock { top: 4px; left: calc(50% + 16px); }
+@media (max-height: 480px) { .tab .tab-icon, .tab.on .tab-icon { height: 24px; } }
+
+/* ---------- segmented controls: one style everywhere ---------- */
+.sell-top { background: var(--canvas); border-bottom: 0; padding: 8px 12px 0; gap: 8px; }
+.sell-top .sell-switch, .sell-switch { gap: 2px; padding: 3px; margin: 0; border: 0; border-radius: 12px; background: var(--seg); }
+.sw-link, .sw-link.on { min-height: 40px; border-radius: 10px; font-size: .9rem; }
+.sw-link { background: transparent; color: var(--quiet); }
+.sw-link.on { background: var(--card); color: var(--abyss); box-shadow: var(--lift); }
+.cashier-bar { padding: 0; }
+.cashier-pick, .cashier-pick.on { min-height: 46px; border: 0; border-radius: 12px; background: var(--card); color: var(--abyss); }
+
+.report-switch { gap: 2px; padding: 3px; border-radius: 14px; background: var(--seg); border: 0; }
+.report-switch .seg-link, .report-switch .seg-link.on { min-height: 50px; border: 0; border-radius: 11px; font-size: .75rem; gap: 2px; }
+.report-switch .seg-link { background: transparent; color: var(--quiet); box-shadow: none; }
+.report-switch .seg-link .icon { width: 20px; height: 20px; }
+.report-switch .seg-link.on { background: var(--card); color: var(--abyss); box-shadow: var(--lift); }
+.report-switch .seg-link.on .icon, :root[data-theme="dark"] .report-switch .seg-link.on .icon { color: var(--abyss); }
+
+.datebar { display: flex; align-items: center; justify-content: flex-start; }
+.period-pick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 999px; background: var(--card); color: var(--abyss); font-weight: 700; font-size: .9rem; }
+
+/* ---------- selling screen ---------- */
+.menu-pane { padding-top: 8px; }
+.food-tools { gap: 4px; margin-bottom: 8px; }
+.filters.cats { gap: 4px; }
+.filters.cats .chip { border: 0; background: transparent; color: var(--quiet); padding: 0 12px; }
+.filters.cats .chip.on { background: var(--brand-2, #352116); color: var(--on-brand, #fff); }
+.group-head { margin: 8px 0 0; padding: 4px 2px 6px; border: 0; color: var(--abyss); font-size: 1.05rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+.food, .food.has-photo { padding: 0 0 10px; gap: 2px; overflow: hidden; border: 0; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--hair); align-items: flex-start; text-align: left; }
+.food:not(.has-photo) { padding-top: 12px; }
+.food-photo { border-radius: 0; margin: 0 0 6px; aspect-ratio: 4 / 3; }
+.food-name, .food-price, .food-stock { width: 100%; padding: 0 10px; text-align: left; }
+.food-price { color: var(--abyss); font-weight: 800; }
+.food.picked { background: var(--card); box-shadow: 0 0 0 2px var(--gold, #f6bd28); }
+.food-minus { top: 6px; left: 6px; width: 40px; height: 40px; box-shadow: var(--lift); }
+@media (max-width: 560px) { .food { border-radius: 14px; padding: 0 0 9px; } .food-photo { border-radius: 0; } }
+
+/* the pay bar appears only when there is something to pay */
+.checkbar { background: var(--card); border-top: 1px solid var(--hair); box-shadow: none; }
+.checkbar.empty { display: none; }
+.bar-sum, .checkbar .bar-sum { background: transparent; }
+.checkbar #bar-pay { border-radius: 999px; }
+
+.goal-bar, .last-sale { border: 0; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--hair); }
+.last-sale { margin: 6px 12px 0; }
+.goal-bar { margin: 8px 12px 0; }
+.page .goal-bar { margin: 0 0 var(--s3); }
+
+/* ---------- surfaces ---------- */
+.card, .kcard, .report .kgrid .kcard { border: 0; box-shadow: none; }
+.card { border-radius: 16px; background: var(--card); }
+:root[data-theme="dark"] .card { border: 0; }
+.menu-list { border-radius: 16px; }
+.btn { border-radius: 12px; }
+.btn.big { border-radius: 14px; font-weight: 700; }
+.text-input, .date-input { border-radius: 12px; }
+
+/* report summary: the sales figure is the headline, the rest are plain lines */
+.report .kgrid .kcard.hero, .report .kgrid:not(.three) .kcard.hero { border-radius: 16px; box-shadow: none; }
+.report .kcard-ic, .kgrid .kcard .kcard-ic { background: transparent; }
+.kgrid .kcard.hero .kcard-ic { display: none; }
+.kgrid .kcard.hero .kcard-label { font-size: .9rem; color: var(--quiet); }
+.kgrid .kcard.hero .kcard-val { font-size: clamp(2rem, 9vw, 2.6rem); letter-spacing: -.02em; }
+
+/* ---------- Paninda: the add button floats, like in phone apps ---------- */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#add-food.fab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 3; min-height: 52px; padding: 0 20px 0 16px; gap: 6px; border-radius: 999px; box-shadow: 0 6px 18px rgba(20, 12, 6, .22); }
+.foods-page { padding-bottom: 88px; }
+
+/* ---------- Settings: grouped list ---------- */
+.set-title { margin: 16px 6px 6px; font-size: .8125rem; font-weight: 700; color: var(--quiet); }
+.set-title:first-child { margin-top: 0; }
+.set-group { border-radius: 16px; overflow: hidden; background: var(--card); }
+.set-group .acc.set-sec { margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.set-group .acc.set-sec + .acc.set-sec { border-top: 1px solid var(--hair); }
+.set-group .acc-right { color: var(--quiet); font-weight: 500; }
+.set-group .set-ic { width: 32px; height: 32px; border-radius: 9px; }
+
+/* ---------- pop-ups slide up with a handle, like phone sheets ---------- */
+.sheet { background: var(--card); }
+@media (max-width: 639px) {
+  .sheet::before { content: ''; display: block; flex: none; width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--line-strong); }
+}
+.toast { border-radius: 999px; }
+
+/* ---------- report date row: a dropdown pill, the dates, and one tool ---------- */
+.datebar { gap: 10px; }
+.datebar .period-label { flex: 1; min-width: 0; margin: 0; font-size: .875rem; font-weight: 500; color: var(--quiet); }
+.datebar .pbtn { flex: none; }
+.period-pick { flex: none; }
+.period-pick .icon:first-child { color: var(--quiet); }
+
+/* ---------- finishing ---------- */
+.brand, .brand span, .home h1 { text-transform: none; letter-spacing: -.01em; }
+.group-head { text-transform: none; }
+.pay .seg-btn { text-transform: none; letter-spacing: 0; }
+
+/* Home: the name, one line and the button */
+.login-subtitle, .login-subtag { display: none; }
+
+/* Order / Mesa / Kaha: always room for the words */
+.sell-wrap > .sell-switch { margin: 8px 12px 0; }
+.sw-link { gap: 6px; padding: 0 6px; min-width: 0; white-space: nowrap; }
+.sell-top .cashier-bar { padding: 0 0 0 8px; }
+.sell-top .cashier-pick { min-height: 46px; padding: 0 10px; }
+@media (max-width: 480px) { .sell-top:has(.cashier-bar) .sw-link > .icon { display: none; } }
+
+/* Paninda row: name, then price and stock on one line */
+.menu-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.menu-sub .tag { font-size: .75rem; }
+
+/* the ⓘ sits in the corner instead of taking a whole line */
+.acc-body, .sheet-body { position: relative; }
+.acc-body > :first-child .hint-row, .acc-body > .hint-row { position: absolute; top: -2px; right: 8px; margin: 0; z-index: 1; }
+.acc-body > .hint-row + * { padding-right: 44px; }
+.pack-box > summary::after { content: ' \25BE'; }
+input[type="file"]::file-selector-button { min-height: 40px; margin-right: 10px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 10px; background: var(--card); color: var(--abyss); font: inherit; font-weight: 700; }
+
+/* the expense total is a headline, like the sales total */
+.kcard.wide[data-card="expenses"] > .kcard-ic { display: none; }
+
+/* Utang: one small button per person, not a row of big yellow bars */
+.debt-row .btn.small { flex: 0 0 auto; margin-left: auto; min-width: 88px; min-height: 40px; }
+
+/* the chosen segment must stand out in the dark too */
+:root { --seg-on: #fff; }
+@media screen { :root[data-theme="dark"] { --seg-on: #473d36; } }
+.sw-link.on, .report-switch .seg-link.on, :root[data-theme="dark"] .sw-link.on, :root[data-theme="dark"] .report-switch .seg-link.on { background: var(--seg-on); }
+:root[data-theme="dark"] .report-switch .seg-link .icon { color: var(--quiet); }
+:root[data-theme="dark"] .report-switch .seg-link.on .icon { color: var(--abyss); }
+.page .datebar { margin-bottom: 10px; }
+.order-card .order-actions { margin-top: 8px; }
