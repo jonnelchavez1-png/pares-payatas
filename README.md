@@ -101,6 +101,12 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.25.0
+
+- Bagong itsura sa buong app: mainit na off-white na background, mga card na may manipis na border, at iisang **orange** na accent (kapalit ng gold) para sa pangunahing button at sa napiling tab o pindutan.
+- Ang Inbox ay naka-card na bawat row, at may soft orange ang kailangan ng pansin.
+- Itsura lang ang binago. Pareho pa rin ang features, computations at data.
+
 ## 3.24.0
 
 - Ang bell ay **Inbox** na: naka-grupo sa "Kailangan ng pansin" at "Iba pa", buong row ang pipindutin (wala nang mga button na "Tingnan"), at may pulang tuldok ang hindi pa nababasa.

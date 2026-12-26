@@ -86,7 +86,7 @@ export async function collectNotices({ owner, updateReady }) {
       if (late.length) add('late', 'bad', 'clock', N.lateTitle(late.length), names(late), see);
       if (due.length) add('due', 'warn', 'clock', N.dueTitle(due.length), names(due), see);
       if (old.length) add('old', 'warn', 'clock', N.oldTitle(old.length), names(old), see);
-      add('utang', 'info', 'utang', N.utangTitle(fmt(all.total)), N.utangText(all.groups.length), see);
+      add('utang', 'info', 'peso', N.utangTitle(fmt(all.total)), N.utangText(all.groups.length), see);
     });
     await part(async () => {
       const shifts = await getShifts();
@@ -159,15 +159,15 @@ export function openNotices(list) {
       isNew(n, seen) ? h('span', { class: 'notice-dot' }, h('span', { class: 'sr-only' }, N.fresh)) : null,
       act ? icon('chevron', 18) : null)));
   };
-  const group = (title, items) => (items.length
-    ? h('section', null, h('h3', { class: 'set-title' }, title), h('ul', { class: 'notices' }, items.map(row)))
+  const group = (title, items, mark) => (items.length
+    ? h('section', null, h('h3', { class: 'set-title mark ' + mark }, title), h('ul', { class: 'notices' }, items.map(row)))
     : null);
   const sheet = openSheet(h('div', { class: 'sheet-body inbox-body' },
     h('div', { class: 'inbox-head' },
       h('div', null, h('h2', null, N.title), h('p', { class: 'inbox-count' }, fresh ? N.unread(fresh) : list.length ? N.allRead : N.none)),
       h('button', { class: 'pbtn', type: 'button', 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 20))),
-    group(N.attention, list.filter(urgent)),
-    group(N.other, list.filter((n) => !urgent(n))),
+    group(N.attention, list.filter(urgent), 'mark-alert'),
+    group(N.other, list.filter((n) => !urgent(n)), 'mark-rest'),
     h('p', { class: 'notice-foot' }, `${netState() === 'off' ? N.netOff : N.netOn} · v${APP_VERSION}`)),
   { label: N.title, onClose: () => { if (later) setTimeout(later, 0); } });
   sheet.classList.add('inbox');
