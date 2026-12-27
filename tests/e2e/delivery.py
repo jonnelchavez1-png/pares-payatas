@@ -50,7 +50,7 @@ with sync_playwright() as p:
     pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-delivery'); pg.click('#sec-delivery summary')
     chk('settings shows default platforms', pg.input_value('#dv-name-0')=='GrabFood' and pg.input_value('#dv-name-1')=='Foodpanda')
     pg.fill('#dv-pct-0','20'); pg.fill('#dv-pct-1','abc'); pg.click('#dv-save'); pg.wait_for_timeout(300)
-    chk('bad % is refused', pg.locator('.toast').count()>0 and pg.input_value('#dv-pct-0')=='20')
+    chk('bad % is refused', pg.locator('.alert-card').count()==1 and pg.input_value('#dv-pct-0')=='20'); pg.click('#alert-ok'); chk('problem box closes', pg.locator('.alert-card').count()==0)
     pg.fill('#dv-pct-1','18.5'); pg.click('#dv-save'); pg.wait_for_timeout(600)
     pg.click('#sec-delivery summary') if not pg.locator('#sec-delivery').get_attribute('open') is not None else None
     v=pg.evaluate("async()=>{const m=await import('./js/db.js'); return await m.getMeta('delivery')}")

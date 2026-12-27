@@ -37,7 +37,7 @@ export async function printerCard() {
       if (printerConnected()) await disconnectPrinter();
       else { status.textContent = P.connecting; await connectPrinter(); toast(P.connected, 'ok'); }
     } catch (e) {
-      toast(P.errors[e.code] || P.errors.FAILED, 'bad');
+      toast(P.errors[e.code] || P.errors.FAILED, 'bad', { title: T.print.problemTitle, icon: 'print' });
     } finally { busy = false; connectBtn.disabled = false; paint(); }
   } });
   const otherBtn = h('button', { class: 'btn secondary wide', type: 'button', id: 'printer-forget', onclick: async () => { await forgetPrinter(); toast(P.forgotten, 'ok'); paint(); } }, P.other);

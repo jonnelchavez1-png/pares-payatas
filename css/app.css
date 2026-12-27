@@ -404,3 +404,39 @@ input[type="checkbox"], input[type="radio"], .check-row input { accent-color: va
 .refund-sum.has { display: grid; gap: 6px; padding: 10px 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--card); text-align: left; }
 .refund-sum.has > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .refund-sum.has strong { font-size: 1.1rem; white-space: nowrap; }
+
+/* Order / Tables / Cash Drawer: as many equal parts as there are tabs, so no empty slot. */
+.sell-switch { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+
+/* Messages. Good news: a light card at the top. */
+.toast { display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(92vw, 420px); padding: 10px 16px 10px 10px; background: var(--card); color: var(--abyss); border: 1px solid var(--hair); border-radius: 16px; box-shadow: 0 10px 30px rgba(36, 28, 26, .16); text-align: left; font-weight: 600; line-height: 1.35; }
+.toast.ok, .toast.warn, .toast.bad { background: var(--card); }
+.toast.show { cursor: pointer; }
+.toast:not(.show) { pointer-events: none; visibility: hidden; }
+.toast-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); }
+.toast.ok .toast-ico { background: var(--good-bg); color: var(--good); }
+.toast.warn .toast-ico { background: var(--warn-bg); color: var(--warn); }
+
+/* Problems and yes/no questions: a box in the middle. */
+.alert-back { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 20px; overflow-y: auto; background: rgba(36, 28, 26, .45); }
+.alert-card { width: min(100%, 360px); padding: 24px 20px 18px; border: 1px solid var(--hair); border-radius: 24px; background: var(--card); color: var(--abyss); box-shadow: 0 24px 60px rgba(36, 28, 26, .28); text-align: center; animation: pop-in .16s ease-out; }
+.alert-card h2 { margin: 14px 0 6px; font-size: 1.2rem; }
+.alert-card p { margin: 0; color: var(--quiet); line-height: 1.45; }
+.alert-btns { display: grid; gap: 8px; margin-top: 20px; }
+.alert-ico { display: inline-grid; place-items: center; width: 60px; height: 60px; margin: 0 auto; border-radius: 50%; background: var(--bad-bg); color: var(--bad); }
+.alert-ico.soft { background: var(--accent-soft); color: var(--accent-ink); }
+.sheet-back.center { align-items: center; padding: 20px; }
+.sheet-back.center .sheet { width: min(100%, 380px); max-height: 100%; border-radius: 24px; background: var(--card); }
+.sheet-back.center .sheet::before { display: none; }
+.sheet-body.ask { padding: 24px 20px 18px; text-align: center; }
+.sheet-body.ask > .alert-ico { align-self: center; flex: none; }
+.sheet-body.ask .row.end { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 8px; }
+.sheet-body.ask p { color: var(--quiet); }
+.sheet .sheet-body.ask .btn.secondary { background: var(--canvas); }
+@keyframes pop-in { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .alert-card { animation: none; } }
+@media print { .alert-back { display: none !important; } }
+/* The box must stand apart from the page, also in the dark look. */
+.sheet-back.center .sheet { border: 1px solid var(--hair); }
+:root[data-theme="dark"] .alert-back, :root[data-theme="dark"] .sheet-back.center { background: rgba(0, 0, 0, .7); }
+:root[data-theme="dark"] .alert-card, :root[data-theme="dark"] .sheet-back.center .sheet { border-color: var(--line-strong); }

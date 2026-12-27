@@ -23,21 +23,70 @@ export function h(tag, props, ...kids) {
 
 // ---- toast (short message at the bottom) ----
 let toastTimer = null;
-export function toast(message, kind = 'info') {
+const TOAST_ICONS = { ok: 'check', warn: 'alert', info: 'info' };
+
+// Good news and heads-ups: a card at the top that leaves by itself. Problems (kind 'bad'): a box in the middle
+// that stays until it is read. options: title, icon, again: { label, run } adds a "try again" button.
+export function toast(message, kind = 'info', options = {}) {
+  if (kind === 'bad') { alertBox(message, options); return; }
   const box = document.getElementById('toast');
   if (!box) return;
-  box.textContent = message;
-  box.className = 'toast show ' + kind;
+  const look = TOAST_ICONS[kind] ? kind : 'info';
+  box.replaceChildren(h('span', { class: 'toast-ico' }, icon(TOAST_ICONS[look], 20)), h('span', { class: 'toast-text' }, message));
+  box.className = 'toast show ' + look;
+  box.onclick = () => { box.className = 'toast'; };
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { box.className = 'toast'; }, kind === 'bad' ? 6000 : 3500);
+  toastTimer = setTimeout(() => { box.className = 'toast'; }, look === 'warn' ? 6000 : 3500);
+}
+
+let closeAlert = null;
+
+// The box for problems. It does not use the sheet history, so a screen closing under it does not take it along.
+function alertBox(message, { title = T.common.problem, icon: name = 'alert', again } = {}) {
+  if (closeAlert) closeAlert();
+  const before = document.activeElement;
+  const openedAt = Date.now();
+  const done = () => closeAlert && closeAlert();
+  const ok = h('button', { class: 'btn big wide' + (again ? ' secondary' : ''), type: 'button', id: 'alert-ok', onclick: done }, again ? T.common.close : T.common.okay);
+  const retry = again ? h('button', { class: 'btn big wide', type: 'button', id: 'alert-again', onclick: () => { done(); again.run(); } }, again.label) : null;
+  const back = h('div', { class: 'alert-back', onclick: (e) => { if (e.target === back) done(); } },
+    h('div', { class: 'alert-card', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'alert-title', 'aria-describedby': 'alert-text' },
+      h('span', { class: 'alert-ico' }, icon(name, 28)),
+      h('h2', { id: 'alert-title' }, title),
+      h('p', { id: 'alert-text' }, message),
+      h('div', { class: 'alert-btns' }, retry, ok)));
+  // the keys belong to the box while it is open (the payment keypad must not react underneath)
+  const onKey = (e) => {
+    e.stopImmediatePropagation();
+    if (e.key === 'Escape') { e.preventDefault(); done(); }
+    else if (e.key === 'Tab') {
+      e.preventDefault();
+      const all = [...back.querySelectorAll('button')];
+      all[(all.indexOf(document.activeElement) + 1) % all.length].focus();
+    } else if (!back.contains(document.activeElement)) e.preventDefault();
+  };
+  const onLeave = () => { if (Date.now() - openedAt > 600) done(); }; // the Android Back button
+  document.body.append(back);
+  window.addEventListener('keydown', onKey, true);
+  window.addEventListener('popstate', onLeave);
+  closeAlert = () => {
+    closeAlert = null;
+    window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('popstate', onLeave);
+    back.remove();
+    if (before && before.isConnected) before.focus({ preventScroll: true });
+  };
+  // after the key press that may have caused this, so that Enter does not close it at once
+  setTimeout(() => { if (back.isConnected) (retry || ok).focus({ preventScroll: true }); }, 0);
 }
 
 // ---- sheets (pop-up screens). The Android Back button closes the sheet instead of leaving the app. ----
 const stack = [];
 
-export function openSheet(content, { label = T.common.dialog, onClose, wide = false } = {}) {
+// dialog: a small question box in the middle of the screen, not a panel from the bottom.
+export function openSheet(content, { label = T.common.dialog, onClose, wide = false, dialog = false } = {}) {
   const sheet = h('div', { class: 'sheet' + (wide ? ' wide' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': label, tabindex: '-1' }, content);
-  const back = h('div', { class: 'sheet-back' }, sheet);
+  const back = h('div', { class: 'sheet-back' + (dialog ? ' center' : '') }, sheet);
   const note = document.getElementById('toast');
   if (note) note.className = 'toast'; // an old message must not sit on top of a new pop-up
   document.body.append(back);
@@ -73,13 +122,14 @@ export function confirmSheet({ title, message, yes = T.common.yes, no = T.common
     let answer = false;
     const done = (v) => { answer = v; closeTopSheet(); };
     openSheet(
-      h('div', { class: 'sheet-body stack' },
+      h('div', { class: 'sheet-body stack ask' },
+        h('span', { class: 'alert-ico' + (danger ? '' : ' soft') }, icon(danger ? 'alert' : 'help', 28)),
         h('h2', null, title),
         message ? h('p', null, message) : null,
         h('div', { class: 'row end' },
           h('button', { class: 'btn secondary big', type: 'button', onclick: () => done(false) }, no),
           h('button', { class: 'btn big' + (danger ? ' danger' : ''), type: 'button', onclick: () => done(true) }, yes))),
-      { label: title, onClose: () => resolve(answer) });
+      { label: title, dialog: true, onClose: () => resolve(answer) });
   });
 }
 

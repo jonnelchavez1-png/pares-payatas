@@ -58,7 +58,7 @@ export const EN = {
   cats: { all: 'All', pares: 'Pares', sizzling: 'Sizzling', silog: 'Silog', mami: 'Noodles & Pancit', kanin: 'Rice', inumin: 'Drinks', extra: 'Add-ons', iba: 'Other' },
   tabsLabel: 'Main pages',
 
-  common: { back: 'Back', close: 'Close', yes: 'Yes', no: 'No', dialog: 'Pop-up' },
+  common: { problem: 'That did not work', okay: 'OK', back: 'Back', close: 'Close', yes: 'Yes', no: 'No', dialog: 'Pop-up' },
 
   top: { offline: 'No internet · still working', install: '⬇ Install the App', printerOn: 'Printer: Connected', printerWindow: 'Print window', printerOff: 'Printer: Not connected' },
 

@@ -37,7 +37,7 @@ export async function collectNotices({ owner, updateReady }) {
   await part(async () => {
     if (isDirect(getMethod()) && !printerConnected()) {
       add('printer', 'warn', 'print', N.printerTitle, N.printerText, { now: true,
-        run: async () => { try { await connectPrinter(); toast(T.print.connected, 'ok'); } catch (e) { toast(T.print.errors[e.code] || T.print.errors.FAILED, 'bad'); } } });
+        run: async () => { try { await connectPrinter(); toast(T.print.connected, 'ok'); } catch (e) { toast(T.print.errors[e.code] || T.print.errors.FAILED, 'bad', { title: T.print.problemTitle, icon: 'print' }); } } });
     }
   });
 

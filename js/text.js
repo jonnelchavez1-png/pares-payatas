@@ -130,7 +130,7 @@ export const FIL = {
   cats: { all: 'Lahat', pares: 'Pares', sizzling: 'Sizzling', silog: 'Silog', mami: 'Mami at Pancit', kanin: 'Kanin', inumin: 'Inumin', extra: 'Add-ons', iba: 'Iba pa' },
   tabsLabel: 'Mga pangunahing pahina',
 
-  common: { back: 'Bumalik', close: 'Isara', yes: 'Oo', no: 'Hindi', dialog: 'Pop-up' },
+  common: { problem: 'Hindi natuloy', okay: 'OK', back: 'Bumalik', close: 'Isara', yes: 'Oo', no: 'Hindi', dialog: 'Pop-up' },
 
   top: { offline: 'Walang internet · gumagana pa rin', install: '⬇ I-install ang App', printerOn: 'Printer: Connected', printerWindow: 'Print window', printerOff: 'Printer: Hindi konektado' },
 

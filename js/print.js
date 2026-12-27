@@ -1,6 +1,7 @@
 // Receipts and reports. The same paper block is used two ways:
 //  - direct (Bluetooth / USB / RawBT): turned into ESC/POS bytes (escpos.js, printer-connection.js)
 //  - device print window: shown in a hidden block and printed with window.print() (any installed printer, or PDF)
+import { icon } from './icons.js';
 import { isDisc } from './sales.js';
 import { h, toast, openSheet, closeTopSheet } from './ui.js';
 import { fmt } from './money.js';
@@ -200,14 +201,15 @@ function printProblem(error, nodes, cfg) {
   };
   const again = (before) => then(async () => { if (before) await before(); await printNodes(nodes, cfg); });
   openSheet(
-    h('div', { class: 'sheet-body stack', id: 'print-problem' },
+    h('div', { class: 'sheet-body stack ask', id: 'print-problem' },
+      h('span', { class: 'alert-ico' }, icon('print', 28)),
       h('h2', null, T.print.problemTitle),
       h('p', { role: 'alert' }, problemText(error)),
       h('button', { class: 'btn big wide', type: 'button', id: 'print-retry', onclick: () => again() }, T.print.retry),
       h('button', { class: 'btn secondary wide', type: 'button', id: 'print-other', onclick: () => again(forgetPrinter) }, T.print.other),
       h('button', { class: 'btn secondary wide', type: 'button', id: 'print-window', onclick: () => then(() => systemPrint(nodes, cfg)) }, T.print.useWindow),
       h('button', { class: 'btn secondary wide', type: 'button', onclick: closeTopSheet }, T.common.close)),
-    { label: T.print.problemTitle });
+    { label: T.print.problemTitle, dialog: true });
 }
 
 // silent = printing by itself after a sale: never open a chooser or a pop-up over the change.

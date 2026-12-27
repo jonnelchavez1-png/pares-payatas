@@ -101,6 +101,11 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.27.0
+
+- **Bagong itsura ng mga mensahe:** ang problema (halimbawa hindi na-print) ay lumalabas na sa gitnang box na may "OK" o "Subukan ulit", hindi na pulang bilog sa taas. Ang magandang balita (Na-save) ay maliit na card na kusang nawawala. Ang mga tanong na oo/hindi ay box din sa gitna.
+- **Tabs sa Benta:** wala nang blangkong puwesto sa tabi ng Kaha kapag walang Mesa tab.
+
 ## 3.26.1
 
 - Inayos ang Tulong at unang gabay: hindi na "I-tap ang Mesa" ang sinasabi kung wala namang Mesa button. Sinasabi na kung saan i-on ("kain muna" sa Settings > Bentahan) at ang pangalan ng tab kapag walang mesa.

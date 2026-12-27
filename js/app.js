@@ -46,7 +46,7 @@ const setLabel = (el, text) => { el.setAttribute('aria-label', text); el.dataset
 // green glow = online, red = no internet. The icon changes too, so it does not depend on colour alone.
 const netBtn = h('button', { class: 'icon-btn net-btn', type: 'button', id: 'net-ind', onclick: async () => {
   await checkNet();
-  toast(netState() === 'off' ? T.notify.netOffMsg : T.notify.netOnMsg, netState() === 'off' ? 'bad' : 'ok');
+  toast(netState() === 'off' ? T.notify.netOffMsg : T.notify.netOnMsg, netState() === 'off' ? 'warn' : 'ok');
 } });
 const badge = h('span', { class: 'bell-count', 'aria-hidden': 'true', hidden: true });
 const bellBtn = h('button', { class: 'icon-btn bell-btn', type: 'button', id: 'bell', onclick: async () => { openNotices(await gather()); syncBell(); } }, icon('bell', 22), badge);
@@ -54,7 +54,8 @@ setLabel(bellBtn, T.notify.title);
 // One tap connects the printer (no PIN needed, so the cashier can do it). When it is already connected the tap opens the printer setting.
 const printerPill = h('button', { class: 'icon-btn printer-btn is-off', type: 'button', id: 'printer-pill', onclick: async () => {
   if (isDirect(getMethod()) && !printerConnected()) {
-    try { await connectPrinter(); toast(T.print.connected, 'ok'); } catch (e) { toast(T.print.errors[e.code] || T.print.errors.FAILED, 'bad'); }
+    const join = async () => { try { await connectPrinter(); toast(T.print.connected, 'ok'); } catch (e) { toast(T.print.errors[e.code] || T.print.errors.FAILED, 'bad', { title: T.print.problemTitle, icon: 'print', again: { label: T.print.retry, run: join } }); } };
+    await join();
   } else location.hash = '#/settings';
 } }, icon('print', 22), h('span', { class: 'status-dot', 'aria-hidden': 'true' }));
 const moreBtn = menuButton({ id: 'app-more', label: T.kebab.more, cls: 'icon-btn', items: () => [
@@ -92,7 +93,7 @@ function syncPrinterStatus(connected = printerConnected(), reason = 'state') {
   printerPill.classList.toggle('is-busy', busy);
   printerPill.classList.toggle('is-off', direct && !connected && !busy);
   printerPill.classList.toggle('no-dot', !direct);
-  if (reason === 'lost') toast(T.print.disconnected, 'bad');
+  if (reason === 'lost') toast(T.print.disconnected, 'warn');
 }
 syncPrinterStatus();
 onPrinterChange(syncPrinterStatus);
