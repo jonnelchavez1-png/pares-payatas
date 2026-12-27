@@ -116,7 +116,7 @@ export const FIL = {
     title: 'Paano gamitin?',
     parts: [
       ['Bayad agad', ['Sa Order, pindutin ang paninda. Isang pindot = isa.', 'Kung may bilin, buksan ang order, pindutin ang ⋮ sa tabi nito, tapos "Bilin sa kusina".', 'Pindutin ang "Bayad", ilagay ang pera, tapos CONFIRM.']],
-      ['Kain muna bago bayad', ['Pindutin ang paninda, tapos "Ilagay sa Mesa" (o "Mamaya" kung walang mesa).', 'Piliin ang mesa o isulat ang pangalan, at i-save. May slip para sa kusina.', 'Kapag magbabayad na: "Mga Mesa" > "Bayad Na".', 'May dagdag na order: "Mga Mesa" > "+ Dagdag".']],
+      ['Kain muna bago bayad', ['Pindutin ang paninda, tapos "Ilagay sa Mesa" (o "Mamaya" kung walang mesa).', 'Piliin ang mesa o isulat ang pangalan, at i-save. May slip para sa kusina.', 'Kapag magbabayad na: "Mga Mesa" (o "Di Bayad") > "Bayad Na".', 'May dagdag na order: "Mga Mesa" (o "Di Bayad") > "+ Dagdag".']],
       ['Kaha', ['Sa simula: "Kaha" > "Buksan ang Kaha" at ilagay ang barya.', 'Sa dulo: "Isara ang Kaha", bilangin ang pera.', 'Mag-send ng backup bago umuwi.']],
       ['Printer', ['I-on ang printer at Bluetooth.', 'Pindutin ang "Printer" sa itaas at piliin ang printer.', 'Kapag ayaw mag-print: patayin at buksan ang printer, tapos "Subukan ulit".']],
     ],
@@ -864,7 +864,7 @@ export const FIL = {
       title: 'Gabay', offer: 'Bago ka rito?', offerBtn: 'Tingnan ang gabay', dismiss: 'Huwag muna', back: 'Bumalik', next: 'Susunod', close: 'Tapos na', skip: 'Isara ang gabay', go: 'Puntahan', done: 'Tapos na', todo: 'Hindi pa',
       pages: [
         { title: 'Pagbebenta', lines: ['I-tap ang paninda. Isang tap, isang order.', 'Sobra? I-tap ang − sa card.', 'I-tap ang Bayad, ilagay ang perang inabot, tapos Confirm.'] },
-        { title: 'Utang at Mesa', lines: ['Kakain muna bago magbayad? I-tap ang Mesa.', 'Utang? Sa Bayad, piliin ang Hulog / Utang at isulat ang pangalan.', 'Sa Reports → Utang makikita kung sino ang may utang.'] },
+        { title: 'Utang at kain muna', lines: ['Kakain muna bago magbayad? Piliin ito sa Settings > Bentahan.', 'Utang? Sa Bayad, piliin ang Hulog / Utang at isulat ang pangalan.', 'Sa Reports → Utang makikita kung sino ang may utang.'] },
         { title: 'Ulat at Backup', lines: ['Sa Reports makikita ang benta at kita.', 'Mag-backup araw-araw. Nasa phone lang ang datos mo.', 'PIN ang susi ng Settings at ng mga pagbabago.'] },
       ],
       checkTitle: 'Checklist bago magsimula',

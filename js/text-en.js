@@ -44,7 +44,7 @@ export const EN = {
     title: 'How to use',
     parts: [
       ['Pay right away', ['On Order, tap the food. One tap = one.', 'For a note, open the order, tap ⋮ beside it, then "Note for the kitchen".', 'Tap "Payment", enter the cash, then CONFIRM.']],
-      ['Eat first, pay later', ['Tap the food, then "Put on a table" (or "Pay later" without tables).', 'Pick the table or type a name, and save. A kitchen slip is available.', 'To pay: "Tables" > "Pay Now".', 'More food: "Tables" > "+ Add".']],
+      ['Eat first, pay later', ['Tap the food, then "Put on a table" (or "Pay later" without tables).', 'Pick the table or type a name, and save. A kitchen slip is available.', 'To pay: "Tables" (or "Unpaid") > "Pay Now".', 'More food: "Tables" (or "Unpaid") > "+ Add".']],
       ['Cash drawer', ['Start: "Cash Drawer" > "Open Drawer" and enter the change.', 'End: "Close Drawer" and count the money.', 'Send a backup before going home.']],
       ['Printer', ['Turn on the printer and Bluetooth.', 'Tap "Printer" at the top and pick it.', 'If it does not print: turn the printer off and on, then "Try again".']],
     ],
@@ -794,7 +794,7 @@ export const EN = {
       title: 'Guide', offer: 'New here?', offerBtn: 'See the guide', dismiss: 'Not now', back: 'Back', next: 'Next', close: 'Done', skip: 'Close the guide', go: 'Go', done: 'Done', todo: 'Not yet',
       pages: [
         { title: 'Selling', lines: ['Tap an item. One tap, one order.', 'Too many? Tap − on the card.', 'Tap Pay, enter the money received, then Confirm.'] },
-        { title: 'Utang and tables', lines: ['Eating first, paying later? Tap Table.', 'Utang? In Pay, choose Installment / Utang and write the name.', 'Reports → Utang shows who owes.'] },
+        { title: 'Utang and eating first', lines: ['Eating first, paying later? Choose it in Settings > Selling.', 'Utang? In Pay, choose Installment / Utang and write the name.', 'Reports → Utang shows who owes.'] },
         { title: 'Reports and backup', lines: ['Reports shows sales and profit.', 'Back up every day. Your data is only on this phone.', 'The PIN protects Settings and changes.'] },
       ],
       checkTitle: 'Checklist before you start',

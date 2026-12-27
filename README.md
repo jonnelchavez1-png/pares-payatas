@@ -101,6 +101,10 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.26.1
+
+- Inayos ang Tulong at unang gabay: hindi na "I-tap ang Mesa" ang sinasabi kung wala namang Mesa button. Sinasabi na kung saan i-on ("kain muna" sa Settings > Bentahan) at ang pangalan ng tab kapag walang mesa.
+
 ## 3.26.0
 
 - **Mas kaunting button sa Refund, Void at pag-alis ng item:** isang dropdown na ang dahilan (may "Iba pa" para mag-type), dropdown ang dami ng ibabalik, at isang dropdown kung ano ang aalisin sa hindi pa bayad na order. Ang total ng refund ay maikling listahan na.
