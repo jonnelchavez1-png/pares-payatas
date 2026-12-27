@@ -95,7 +95,13 @@ export function hintify(body) {
     btn.setAttribute('aria-expanded', String(open));
     for (const p of ps) p.hidden = !open;
   });
-  body.prepend(h('div', { class: 'hint-row' }, btn));
+  // in a pop-up it sits beside the close button; in a section it goes last, so it never lies over a field
+  const close = body.querySelector(':scope > .row.between > .pbtn:last-child');
+  if (close) {
+    const tools = h('div', { class: 'row hint-tools' }, btn);
+    close.before(tools);
+    tools.append(close);
+  } else body.append(h('div', { class: 'hint-row' }, btn));
   return body;
 }
 

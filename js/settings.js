@@ -158,7 +158,7 @@ export async function renderSettings(root) {
   const bioBox = h('div', { class: 'stack', id: 'bio-settings' });
   const paintBio = async () => {
     const [can, saved] = await Promise.all([bioSupported(), bioSaved()]);
-    bioBox.replaceChildren(h('h3', null, SC.bioTitle), h('p', { class: 'muted small' }, can ? SC.bioHint : SC.bioNo),
+    bioBox.replaceChildren(h('h3', null, SC.bioTitle), h('p', { class: 'muted small', id: 'bio-text' }, can ? SC.bioHint : SC.bioNo),
       can ? h('button', { class: 'btn secondary', type: 'button', id: 'bio-toggle', onclick: async () => {
         if (saved) { await bioForget(); toast(SC.bioOff, 'ok'); } else if (await bioEnroll(T.appName)) toast(SC.bioOn, 'ok'); else toast(SC.bioFail, 'bad');
         await paintBio();

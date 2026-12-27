@@ -137,8 +137,8 @@ button, a, summary { touch-action: manipulation; }
 
 /* the ⓘ sits in the corner instead of taking a whole line */
 .acc-body, .sheet-body { position: relative; }
-.acc-body > :first-child .hint-row, .acc-body > .hint-row { position: absolute; top: -2px; right: 8px; margin: 0; z-index: 1; }
-.acc-body > .hint-row + * { padding-right: 44px; }
+.hint-row { margin: 0; }
+.hint-tools { flex: none; flex-wrap: nowrap; align-items: center; gap: 4px; }
 .pack-box > summary::after { content: ' \25BE'; }
 input[type="file"]::file-selector-button { min-height: 40px; margin-right: 10px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 10px; background: var(--card); color: var(--abyss); font: inherit; font-weight: 700; }
 
@@ -362,3 +362,31 @@ input[type="checkbox"], input[type="radio"], .check-row input { accent-color: va
 .checkout .pay-end, .sheet-body.pay > .pay-end { background: var(--canvas); box-shadow: none; }
 .pay > .btn.wide:last-child, .checkout .pay-end > .btn.wide { box-shadow: 0 -8px 8px -4px var(--canvas); }
 .hbar.blue { background: var(--accent-bright); }
+
+/* ---- fixes from going through every screen ---- */
+.set-sec .acc-right { white-space: normal; max-width: 46%; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.seg.wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.4rem, 1fr)); }
+#amount-in + .row.wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+.qr-box.is-sample .qr-img { max-width: 150px; margin-inline: auto; }
+/* the QR frame is always white, so its words stay dark in the dark theme too */
+.qr-preview p, .qr-preview .muted { color: #5d5864; }
+/* a waiting message reads as a message, not as a second button */
+.sheet .change[role="status"]:not(.ok):not(.short):not(.credit):not(.verify) { background: transparent; color: var(--quiet); font-size: .9375rem; font-weight: 600; }
+/* the PIN pad on a locked page looks like the one in the pop-up */
+#view .pin-page .key { background: var(--card); border: 1px solid var(--hair); }
+.stepper .line-more { width: 40px; min-width: 40px; }
+.home .login-back { min-height: 44px; }
+:root[data-theme="dark"] .sw-count, :root[data-theme="dark"] .bell-btn .bell-count { color: #2a0d0a; }
+#amount-in + .row.wrap .chip { padding-inline: 2px; justify-content: center; min-width: 0; }
+@media (max-width: 370px) { #amount-in + .row.wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* small phones with large letters: words stay whole */
+.cat-grid.icons { grid-template-columns: repeat(auto-fit, minmax(4.6rem, 1fr)); }
+@media (max-width: 370px) {
+  .sell-top .sw-link { font-size: .8125rem; padding: 0 3px; }
+  .sell-top .cashier-pick { padding-inline: 8px; }
+  .guide-offer { flex-wrap: wrap; }
+  .guide-offer span { flex: 1 1 8rem; }
+  /* receiving a payment: "pay it all" takes its own line, the three amounts share the next */
+  .sheet-body:not(.pay) .quick-row .quick:first-child:nth-last-child(4) { grid-column: 1 / -1; }
+}
+@media (max-height: 700px) { .checkout .change.short, .checkout .change.credit, .checkout .change.verify { font-size: .875rem; line-height: 1.3; } }

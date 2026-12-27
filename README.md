@@ -101,6 +101,14 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.25.1
+
+- Hindi na bumabaligtad ang icon ng isang section sa Settings kapag binuksan.
+- Ang (i) na button ay hindi na nakapatong sa field o button. Katabi na ito ng X sa mga pop-up, at nasa dulo ng section sa Settings.
+- Kita na ang paliwanag sa ilalim ng "Fingerprint" kapag hindi kaya ng phone.
+- Inayos sa dark mode ang numero sa Mesa at bell, at ang nakasulat sa kahon ng QR.
+- Pantay na ang mga pagpipilian sa Delivery app at sa halaga ng Open Kaha, mas malaki ang ilang maliliit na button, at kita na ang button sa ilalim ng sample QR.
+
 ## 3.25.0
 
 - Bagong itsura sa buong app: mainit na off-white na background, mga card na may manipis na border, at iisang **orange** na accent (kapalit ng gold) para sa pangunahing button at sa napiling tab o pindutan.

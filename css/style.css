@@ -380,7 +380,7 @@ textarea.text-input.msg { min-height: 140px; resize: vertical; line-height: 1.4;
 .acc-title { flex: 1 1 auto; min-width: 0; }
 .acc-right { font-weight: 700; color: var(--ink-soft); font-size: var(--fs-body); text-align: right; }
 .acc-sum .icon { color: var(--ink-soft); transition: transform .15s; }
-.acc[open] > .acc-sum .icon { transform: rotate(180deg); }
+.acc[open] > .acc-sum > .icon { transform: rotate(180deg); }
 .acc.alert .acc-right { color: var(--warn); font-size: var(--fs-small); }
 .acc.owed .acc-right { color: var(--bad); }
 .acc-body { padding: 0 var(--s4) var(--s4); }
