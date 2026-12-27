@@ -10,6 +10,7 @@ import { niceDate } from './dates.js';
 import { getPrintCfg } from './print.js';
 import { makeBackupFile, saved, download } from './backupflow.js';
 import { toast } from './ui.js';
+import { noTables } from './sellnav.js';
 import { T } from './text.js';
 
 const TEXT = 'text/plain';
@@ -43,7 +44,7 @@ export function summaryText({ shop, date, st, owedC, owedPeople, mesa, shift, fi
   if (top.length) { L.push('', D.top + ':'); top.forEach((r, i) => L.push(`${i + 1}. ${r.name}: ${T.dash.chartTopUnit(r.qty)} (${fmt(r.salesC)})`)); }
   L.push('');
   add(C.owed, `${fmt(owedC)}${owedPeople ? ` (${D.people(owedPeople)})` : ''}`);
-  if (mesa.count) add(D.mesa, `${mesa.count} (${fmt(mesa.totalC)})`);
+  if (mesa.count) add(noTables() ? T.noTable.unpaid : D.mesa, `${mesa.count} (${fmt(mesa.totalC)})`);
   if (shift) {
     L.push('', D.kaha + ':');
     if (shift.closeTs == null) L.push(D.kahaOpen);

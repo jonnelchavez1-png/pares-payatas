@@ -14,6 +14,7 @@ import { sendDayReport } from './dayreport.js';
 import { openShop } from './shop.js';
 import { showSale } from './records.js';
 import { netState } from './net.js';
+import { noTables } from './sellnav.js';
 import { fmt } from './money.js';
 import { T } from './text.js';
 
@@ -50,7 +51,7 @@ export async function collectNotices({ owner, updateReady }) {
 
   await part(async () => {
     const open = (await getOrders()).filter((o) => o.status === 'open');
-    if (open.length) add('mesa', 'info', 'receipt', N.mesaTitle(open.length), names(open.map((o) => o.tag)), { run: go('#/tables') });
+    if (open.length) add('mesa', 'info', 'receipt', (noTables() ? T.noTable.unpaidCount : N.mesaTitle)(open.length), names(open.map((o) => o.tag)), { run: go('#/tables') });
   });
 
   await part(async () => {

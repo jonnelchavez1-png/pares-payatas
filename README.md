@@ -101,6 +101,11 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.26.0
+
+- **Mas kaunting button sa Refund, Void at pag-alis ng item:** isang dropdown na ang dahilan (may "Iba pa" para mag-type), dropdown ang dami ng ibabalik, at isang dropdown kung ano ang aalisin sa hindi pa bayad na order. Ang total ng refund ay maikling listahan na.
+- **Kailan nagbabayad ang customer (Settings > Bentahan):** bayad muna bago kain (default), kain muna na may numero ang mesa (1 hanggang 40), o kain muna na walang mesa. Sa walang mesa, puwedeng blangko ang pangalan at magiging "Order 1", "Order 2" at iba pa. Kasama ang setting na ito sa backup.
+
 ## 3.25.1
 
 - Hindi na bumabaligtad ang icon ng isang section sa Settings kapag binuksan.

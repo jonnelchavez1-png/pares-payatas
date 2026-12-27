@@ -1,7 +1,7 @@
 // Table orders that are eaten first and paid later:
 //   openHold()     the "Bayad Mamaya" window (pick a table, save, send to the kitchen)
 //   renderTables() the "Mga Mesa" screen (pay, add food, bill, kitchen slip, remove)
-import { h, openSheet, closeTopSheet, closeAllSheets, toast, hintify } from './ui.js';
+import { h, openSheet, closeTopSheet, closeAllSheets, toast, hintify, selectBox } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
 import { getOrders, getOrder, saveOpenOrder, removeFromOpenOrder, saveSale, getCustomers, localParts } from './db.js';
@@ -9,13 +9,12 @@ import { getPrintCfg, printNodes, orderSlipNode, billNode, autoPrint } from './p
 import { openPayment } from './pay.js';
 import { saleDoneNode } from './done.js';
 import { getQr } from './qr.js';
-import { askReason } from './reason.js';
+import { reasonField } from './reason.js';
 import { requirePin } from './pin.js';
-import { sellSwitch, currentCashier } from './sellnav.js';
+import { sellSwitch, currentCashier, tableCount, noTables } from './sellnav.js';
 import { startAdding } from './sell.js';
 import { T } from './text.js';
 
-const TABLES = 12;
 export const newUid = () => (crypto.randomUUID ? crypto.randomUUID() : 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2));
 export const stockMessage = (e) => T.sell.short((e.items || []).map((x) => T.sell.shortItem(x.name, x.left)).join(', '));
 
@@ -52,7 +51,8 @@ export async function openHold(items, totalC, onSaved) {
   const tagInput = h('input', { class: 'text-input', id: 'hold-tag', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: T.hold.namePlaceholder, oninput: () => paint() });
   const typeBtns = ['dine', 'take'].map((t) => h('button', { class: 'seg-btn' + (t === orderType ? ' on' : ''), type: 'button', id: 'hold-' + t,
     onclick: () => { orderType = t; paint(); } }, T.order[t]));
-  const names = Array.from({ length: TABLES }, (_, i) => T.hold.table(i + 1));
+  const bare = noTables(); // no tables: a name if wanted, else the order number
+  const names = Array.from({ length: tableCount() }, (_, i) => T.hold.table(i + 1));
   const has = (name) => open.some((o) => o.tag.toLowerCase() === name.trim().toLowerCase());
   const tableBtns = names.map((name, i) => h('button', { class: 'table-btn' + (has(name) ? ' busy' : ''), type: 'button', 'data-table': String(i + 1), 'aria-label': name,
     onclick: () => { tagInput.value = name; paint(); } }, h('strong', null, String(i + 1)), has(name) ? h('small', null, T.hold.busy) : null));
@@ -70,11 +70,11 @@ export async function openHold(items, totalC, onSaved) {
 
   async function go() {
     if (busy) return;
-    if (!tagInput.value.trim()) { err.textContent = T.hold.needTag; return; }
+    if (!bare && !tagInput.value.trim()) { err.textContent = T.hold.needTag; return; }
     busy = true;
     saveBtn.disabled = true;
     try {
-      const res = await saveOpenOrder({ id, items, orderType, tag: tagInput.value });
+      const res = await saveOpenOrder({ id, items, orderType, tag: tagInput.value, autoName: bare ? T.noTable.autoName : null });
       if (res.duplicate) { closeTopSheet(); return; }
       onSaved();
       showSlipDone(sheet, res.order, res.added, res.merged ? 'add' : 'new');
@@ -90,9 +90,9 @@ export async function openHold(items, totalC, onSaved) {
       h('div', { class: 'row between' }, h('h2', null, T.hold.title), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'due' }, h('span', null, T.hold.total), h('strong', { class: 'num' }, fmt(totalC))),
       h('div', { class: 'seg', role: 'group', 'aria-label': T.order.label }, typeBtns),
-      h('div', { class: 'label' }, T.hold.pick),
-      h('div', { class: 'table-grid' }, tableBtns),
-      h('div', { class: 'field' }, h('label', { for: 'hold-tag', class: 'label' }, T.hold.orName), tagInput),
+      bare ? null : h('div', { class: 'label' }, T.hold.pick),
+      bare ? null : h('div', { class: 'table-grid' }, tableBtns),
+      h('div', { class: 'field' }, h('label', { for: 'hold-tag', class: 'label' }, bare ? T.noTable.name : T.hold.orName), tagInput),
       note, err, saveBtn),
     { label: T.hold.title });
 }
@@ -128,7 +128,7 @@ export async function renderTables(root) {
     h('section', { class: 'page' },
       open.length
         ? [h('p', { class: 'muted', role: 'status', id: 'tables-summary' }, K.summary(open.length, fmt(open.reduce((n, o) => n + o.totalC, 0)))), h('div', { class: 'order-cards' }, open.map(card))]
-        : hintify(h('div', { class: 'card stack empty-card' }, h('h2', null, K.noneTitle), h('p', null, K.noneText), h('a', { class: 'btn big wide', href: '#/sell' }, K.newOrder))),
+        : hintify(h('div', { class: 'card stack empty-card' }, h('h2', null, K.noneTitle), h('p', null, noTables() ? T.noTable.noneText : K.noneText), h('a', { class: 'btn big wide', href: '#/sell' }, K.newOrder))),
       cancelled.length ? h('details', { class: 'acc' }, h('summary', { class: 'acc-sum' }, h('span', { class: 'acc-title' }, K.cancelledToday), h('span', { class: 'acc-right' }, String(cancelled.length)), icon('chevron', 20)),
         h('div', { class: 'acc-body' }, cancelled.map((o) => h('div', { class: 'kv' }, h('span', null, `${o.tag} · ${(o.removed || []).map((r) => `${r.qty}× ${r.name}`).join(', ')}`), h('small', { class: 'muted' }, o.cancelReason || ''))))) : null)));
 }
@@ -156,14 +156,26 @@ async function pay(id, refresh) {
 }
 
 // Taking food off an order needs the PIN and a reason, so nothing disappears without a record.
+// Take something off an unpaid order: pick what, pick why, one button.
 async function openRemove(order, refresh) {
   if (!(await requirePin())) return;
   const K = T.tables;
-  const take = async (opts, label) => {
-    const reason = await askReason({ title: K.removeTitle(label), chips: K.reasons, confirm: K.removeConfirm, danger: true, placeholder: K.reasonPlaceholder });
-    if (!reason) return;
+  let busy = false;
+  const err = h('div', { class: 'pin-msg', role: 'alert' });
+  const clear = () => { err.textContent = ''; };
+  const what = h('select', { id: 'remove-what', class: 'text-input', onchange: clear },
+    h('option', { value: '', disabled: true, selected: true }, K.pickWhat),
+    order.items.map((i) => h('option', { value: 'i:' + i.id }, `${K.minusOne}: ${i.name} (${i.qty}×)`)),
+    h('option', { value: 'all' }, K.cancelAll));
+  const reason = reasonField({ chips: K.reasons, placeholder: K.reasonPlaceholder, onChange: clear });
+  const go = async () => {
+    if (busy) return;
+    if (!what.value) { err.textContent = K.pickWhat; what.focus(); return; }
+    const why = reason.value();
+    if (!why) { err.textContent = reason.missing(); reason.focus(); return; }
+    busy = true;
     try {
-      const res = await removeFromOpenOrder({ id: order.id, reason, ...opts });
+      const res = await removeFromOpenOrder({ id: order.id, reason: why, ...(what.value === 'all' ? { all: true } : { itemId: what.value.slice(2), qty: 1 }) });
       closeAllSheets();
       toast(K.removed, 'ok');
       refresh();
@@ -174,9 +186,9 @@ async function openRemove(order, refresh) {
   openSheet(
     h('div', { class: 'sheet-body stack', id: 'remove-sheet' },
       h('div', { class: 'row between' }, h('h2', null, `${K.remove} · ${order.tag}`), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
-      h('div', null, order.items.map((i) => h('div', { class: 'line', 'data-id': i.id },
-        h('span', { class: 'line-name' }, `${i.qty}× ${i.name}`),
-        h('button', { class: 'btn secondary small', type: 'button', 'data-act': 'minus', onclick: () => take({ itemId: i.id, qty: 1 }, i.name) }, K.minusOne)))),
-      h('button', { class: 'btn danger wide', type: 'button', id: 'cancel-order', onclick: () => take({ all: true }, order.tag) }, K.cancelAll)),
+      h('label', { for: 'remove-what', class: 'label' }, K.what), selectBox(what),
+      h('label', { for: 'reason', class: 'label' }, T.refund.reasonLabel), reason.nodes,
+      err,
+      h('button', { class: 'btn big danger wide', type: 'button', id: 'remove-go', onclick: go }, K.removeConfirm)),
     { label: K.remove });
 }

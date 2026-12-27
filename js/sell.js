@@ -15,7 +15,7 @@ import { openHold, showSlipDone, newUid, stockMessage } from './orders.js';
 import { getQr } from './qr.js';
 import { saleDoneNode } from './done.js';
 import { autoPrint } from './print.js';
-import { sellSwitch, tablesOn, deliveryList, cashierList, currentCashier, setCurrentCashier } from './sellnav.js';
+import { sellSwitch, tablesOn, noTables, deliveryList, cashierList, currentCashier, setCurrentCashier } from './sellnav.js';
 import { T } from './text.js';
 import { productPhoto } from './product-images.js';
 
@@ -213,7 +213,7 @@ export async function renderSell(root) {
     ? [h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-add', onclick: () => run(addToTable) }, T.hold.addTo(target.tag))]
     // "Mesa" = the customer eats first and pays later. The order is saved on a table (see the Mesa part of Benta).
     : [!tablesOn() ? null : h('button', { class: 'btn secondary act-hold', type: 'button', id: prefix + '-hold', 'aria-label': T.hold.button, title: T.hold.button, onclick: () => run(startHold) },
-        icon('receipt', 20), h('span', null, prefix === 'bar' ? T.sellNav.tables : T.hold.putOn)),
+        icon('receipt', 20), h('span', null, noTables() ? T.noTable.later : prefix === 'bar' ? T.sellNav.tables : T.hold.putOn)),
       h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-pay', onclick: () => run(startPayment) }, T.pay.title)]).filter(Boolean);
   const barActions = actionButtons('bar', (fn) => fn());
   const paneActions = actionButtons('pane', (fn) => fn());

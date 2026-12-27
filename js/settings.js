@@ -1,8 +1,8 @@
 // SETTING: locked with a 4-digit PIN. Inside: Menu at Puhunan, PIN, install the app, see how data is stored.
 // Also: Backup / Restore / Reset all, and printer settings.
-import { tablesOn, setTablesFlag, deliveryList, setDeliveryList, cashierList, setCashiers, serviceBp, setServiceBp } from './sellnav.js';
-import { MAX_PLATFORMS, MAX_CASHIERS, cleanCashiers, MAX_SERVICE_BP, pctToBp, bpToPct, cleanPlatform } from './sales.js';
-import { h, toast, confirmSheet, hintify } from './ui.js';
+import { tablesOn, setTablesFlag, tableCount, setTableCount, noTables, deliveryList, setDeliveryList, cashierList, setCashiers, serviceBp, setServiceBp } from './sellnav.js';
+import { MAX_PLATFORMS, MAX_CASHIERS, MAX_TABLES, DEFAULT_TABLES, cleanCashiers, MAX_SERVICE_BP, pctToBp, bpToPct, cleanPlatform } from './sales.js';
+import { h, toast, confirmSheet, hintify, selectBox } from './ui.js';
 import { countSales, getMeta, setMeta } from './db.js';
 import { cleanGoalC } from './plan.js';
 import { parseMoney } from './money.js';
@@ -176,7 +176,26 @@ export async function renderSettings(root) {
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn secondary', type: 'button', id: 'lock-now', onclick: () => lockNow() }, S.lockNow),
       h('button', { class: 'btn', type: 'button', id: 'sign-out', onclick: () => { signOut().then(() => { location.hash = '#/sell'; location.reload(); }); } }, S.signOut)));
-  const tablesIn = h('input', { type: 'checkbox', id: 'use-tables', checked: tablesOn(), onchange: async () => { try { await setTablesFlag(tablesIn.checked); const rt = document.querySelector('#sec-store .acc-right'); if (rt) rt.textContent = tablesOn() ? S.tablesOn : S.tablesOff; toast(S.saved, 'ok'); } catch { toast(T.sell.saveFail, 'bad'); } } });
+  // How the customer pays: before eating, or after (with numbered tables or without).
+  const sellMode = () => (!tablesOn() ? 'first' : noTables() ? 'notables' : 'tables');
+  const modeText = () => S.mode[sellMode()].short;
+  const modeIn = h('select', { class: 'text-input', id: 'sell-mode' }, ['first', 'tables', 'notables'].map((m) => h('option', { value: m, selected: m === sellMode() }, S.mode[m].label)));
+  const countIn = h('select', { class: 'text-input num', id: 'table-count' }, Array.from({ length: MAX_TABLES }, (_, i) => h('option', { value: String(i + 1), selected: i + 1 === (tableCount() || DEFAULT_TABLES) }, String(i + 1))));
+  const countRow = h('div', { class: 'stack', hidden: sellMode() !== 'tables' }, h('label', { class: 'label', for: 'table-count' }, S.tableCountLabel), selectBox(countIn));
+  const saveMode = async () => {
+    const m = modeIn.value;
+    try {
+      if (m === 'tables') await setTableCount(Number(countIn.value));
+      if (m === 'notables') await setTableCount(0);
+      await setTablesFlag(m !== 'first');
+    } catch { toast(T.sell.saveFail, 'bad'); return; }
+    countRow.hidden = m !== 'tables';
+    const rt = document.querySelector('#sec-store .acc-right');
+    if (rt) rt.textContent = modeText();
+    toast(S.saved, 'ok');
+  };
+  modeIn.addEventListener('change', saveMode);
+  countIn.addEventListener('change', saveMode);
   const G = T.plan.goal;
   const goalC = cleanGoalC(await getMeta('goalC'));
   const goalIn = h('input', { class: 'text-input num', id: 'goal-in', type: 'text', inputmode: 'decimal', maxlength: '10', autocomplete: 'off', placeholder: '0', value: goalC ? String(goalC / 100) : '' });
@@ -188,8 +207,9 @@ export async function renderSettings(root) {
     toast(c ? G.saved : G.off, 'ok');
   } }, G.save);
   const storeCard = h('div', { class: 'stack' },
-    h('p', null, S.tablesHint),
-    h('label', { class: 'check-row' }, tablesIn, h('span', null, S.tablesLabel)),
+    h('label', { class: 'label', for: 'sell-mode' }, S.modeLabel), selectBox(modeIn),
+    h('p', { class: 'muted small' }, S.modeHint),
+    countRow,
     h('label', { class: 'label', for: 'goal-in' }, G.label), goalIn,
     h('p', { class: 'muted small', id: 'goal-hint' }, G.hint), goalSave);
   // ----- Delivery apps and the commission each one keeps -----
@@ -263,7 +283,7 @@ export async function renderSettings(root) {
   root.replaceChildren(h('section', { class: 'page' },
     group(null, section('backup', 'backup', ROW.backup, due ? S.needsBackup : times.lastBackup ? niceStamp(times.lastBackup) : '', bodyOf(backupCard), due)),
     group(GR.store,
-      section('store', 'sell', ROW.store, tablesOn() ? S.tablesOn : S.tablesOff, storeCard),
+      section('store', 'sell', ROW.store, modeText(), storeCard),
       section('qr', 'qr', ROW.qr, savedQr ? S.qrOn : S.qrOff, bodyOf(qrCard)),
       section('delivery', 'bike', ROW.delivery, savedDeliv.map((p) => p.name).join(', '), delivCard),
       section('cashier', 'user', ROW.cashier, savedCash.join(', '), cashCard),

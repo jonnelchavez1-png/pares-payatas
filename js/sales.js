@@ -199,6 +199,10 @@ export function promoC(grossC, mode, val) {
 export const MAX_TIP_C = 100000000; // P1,000,000
 export const MAX_SERVICE_BP = 3000;  // up to 30%
 export const cleanServiceBp = (v) => (Number.isInteger(v) && v > 0 && v <= MAX_SERVICE_BP ? v : 0);
+// Tables for "eat first, pay later". 0 = the shop has no tables: orders are kept by name or order number.
+export const MAX_TABLES = 40;
+export const DEFAULT_TABLES = 12;
+export const cleanTableCount = (v) => (Number.isInteger(v) && v >= 0 && v <= MAX_TABLES ? v : DEFAULT_TABLES);
 export const serviceC = (totalC, bp) => (Number.isInteger(totalC) && totalC > 0 && cleanServiceBp(bp) ? Math.round(totalC * bp / 10000) : 0);
 export const isDisc = (s) => !!s && DISC_TYPES.includes(s.discType) && s.discC > 0;
 

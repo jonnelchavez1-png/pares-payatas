@@ -14,7 +14,7 @@ with sync_playwright() as p:
         for d in '1357': pg.keyboard.press(d)
         pg.wait_for_timeout(700)
     pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('#home',state='detached'); pg.wait_for_selector('.food')
-    pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-store'); pg.click('#sec-store summary'); pg.click('#use-tables'); pg.wait_for_timeout(500)
+    pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-store'); pg.click('#sec-store summary'); pg.select_option('#sell-mode','tables'); pg.wait_for_timeout(500)
     print('label:', pg.inner_text('#sec-store summary').replace('\n',' | '))
     pg.click('.tab[data-tab="sell"]'); pg.wait_for_timeout(500)
     chk('tab visible after toggle on', pg.locator('a[data-view="tables"]').count()==1)

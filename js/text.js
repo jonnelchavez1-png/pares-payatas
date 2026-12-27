@@ -9,6 +9,7 @@ export const FIL = {
   locale: 'fil-PH', // how dates and times are written
   appName: 'Pares Payatas',
   sellNav: { label: 'Mga bahagi ng Benta', sell: 'Order', tables: 'Mga Mesa', cash: 'Kaha' },
+  noTable: { tab: 'Di Bayad', later: 'Mamaya', name: 'Pangalan ng customer (puwedeng blangko)', autoName: (n) => `Order ${n}`, noneText: 'Kapag kakain muna ang customer bago magbayad: pumili ng order, pindutin ang "Mamaya" sa tabi ng Bayad, at i-save.', unpaidCount: (n) => `${n} order na di pa bayad`, unpaid: 'Order na hindi pa bayad', },
   hold: {
     putOn: 'Ilagay sa Mesa',
     button: 'Mamaya Bayad',
@@ -44,7 +45,7 @@ export const FIL = {
     remove: 'Bawas / Cancel',
     minusOne: 'Bawas 1',
     cancelAll: 'I-cancel ang buong order',
-    removeTitle: (n) => `Bakit aalisin: ${n}?`,
+    what: 'Ano ang aalisin?', pickWhat: 'Pumili ng aalisin',
     removeConfirm: 'Alisin',
     reasons: ['Nagbago ang isip', 'Ubos na', 'Maling pindot', 'Hindi na tumuloy'],
     reasonPlaceholder: 'Isulat ang dahilan',
@@ -115,7 +116,7 @@ export const FIL = {
     title: 'Paano gamitin?',
     parts: [
       ['Bayad agad', ['Sa Order, pindutin ang paninda. Isang pindot = isa.', 'Kung may bilin, buksan ang order, pindutin ang ⋮ sa tabi nito, tapos "Bilin sa kusina".', 'Pindutin ang "Bayad", ilagay ang pera, tapos CONFIRM.']],
-      ['Kain muna bago bayad', ['Pindutin ang paninda, tapos "Ilagay sa Mesa".', 'Piliin ang mesa at i-save. May slip para sa kusina.', 'Kapag magbabayad na: "Mga Mesa" > "Bayad Na".', 'May dagdag na order: "Mga Mesa" > "+ Dagdag".']],
+      ['Kain muna bago bayad', ['Pindutin ang paninda, tapos "Ilagay sa Mesa" (o "Mamaya" kung walang mesa).', 'Piliin ang mesa o isulat ang pangalan, at i-save. May slip para sa kusina.', 'Kapag magbabayad na: "Mga Mesa" > "Bayad Na".', 'May dagdag na order: "Mga Mesa" > "+ Dagdag".']],
       ['Kaha', ['Sa simula: "Kaha" > "Buksan ang Kaha" at ilagay ang barya.', 'Sa dulo: "Isara ang Kaha", bilangin ang pera.', 'Mag-send ng backup bago umuwi.']],
       ['Printer', ['I-on ang printer at Bluetooth.', 'Pindutin ang "Printer" sa itaas at piliin ang printer.', 'Kapag ayaw mag-print: patayin at buksan ang printer, tapos "Subukan ulit".']],
     ],
@@ -398,7 +399,7 @@ export const FIL = {
   settings: {
     rows: { backup: 'Backup', store: 'Bentahan', qr: 'Bayad sa QR', delivery: 'Delivery', cashier: 'Kahera', service: 'Service charge', printer: 'Printer', look: 'Itsura', lang: 'Wika', install: 'I-install', pin: 'PIN', data: 'Data' },
     groups: { store: 'Tindahan', phone: 'Phone na ito', safe: 'Seguridad at data' },
-    storeTitle: 'Paraan ng Bentahan', tablesLabel: 'Gamitin ang Mesa (kakain muna, bayad mamaya)', tablesHint: 'Naka-off ito kung bayad muna bago gawin ang order. I-on lang kung may customer na kakain muna bago magbayad.', tablesOn: 'Mesa: On', tablesOff: 'Mesa: Off', saved: 'Na-save.',
+    storeTitle: 'Paraan ng Bentahan', modeLabel: 'Kailan nagbabayad ang customer?', modeHint: 'Sa "kain muna", puwede pa ring magbayad agad ang customer. May Bayad at may Mamaya Bayad sa Order.', tableCountLabel: 'Ilan ang mesa?', mode: { first: { label: 'Bayad muna bago kain', short: 'Bayad muna' }, tables: { label: 'Kain muna, may mesa', short: 'Kain muna · mesa' }, notables: { label: 'Kain muna, walang mesa', short: 'Kain muna' } }, saved: 'Na-save.',
     needsBackup: 'Mag-backup na', qrOn: 'Naka-set', qrOff: 'Wala pa', installedShort: 'Naka-install',
     langTitle: 'Wika',
     langText: 'Piliin ang wikang gagamitin ng app. Mananatili ang mga pangalan ng pagkain at ng mga customer.',
@@ -739,8 +740,8 @@ export const FIL = {
     needItems: 'Pumili muna ng ibabalik.',
     needReason: 'Isulat muna ang dahilan.',
     confirm: 'Kumpirmahin ang Refund',
-    more: (n) => `Dagdagan ang ibabalik na ${n}`,
-    less: (n) => `Bawasan ang ibabalik na ${n}`,
+    howMany: (n) => `Ilan ang ibabalik na ${n}`,
+    pickReason: 'Pumili ng dahilan', otherReason: 'Iba pa (isulat)', other: 'Iba pa', needPick: 'Pumili muna ng dahilan.',
     done: (no, cashText, debtText) => `Na-refund ang Benta #${no}.${cashText ? ' Ibalik sa customer ang ' + cashText + '.' : ''}${debtText ? ' Nabawasan ang utang ng ' + debtText + '.' : ''}`,
     voidTitle: (no) => `I-void ang Benta #${no}?`,
     voidMsg: 'Mananatili ang benta sa Talaan pero hindi na ito mabibilang sa benta at kita.',

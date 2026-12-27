@@ -110,6 +110,9 @@ export function hintify(body) {
 let closeOpenMenu = null;
 export function closeMenu(refocus = false) { if (closeOpenMenu) closeOpenMenu(refocus); }
 
+// A dropdown that matches the other fields, with its own down arrow.
+export const selectBox = (select, cls = '') => h('div', { class: ('select-wrap ' + cls).trim() }, select, icon('chevron', 20));
+
 export function menuButton({ id, label, items, cls = 'pbtn', content = null }) {
   const btn = h('button', { class: cls + ' menu-btn', type: 'button', id, title: label, 'aria-label': label, 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, content || icon('more', 22));
   btn.addEventListener('click', () => {

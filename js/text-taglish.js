@@ -201,6 +201,7 @@ const BASE = {
 // long or formal Filipino is replaced with the English word people really say.
 const MORE = {
   sellNav: { label: 'Sections ng Benta', sell: 'Order', tables: 'Mesa', cash: 'Kaha' },
+  noTable: { tab: 'Unpaid', later: 'Pay Later', name: 'Name ng customer (puwedeng blangko)', noneText: 'Kung kakain muna ang customer bago magbayad: gawin ang order, pindutin ang "Pay Later" sa tabi ng Bayad, at i-save.' },
   hold: {
     putOn: 'Ilagay sa Mesa',
     button: 'Pay Later', title: 'Pay Later', total: 'Total ngayon', pick: 'Anong mesa?', table: (n) => `Mesa ${n}`,
@@ -214,7 +215,7 @@ const MORE = {
     noneText: 'Kung kakain muna ang customer bago magbayad: gawin ang order, pindutin ang button na "Mesa" sa tabi ng Bayad, at piliin ang mesa.',
     newOrder: 'Bagong Order', mins: (n) => `${n} min na`, hours: (n) => `${n} hr na`,
     pay: 'Bayad Na', add: '+ Dagdag', bill: 'Print Bill', kitchen: 'Kitchen Slip', remove: 'Cancel Item', minusOne: '− 1', cancelAll: 'I-cancel ang buong order',
-    removeTitle: (n) => `Bakit aalisin: ${n}?`, removeConfirm: 'Alisin', reasons: ['Nagbago ang isip', 'Ubos na', 'Maling pindot', 'Hindi na tumuloy'],
+    removeConfirm: 'Alisin', reasons: ['Nagbago ang isip', 'Ubos na', 'Maling pindot', 'Hindi na tumuloy'],
     reasonPlaceholder: 'Ilagay ang reason', removed: 'Inalis na at na-record.', gone: 'Nagbago na ang order na ito. Tingnan ulit.', cancelledToday: 'Na-cancel today',
   },
   note: {
@@ -241,7 +242,7 @@ const MORE = {
     title: 'Paano gamitin?',
     parts: [
       ['Bayad agad', ['Sa Order, i-tap ang paninda. Isang tap = isa.', 'May note? Buksan ang order at pindutin ang "Note sa kusina".', 'Pindutin ang "Bayad", ilagay ang pera, tapos CONFIRM.']],
-      ['Kain muna, bayad later', ['I-tap ang paninda, tapos "Ilagay sa Mesa".', 'Piliin ang mesa at i-save. May slip para sa kusina.', 'Kung magbabayad na: "Mesa" > "Bayad Na".', 'May dagdag na order: "Mesa" > "+ Dagdag".']],
+      ['Kain muna, bayad later', ['I-tap ang paninda, tapos "Ilagay sa Mesa" (o "Pay Later" kung walang mesa).', 'Piliin ang mesa o ilagay ang name, at i-save. May slip para sa kusina.', 'Kung magbabayad na: "Mesa" > "Bayad Na".', 'May dagdag na order: "Mesa" > "+ Dagdag".']],
       ['Kaha', ['Sa simula: "Kaha" > "Open Kaha" at ilagay ang barya.', 'Sa dulo: "Close Kaha" at bilangin ang pera.', 'Mag-send ng backup bago umuwi.']],
       ['Printer', ['I-on ang printer at Bluetooth.', 'Pindutin ang printer icon sa taas at piliin ang printer.', 'Berde ang tuldok = connected. Kung ayaw mag-print: i-off at i-on ang printer, tapos "Subukan ulit".']],
     ],
@@ -280,7 +281,7 @@ const MORE = {
     stockNone: 'Walang paubos na item.', none: 'Walang may utang. Galing!', alertSummary: (n) => `${n} item ang paubos o sold out`,
   },
   settings: {
-    storeTitle: 'Paraan ng Bentahan', tablesLabel: 'Gamitin ang Mesa (kakain muna, bayad mamaya)', tablesHint: 'Naka-off ito kung pay-as-you-order ang store: bayad muna bago gawin ang order. I-on lang kung may customer na kakain muna bago magbayad.', tablesOn: 'Mesa: On', tablesOff: 'Mesa: Off', saved: 'Na-save.',
+    storeTitle: 'Paraan ng Bentahan', modeLabel: 'Kailan nagbabayad ang customer?', modeHint: 'Sa "kain muna", puwede pa ring magbayad agad ang customer. May Bayad at may Pay Later sa Order.', tableCountLabel: 'Ilan ang mesa?', mode: { first: { label: 'Bayad muna bago kain', short: 'Bayad muna' }, tables: { label: 'Kain muna, may mesa', short: 'Kain muna · mesa' }, notables: { label: 'Kain muna, walang mesa', short: 'Kain muna' } }, saved: 'Na-save.',
     menuTitle: 'Menu at Puhunan', pinTitle: 'PIN', signOut: 'Sign out', installed: 'Naka-install na ang app sa device na ito.',
     installText: 'Ilagay ang Pares Payatas sa home screen para mabuksan na parang totoong app, kahit walang internet.', installBtn: 'I-install ang App',
     installing: 'Ini-install na. Hanapin ang Pares Payatas icon sa home screen.', ios: 'Sa iPhone o iPad: pindutin ang Share, tapos "Add to Home Screen".',
@@ -357,7 +358,7 @@ const MORE = {
   },
   refund: {
     intro: 'Piliin ang ibabalik na item at kung ilan.', allReturned: 'Naibalik na lahat', worth: 'Halaga ng ibabalik', cashBack: 'Perang ibabalik sa customer', reduceDebt: 'Ibabawas sa utang', reasonPlaceholder: 'Ilagay ang reason',
-    reasons: ['Mali ang order', 'Hindi nagustuhan', 'May problema sa pagkain', 'Iba pa'], needItems: 'Pumili muna ng ibabalik.', needReason: 'Ilagay muna ang reason.',
+    reasons: ['Mali ang order', 'Hindi nagustuhan', 'May problema sa pagkain', 'Iba pa'], needItems: 'Pumili muna ng ibabalik.', needReason: 'Ilagay muna ang reason.', pickReason: 'Pumili ng reason', otherReason: 'Iba pa (i-type)', needPick: 'Pumili muna ng reason.',
     voidMsg: 'Mananatili ang benta sa Records pero hindi na ito bibilangin sa benta at kita.', restock: 'Ibalik sa stock ang mga item na ito', restockHint: 'Piliin lang ito kung puwede pang ibenta.',
     voidStock: 'Ibabalik din sa stock ang mga item na binilang.', voidNoMoney: 'Walang perang ibabalik.', voidReasons: ['Maling order', 'Hindi kinuha ng customer', 'Nadobleng benta', 'Iba pa'],
     hasReturns: 'May refund na ang benta na ito kaya hindi na puwedeng i-void.', returnsTitle: 'Mga refund', fail: 'Hindi na-save. Walang nabago. Subukan ulit.', gone: 'Hindi na puwedeng baguhin ang benta na ito.',

@@ -390,3 +390,17 @@ input[type="checkbox"], input[type="radio"], .check-row input { accent-color: va
   .sheet-body:not(.pay) .quick-row .quick:first-child:nth-last-child(4) { grid-column: 1 / -1; }
 }
 @media (max-height: 700px) { .checkout .change.short, .checkout .change.credit, .checkout .change.verify { font-size: .875rem; line-height: 1.3; } }
+
+/* Dropdowns: same box as the text fields, with our own arrow. */
+.select-wrap { position: relative; display: block; }
+.select-wrap select.text-input { -webkit-appearance: none; appearance: none; width: 100%; padding-right: 40px; text-overflow: ellipsis; cursor: pointer; }
+.select-wrap > .icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--quiet); }
+.select-wrap.qty-pick { flex: none; width: 92px; }
+.select-wrap.qty-pick select.text-input { font-weight: 700; font-size: 1.1rem; }
+
+/* Refund totals: two or three short lines, not one big sentence. */
+.refund-sum { text-align: center; }
+.refund-sum p { margin: 0; }
+.refund-sum.has { display: grid; gap: 6px; padding: 10px 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--card); text-align: left; }
+.refund-sum.has > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.refund-sum.has strong { font-size: 1.1rem; white-space: nowrap; }

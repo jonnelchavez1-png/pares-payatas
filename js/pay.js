@@ -8,7 +8,7 @@ import { cleanName, customerKey, commissionC, discountC, promoC, pctToBp, servic
 import { getUnpaidSales } from './db.js';
 import { requirePin } from './pin.js';
 import { T } from './text.js';
-import { serviceBp } from './sellnav.js';
+import { serviceBp, noTables } from './sellnav.js';
 
 const QUICK = [50, 100, 200, 500, 1000];   // part payments (utang)
 const CASH_QUICK = [100, 500, 1000];       // cash shortcuts: always these three
@@ -72,7 +72,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       for (const b of typeBtns) { const on = b.id === 'type-' + t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
       layout();
     } }, icon(TYPE_ICON[t], 22), h('span', { class: 'lbl' }, T.order[t])));
-  const tagInput = h('input', { class: 'text-input', id: 'order-tag', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: delivOn ? T.order.tagShort : T.order.tag, 'aria-label': T.order.tag, value: startTag,
+  const tagInput = h('input', { class: 'text-input', id: 'order-tag', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: delivOn || noTables() ? T.order.tagShort : T.order.tag, 'aria-label': noTables() ? T.order.tagShort : T.order.tag, value: startTag,
     onkeydown: (e) => { if (e.key === 'Enter') e.target.blur(); } });
   // the name / table / reference field stays out of sight until it is needed (always open for a Delivery reference or when already filled)
   let tagOpen = !!startTag;
@@ -136,7 +136,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
   const tipAllowed = () => !isDeliv() && !utang;
   // Extras most sales do not need (name/table, discount, tip) wait in one ⋮ menu; a chosen one stays on screen.
   const extrasBtn = menuButton({ id: 'pay-more', label: T.kebab.extras, items: () => [
-    { id: 'tag-toggle', icon: 'tag', label: T.order.tag, on: tagOpen || !!tagInput.value.trim(), onclick: () => { tagOpen = !tagOpen; layout(); if (tagOpen) tagInput.focus(); } },
+    { id: 'tag-toggle', icon: 'tag', label: noTables() ? T.order.tagShort : T.order.tag, on: tagOpen || !!tagInput.value.trim(), onclick: () => { tagOpen = !tagOpen; layout(); if (tagOpen) tagInput.focus(); } },
     discount ? { id: 'disc-toggle', icon: 'percent', label: T.disc.label, on: !!discType, onclick: () => { discOpen = !discOpen; layout(); } } : null,
     tipAllowed() ? { id: 'tip-toggle', icon: 'gift', label: T.tip.label, on: tipMode !== '', onclick: () => { tipOpen = !tipOpen; layout(); } } : null,
   ] });
@@ -218,7 +218,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     tipRow.hidden = !tipAllowed() || !(tipOpen || tipMode);
     tagWrap.hidden = !(d || tagOpen || tagInput.value.trim());
     if (discBtns.length) recalc(); // a delivery has no discount; the amount due follows
-    tagInput.placeholder = d ? T.deliv.ref : delivOn ? T.order.tagShort : T.order.tag;
+    tagInput.placeholder = d ? T.deliv.ref : delivOn || noTables() ? T.order.tagShort : T.order.tag;
     tagInput.setAttribute('aria-label', tagInput.placeholder);
     paint();
   }

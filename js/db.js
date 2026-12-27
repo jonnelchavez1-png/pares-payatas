@@ -311,18 +311,19 @@ export function getOrder(id) {
 
 // New order for a table. When that table already has an open order, the food is added to it.
 // Returns { order, added, merged, duplicate }.
-export function saveOpenOrder({ id, items, orderType, tag, ts = Date.now() }) {
+// autoName(ticket) names an order left blank (shops without tables).
+export function saveOpenOrder({ id, items, orderType, tag, autoName, ts = Date.now() }) {
   const added = cleanItems(items);
   const name = cleanTag(tag);
   if (!added.length) return Promise.reject(new Error('BAD_AMOUNT'));
-  if (!name) return Promise.reject(new Error('NEED_TAG'));
+  if (!name && !autoName) return Promise.reject(new Error('NEED_TAG'));
   return run(['orders', 'menu', 'meta'], 'readwrite', async (t) => {
     const store = t.objectStore('orders');
     const all = await rq(store.getAll());
     const done = all.find((o) => o.id === id || (o.ops || []).includes(id));
     if (done) return { order: done, added: [], merged: false, duplicate: true };
     await takeStock(t.objectStore('menu'), added);
-    const same = all.find((o) => o.status === 'open' && o.tag.toLowerCase() === name.toLowerCase());
+    const same = name ? all.find((o) => o.status === 'open' && o.tag.toLowerCase() === name.toLowerCase()) : null;
     if (same) {
       same.items = mergeItems(same.items, added);
       same.totalC = sumC(same.items);
@@ -334,7 +335,7 @@ export function saveOpenOrder({ id, items, orderType, tag, ts = Date.now() }) {
     const counter = await rq(meta.get('ticketCounter'));
     const ticket = (counter ? counter.value : 0) + 1;
     await rq(meta.put({ key: 'ticketCounter', value: ticket }));
-    const order = { id, ticket, ts, ...localParts(ts), status: 'open', tag: name, orderType: orderType === 'take' ? 'take' : 'dine', items: added, totalC: sumC(added), ops: [id], removed: [] };
+    const order = { id, ticket, ts, ...localParts(ts), status: 'open', tag: name || cleanTag(autoName(ticket)), orderType: orderType === 'take' ? 'take' : 'dine', items: added, totalC: sumC(added), ops: [id], removed: [] };
     await rq(store.put(order));
     return { order, added, merged: false };
   });
