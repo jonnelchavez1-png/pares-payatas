@@ -14,7 +14,7 @@ with sync_playwright() as p:
     def tab(t): pg.click(f'.tab[data-tab="{t}"]'); pg.wait_for_timeout(500)
     def shot(n): pg.wait_for_timeout(450); pg.screenshot(path=f'{SHOTS}/plan-{n}.png')
     pg.goto(U); pg.wait_for_selector('#sign-in'); pg.click('#sign-in'); pg.wait_for_selector('#login-box .keypad'); pg.wait_for_timeout(300)
-    pin(); pin(); pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('.food')
+    pin(); pin(); pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.click('#mode-skip'); pg.wait_for_selector('#mode-pick',state='detached'); pg.wait_for_selector('.food')
 
     # first day: the guide is offered, never forced
     check('guide offered on a new app', pg.locator('#guide-offer').count() == 1); shot('offer')

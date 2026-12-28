@@ -1,6 +1,6 @@
 // Bayad (payment) screen: kabuuan, natanggap na pera (big on-screen keypad), sukli, Kumpirmahin ang Bayad.
 // "Hulog / Utang" lets the customer pay part now, or nothing, and owe the rest. It needs the name of the person who owes.
-import { h, toast, openSheet, closeTopSheet, menuButton } from './ui.js';
+import { h, toast, openSheet, closeTopSheet, menuButton, selectBox } from './ui.js';
 import { fmt, toCentavos, plain } from './money.js';
 import { icon } from './icons.js';
 import { keypadEl, nextAmount, attachKeyboard } from './keypad.js';
@@ -8,7 +8,7 @@ import { cleanName, customerKey, commissionC, discountC, promoC, pctToBp, servic
 import { getUnpaidSales } from './db.js';
 import { requirePin } from './pin.js';
 import { T } from './text.js';
-import { serviceBp, noTables } from './sellnav.js';
+import { serviceBp, noTables, orderMode, tableCount } from './sellnav.js';
 
 const QUICK = [50, 100, 200, 500, 1000];   // part payments (utang)
 const CASH_QUICK = [100, 500, 1000];       // cash shortcuts: always these three
@@ -77,6 +77,13 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
   // the name / table / reference field stays out of sight until it is needed (always open for a Delivery reference or when already filled)
   let tagOpen = !!startTag;
   const tagWrap = h('div', { class: 'tag-wrap', id: 'tag-wrap' }, tagInput);
+  // "Pay first, we bring it to you": a dine-in sale needs the table number (not asked when paying a table order)
+  const askNumber = orderMode() === 'number' && !startTag;
+  const tableSel = h('select', { class: 'text-input', id: 'table-no', 'aria-label': T.mode.tableNo },
+    h('option', { value: '', disabled: true, selected: true }, T.mode.tableNo),
+    Array.from({ length: askNumber ? tableCount() : 0 }, (_, i) => h('option', { value: T.hold.table(i + 1) }, T.hold.table(i + 1))));
+  const numberWrap = h('div', { class: 'tag-wrap', id: 'table-wrap', hidden: true }, selectBox(tableSel));
+  const needsNumber = () => askNumber && orderType === 'dine';
   const modeBtn = (id, ic, text, on) => h('button', { class: 'seg-btn' + (on ? ' on' : ''), type: 'button', id: 'mode-' + id, title: text, 'aria-label': text, 'aria-pressed': String(!!on), onclick: () => setMode(id) }, icon(ic, 22), h('span', { class: 'lbl' }, text));
   const fullBtn = modeBtn('cash', 'cash', T.pay.modeFull, true);
   const sample = !qr; // no real QR saved yet: only a labelled sample is shown, and it can never be confirmed
@@ -136,7 +143,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
   const tipAllowed = () => !isDeliv() && !utang;
   // Extras most sales do not need (name/table, discount, tip) wait in one ⋮ menu; a chosen one stays on screen.
   const extrasBtn = menuButton({ id: 'pay-more', label: T.kebab.extras, items: () => [
-    { id: 'tag-toggle', icon: 'tag', label: noTables() ? T.order.tagShort : T.order.tag, on: tagOpen || !!tagInput.value.trim(), onclick: () => { tagOpen = !tagOpen; layout(); if (tagOpen) tagInput.focus(); } },
+    needsNumber() ? null : { id: 'tag-toggle', icon: 'tag', label: noTables() ? T.order.tagShort : T.order.tag, on: tagOpen || !!tagInput.value.trim(), onclick: () => { tagOpen = !tagOpen; layout(); if (tagOpen) tagInput.focus(); } },
     discount ? { id: 'disc-toggle', icon: 'percent', label: T.disc.label, on: !!discType, onclick: () => { discOpen = !discOpen; layout(); } } : null,
     tipAllowed() ? { id: 'tip-toggle', icon: 'gift', label: T.tip.label, on: tipMode !== '', onclick: () => { tipOpen = !tipOpen; layout(); } } : null,
   ] });
@@ -216,7 +223,8 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     if (discRow) discRow.hidden = d || !(discOpen || discType);
     extrasBtn.hidden = d; // a delivery has only its reference number (always shown)
     tipRow.hidden = !tipAllowed() || !(tipOpen || tipMode);
-    tagWrap.hidden = !(d || tagOpen || tagInput.value.trim());
+    numberWrap.hidden = !needsNumber();
+    tagWrap.hidden = needsNumber() || !(d || tagOpen || tagInput.value.trim());
     if (discBtns.length) recalc(); // a delivery has no discount; the amount due follows
     tagInput.placeholder = d ? T.deliv.ref : delivOn || noTables() ? T.order.tagShort : T.order.tag;
     tagInput.setAttribute('aria-label', tagInput.placeholder);
@@ -304,6 +312,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
 
   async function go() {
     if (busy || confirmBtn.disabled || (!isDeliv() && byQr && sample)) return;
+    if (needsNumber() && !tableSel.value) { toast(T.mode.needTable, 'bad'); return; }
     if (overBy && !await requirePin({ enterHint: T.terms.overPin })) return;
     if (busy) return;
     busy = true;
@@ -319,7 +328,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
       const disc = on ? (discType === 'promo' ? { discType, discBaseC: grossC, discMode: promoMode, discVal: promoVal(), discId: discIdInput.value } : { discType, discBaseC: Math.min(grossC, typed && typed > 0 ? typed : grossC), discId: discIdInput.value }) : {};
       const tc = tipC();
       const tip = tc > 0 ? { tipC: tc, tipKind: tipMode, ...(tipMode === 'service' ? { svcBp } : {}) } : {};
-      await confirm({ ...how, ...disc, ...tip, dueC: totalC, orderType, tag: tagInput.value }, { show });
+      await confirm({ ...how, ...disc, ...tip, dueC: totalC, orderType, tag: needsNumber() ? tableSel.value : tagInput.value }, { show });
     } catch (e) {
       busy = false;
       paint();
@@ -341,6 +350,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
         h('div', { class: 'due', 'aria-label': T.pay.due }, dueEl, dueSub)),
       h('div', { class: 'pay-info' },
         h('div', { class: 'order-type' }, h('div', { class: 'seg ico-seg', role: 'group', 'aria-label': T.order.label }, typeBtns), extrasBtn),
+        numberWrap,
         tagWrap,
         tipRow,
         discRow,

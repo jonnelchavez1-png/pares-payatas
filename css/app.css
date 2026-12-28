@@ -440,3 +440,25 @@ input[type="checkbox"], input[type="radio"], .check-row input { accent-color: va
 .sheet-back.center .sheet { border: 1px solid var(--hair); }
 :root[data-theme="dark"] .alert-back, :root[data-theme="dark"] .sheet-back.center { background: rgba(0, 0, 0, .7); }
 :root[data-theme="dark"] .alert-card, :root[data-theme="dark"] .sheet-back.center .sheet { border-color: var(--line-strong); }
+
+/* Restaurant: every table at a glance. */
+.floor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: 10px; }
+.floor-grid.named { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.floor-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 92px; padding: 8px 6px; border: 1px solid var(--hair); border-radius: 16px; background: var(--card); color: var(--abyss); font: inherit; cursor: pointer; }
+.floor-tile strong { font-size: 1.5rem; line-height: 1.1; overflow-wrap: anywhere; text-align: center; }
+.floor-grid.named .floor-tile strong { font-size: 1.05rem; }
+.floor-tile span { font-weight: 800; }
+.floor-tile small { color: var(--quiet); font-weight: 600; }
+.floor-tile.busy { background: var(--accent-soft); border-color: var(--accent-line); }
+.floor-tile.busy strong, .floor-tile.busy span { color: var(--accent-ink); }
+
+/* Choosing how orders and payment go. */
+.mode-list { display: grid; gap: 8px; }
+.mode-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--hair); border-radius: 16px; background: var(--card); cursor: pointer; }
+.mode-card input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.mode-card span { display: grid; gap: 2px; min-width: 0; }
+.mode-card small, .mode-flow { color: var(--quiet); font-weight: 600; line-height: 1.4; }
+.mode-card:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.mode-flow { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); font-size: .9375rem; }
+
+#adding-stop { flex: none; white-space: nowrap; }

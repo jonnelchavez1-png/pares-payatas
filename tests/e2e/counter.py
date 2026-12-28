@@ -18,7 +18,7 @@ with sync_playwright() as p:
     def hashnow(): return pg.evaluate('location.hash')
     def close(): pg.evaluate("()=>import('./js/ui.js').then(m=>m.closeTopSheet())"); pg.wait_for_timeout(400)
     pg.goto(U); pg.wait_for_selector('#sign-in'); pg.click('#sign-in'); pg.wait_for_selector('#login-box .keypad'); pg.wait_for_timeout(300)
-    pin(); pin(); pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('.food')
+    pin(); pin(); pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.click('#mode-skip'); pg.wait_for_selector('#mode-pick',state='detached'); pg.wait_for_selector('.food')
 
     # turn on Kahera mode and the fingerprint in Settings
     pg.click('.tab[data-tab="settings"]'); pg.wait_for_selector('#view .keypad'); pin(); pg.wait_for_selector('#sec-pin')

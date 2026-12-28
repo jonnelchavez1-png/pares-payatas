@@ -11,8 +11,8 @@ import { saleDoneNode } from './done.js';
 import { getQr } from './qr.js';
 import { reasonField } from './reason.js';
 import { requirePin } from './pin.js';
-import { sellSwitch, currentCashier, tableCount, noTables } from './sellnav.js';
-import { startAdding } from './sell.js';
+import { sellSwitch, currentCashier, tableCount, noTables, tableFirst } from './sellnav.js';
+import { startAdding, startTable, startTakeout } from './sell.js';
 import { T } from './text.js';
 
 export const newUid = () => (crypto.randomUUID ? crypto.randomUUID() : 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -41,28 +41,25 @@ export function showSlipDone(sheet, order, items, kind, onClose) {
   autoSlip(order, items, kind);
 }
 
-// items: the current order. onSaved(): clear the order and redraw the Sell screen.
-export async function openHold(items, totalC, onSaved) {
+// The "pay later" window (no table to pick: a name if wanted, else the order number).
+// items: the current order. onSaved(): clear the order and redraw. after(): runs when the "saved" window is closed.
+export async function openHold(items, totalC, onSaved, { orderType: startType = 'dine', after } = {}) {
   const open = (await getOrders()).filter((o) => o.status === 'open');
   const id = newUid(); // one id per window: a double tap saves once
-  let orderType = 'dine';
+  let orderType = startType;
   let busy = false;
+  let saved = false;
   const err = h('div', { class: 'pin-msg', role: 'alert' });
   const tagInput = h('input', { class: 'text-input', id: 'hold-tag', type: 'text', maxlength: '30', autocomplete: 'off', placeholder: T.hold.namePlaceholder, oninput: () => paint() });
   const typeBtns = ['dine', 'take'].map((t) => h('button', { class: 'seg-btn' + (t === orderType ? ' on' : ''), type: 'button', id: 'hold-' + t,
     onclick: () => { orderType = t; paint(); } }, T.order[t]));
-  const bare = noTables(); // no tables: a name if wanted, else the order number
-  const names = Array.from({ length: tableCount() }, (_, i) => T.hold.table(i + 1));
   const has = (name) => open.some((o) => o.tag.toLowerCase() === name.trim().toLowerCase());
-  const tableBtns = names.map((name, i) => h('button', { class: 'table-btn' + (has(name) ? ' busy' : ''), type: 'button', 'data-table': String(i + 1), 'aria-label': name,
-    onclick: () => { tagInput.value = name; paint(); } }, h('strong', null, String(i + 1)), has(name) ? h('small', null, T.hold.busy) : null));
   const note = h('p', { class: 'note', hidden: true, role: 'status' });
   const saveBtn = h('button', { class: 'btn big wide', type: 'button', id: 'hold-save', onclick: go }, T.hold.save);
 
   function paint() {
     const name = tagInput.value.trim();
     for (const b of typeBtns) b.classList.toggle('on', b.id === 'hold-' + orderType);
-    tableBtns.forEach((b, i) => b.classList.toggle('on', names[i].toLowerCase() === name.toLowerCase()));
     note.hidden = !has(name);
     note.textContent = has(name) ? T.hold.merge(name) : '';
     err.textContent = '';
@@ -70,12 +67,12 @@ export async function openHold(items, totalC, onSaved) {
 
   async function go() {
     if (busy) return;
-    if (!bare && !tagInput.value.trim()) { err.textContent = T.hold.needTag; return; }
     busy = true;
     saveBtn.disabled = true;
     try {
-      const res = await saveOpenOrder({ id, items, orderType, tag: tagInput.value, autoName: bare ? T.noTable.autoName : null });
+      const res = await saveOpenOrder({ id, items, orderType, tag: tagInput.value, autoName: T.noTable.autoName });
       if (res.duplicate) { closeTopSheet(); return; }
+      saved = true;
       onSaved();
       showSlipDone(sheet, res.order, res.added, res.merged ? 'add' : 'new');
     } catch (e) {
@@ -90,11 +87,9 @@ export async function openHold(items, totalC, onSaved) {
       h('div', { class: 'row between' }, h('h2', null, T.hold.title), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'due' }, h('span', null, T.hold.total), h('strong', { class: 'num' }, fmt(totalC))),
       h('div', { class: 'seg', role: 'group', 'aria-label': T.order.label }, typeBtns),
-      bare ? null : h('div', { class: 'label' }, T.hold.pick),
-      bare ? null : h('div', { class: 'table-grid' }, tableBtns),
-      h('div', { class: 'field' }, h('label', { for: 'hold-tag', class: 'label' }, bare ? T.noTable.name : T.hold.orName), tagInput),
+      h('div', { class: 'field' }, h('label', { for: 'hold-tag', class: 'label' }, T.noTable.name), tagInput),
       note, err, saveBtn),
-    { label: T.hold.title });
+    { label: T.hold.title, onClose: () => { if (saved && after) setTimeout(after, 0); } });
 }
 
 const minutes = (ts) => Math.max(0, Math.floor((Date.now() - ts) / 60000));
@@ -107,30 +102,75 @@ export async function renderTables(root) {
   const cancelled = all.filter((o) => o.status === 'cancelled' && o.cancelDate === today).reverse();
   const K = T.tables;
 
-  const card = (o) => {
+  const meta = (o) => {
     const mins = minutes(o.ts);
-    return h('div', { class: 'card order-card', 'data-id': o.id, 'data-tag': o.tag },
-      h('div', { class: 'row between' },
-        h('div', null, h('strong', { class: 'order-tag-big' }, o.tag),
-          h('small', { class: 'muted block' }, `${T.order[o.orderType] || ''} · T-${o.ticket} · ${mins < 60 ? K.mins(mins) : K.hours(Math.floor(mins / 60))}`)),
-        h('strong', { class: 'num order-total' }, fmt(o.totalC))),
-      h('ul', { class: 'order-items' }, o.items.map((i) => h('li', null, h('span', null, `${i.qty}× ${i.name}`), i.note ? h('em', null, i.note) : null))),
-      h('button', { class: 'btn big wide', type: 'button', 'data-act': 'pay', onclick: () => pay(o.id, refresh) }, icon('cash', 22), K.pay),
-      h('div', { class: 'act-grid four order-actions' },
-        h('button', { class: 'act-tile', type: 'button', 'data-act': 'add', title: K.add, 'aria-label': K.add, onclick: () => startAdding(o) }, icon('plus', 24), h('span', null, T.short.add)),
-        h('button', { class: 'act-tile', type: 'button', 'data-act': 'bill', title: K.bill, 'aria-label': K.bill, onclick: () => printBill(o) }, icon('print', 24), h('span', null, T.short.bill)),
-        h('button', { class: 'act-tile', type: 'button', 'data-act': 'kitchen', title: K.kitchen, 'aria-label': K.kitchen, onclick: () => printSlip(o, o.items, 'again') }, icon('foods', 24), h('span', null, T.short.kitchen)),
-        h('button', { class: 'act-tile danger', type: 'button', 'data-act': 'remove', title: K.remove, 'aria-label': K.remove, onclick: () => openRemove(o, refresh) }, icon('trash', 24), h('span', null, T.short.remove))));
+    return `${T.order[o.orderType] || ''} · T-${o.ticket} · ${mins < 60 ? K.mins(mins) : K.hours(Math.floor(mins / 60))}`;
   };
+  const lines = (o) => h('ul', { class: 'order-items' }, o.items.map((i) => h('li', null, h('span', null, `${i.qty}× ${i.name}`), i.note ? h('em', null, i.note) : null)));
+  // what can be done with an unpaid order. run(fn) does it (the table window closes itself first).
+  const actions = (o, run) => {
+    const tile = (act, ic, label, short, fn, cls = '') => h('button', { class: 'act-tile' + cls, type: 'button', 'data-act': act, title: label, 'aria-label': label, onclick: () => run(fn) }, icon(ic, 24), h('span', null, short));
+    return [
+      h('button', { class: 'btn big wide', type: 'button', 'data-act': 'pay', onclick: () => run(() => pay(o.id, refresh)) }, icon('cash', 22), K.pay),
+      h('div', { class: 'act-grid four order-actions' },
+        tile('add', 'plus', K.add, T.short.add, () => startAdding(o)),
+        tile('bill', 'print', K.bill, T.short.bill, () => printBill(o)),
+        tile('kitchen', 'foods', K.kitchen, T.short.kitchen, () => printSlip(o, o.items, 'again')),
+        tile('remove', 'trash', K.remove, T.short.remove, () => openRemove(o, refresh), ' danger')),
+    ];
+  };
+  const card = (o) => h('div', { class: 'card order-card', 'data-id': o.id, 'data-tag': o.tag },
+    h('div', { class: 'row between' },
+      h('div', null, h('strong', { class: 'order-tag-big' }, o.tag), h('small', { class: 'muted block' }, meta(o))),
+      h('strong', { class: 'num order-total' }, fmt(o.totalC))),
+    lines(o), ...actions(o, (fn) => fn()));
+
+  // one window for a table that has an order
+  function openTable(o) {
+    let next = null;
+    openSheet(
+      h('div', { class: 'sheet-body stack', id: 'table-sheet', 'data-tag': o.tag },
+        h('div', { class: 'row between' }, h('div', null, h('h2', null, o.tag), h('small', { class: 'muted block' }, meta(o))),
+          h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
+        lines(o),
+        h('div', { class: 'total-row' }, h('span', null, T.sell.total), h('strong', { class: 'num total-amt' }, fmt(o.totalC))),
+        ...actions(o, (fn) => { next = fn; closeTopSheet(); })),
+      { label: o.tag, onClose: () => { if (next) setTimeout(next, 0); } });
+  }
+
+  const summary = open.length ? h('p', { class: 'muted', role: 'status', id: 'tables-summary' }, K.summary(open.length, fmt(open.reduce((n, o) => n + o.totalC, 0)))) : null;
+  const gone = cancelled.length ? h('details', { class: 'acc' }, h('summary', { class: 'acc-sum' }, h('span', { class: 'acc-title' }, K.cancelledToday), h('span', { class: 'acc-right' }, String(cancelled.length)), icon('chevron', 20)),
+    h('div', { class: 'acc-body' }, cancelled.map((o) => h('div', { class: 'kv' }, h('span', null, `${o.tag} · ${(o.removed || []).map((r) => `${r.qty}× ${r.name}`).join(', ')}`), h('small', { class: 'muted' }, o.cancelReason || ''))))) : null;
+
+  // Restaurant: all the tables at a glance. An empty one starts an order, a busy one opens its window.
+  const floor = () => {
+    const names = Array.from({ length: tableCount() }, (_, i) => T.hold.table(i + 1));
+    const byTag = new Map(open.map((o) => [o.tag.toLowerCase(), o]));
+    const tile = (name, big, o, n) => h('button', { class: 'floor-tile' + (o ? ' busy' : ''), type: 'button', 'data-table': n, 'data-tag': name, 'aria-label': `${name}: ${o ? fmt(o.totalC) : T.mode.free}`,
+      onclick: () => (o ? openTable(o) : startTable(name)) },
+    h('strong', null, big),
+    o ? h('span', { class: 'num' }, fmt(o.totalC)) : h('small', null, T.mode.free),
+    o ? h('small', null, minutes(o.ts) < 60 ? K.mins(minutes(o.ts)) : K.hours(Math.floor(minutes(o.ts) / 60))) : null);
+    const taken = new Set(names.map((n) => n.toLowerCase()));
+    const others = open.filter((o) => !taken.has(o.tag.toLowerCase()));
+    return [
+      h('button', { class: 'btn secondary big wide', type: 'button', id: 'floor-takeout', onclick: () => startTakeout() }, icon('sell', 22), T.mode.takeout),
+      summary,
+      h('div', { class: 'floor-grid' }, names.map((name, i) => tile(name, String(i + 1), byTag.get(name.toLowerCase()), String(i + 1)))),
+      others.length ? [h('h3', { class: 'group-head' }, T.mode.others), h('div', { class: 'floor-grid named' }, others.map((o) => tile(o.tag, o.tag, o, null)))] : null,
+      gone,
+    ];
+  };
+  const list = () => [
+    open.length
+      ? [summary, h('div', { class: 'order-cards' }, open.map(card))]
+      : hintify(h('div', { class: 'card stack empty-card' }, h('h2', null, K.noneTitle), h('p', null, noTables() ? T.noTable.noneText : K.noneText), h('a', { class: 'btn big wide', href: '#/sell' }, K.newOrder))),
+    gone,
+  ];
 
   root.replaceChildren(h('div', { class: 'sell-wrap' },
     sellSwitch('tables', open.length),
-    h('section', { class: 'page' },
-      open.length
-        ? [h('p', { class: 'muted', role: 'status', id: 'tables-summary' }, K.summary(open.length, fmt(open.reduce((n, o) => n + o.totalC, 0)))), h('div', { class: 'order-cards' }, open.map(card))]
-        : hintify(h('div', { class: 'card stack empty-card' }, h('h2', null, K.noneTitle), h('p', null, noTables() ? T.noTable.noneText : K.noneText), h('a', { class: 'btn big wide', href: '#/sell' }, K.newOrder))),
-      cancelled.length ? h('details', { class: 'acc' }, h('summary', { class: 'acc-sum' }, h('span', { class: 'acc-title' }, K.cancelledToday), h('span', { class: 'acc-right' }, String(cancelled.length)), icon('chevron', 20)),
-        h('div', { class: 'acc-body' }, cancelled.map((o) => h('div', { class: 'kv' }, h('span', null, `${o.tag} · ${(o.removed || []).map((r) => `${r.qty}× ${r.name}`).join(', ')}`), h('small', { class: 'muted' }, o.cancelReason || ''))))) : null)));
+    h('section', { class: 'page' }, tableFirst() ? floor() : list())));
 }
 
 async function pay(id, refresh) {

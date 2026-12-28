@@ -201,18 +201,26 @@ const BASE = {
 // long or formal Filipino is replaced with the English word people really say.
 const MORE = {
   sellNav: { label: 'Sections ng Benta', sell: 'Order', tables: 'Mesa', cash: 'Kaha' },
+  mode: {
+    label: 'Paraan ng order at bayad', title: 'Paano ang order at bayad sa inyo?', note: 'Kasama ang take-out at delivery sa lahat. Puwedeng palitan sa Settings > Bentahan.',
+    count: 'Ilan ang mesa?', save: 'I-save', skip: 'Mamaya na',
+    first: { label: 'Bayad muna', short: 'Bayad muna', flow: 'Order → Bayad → serve' },
+    number: { label: 'Bayad muna, hatid sa mesa', short: 'Hatid sa mesa', flow: 'Order → Bayad → number ng mesa' },
+    later: { label: 'Kain muna, walang mesa', short: 'Kain muna', flow: 'Order → Pay Later → Bayad pagkatapos' },
+    table: { label: 'Restaurant na may waiter', short: 'Restaurant', flow: 'Mesa → Order → Kusina → Dagdag → Bill → Bayad' },
+    tableNo: 'Number ng mesa', needTable: 'Piliin muna ang number ng mesa.',
+  },
   noTable: { tab: 'Unpaid', later: 'Pay Later', name: 'Name ng customer (puwedeng blangko)', noneText: 'Kung kakain muna ang customer bago magbayad: gawin ang order, pindutin ang "Pay Later" sa tabi ng Bayad, at i-save.' },
   hold: {
-    putOn: 'Ilagay sa Mesa',
-    button: 'Pay Later', title: 'Pay Later', total: 'Total ngayon', pick: 'Anong mesa?', table: (n) => `Mesa ${n}`,
-    busy: 'may order', orName: 'O ilagay ang name ng customer', namePlaceholder: 'Halimbawa: Mang Ben',
-    merge: (t) => `May order na ang ${t}. Idadagdag ito doon.`, needTag: 'Pumili ng mesa o ilagay ang name.',
+    button: 'Pay Later', title: 'Pay Later', total: 'Total ngayon', table: (n) => `Mesa ${n}`,
+    namePlaceholder: 'Halimbawa: Mang Ben',
+    merge: (t) => `May order na ang ${t}. Idadagdag ito doon.`,
     save: 'I-save ang Order', saved: 'Na-save. Hindi pa bayad.', added: 'Naidagdag. Hindi pa bayad.',
     unpaid: (t) => `Hindi pa bayad: ${t}`, addTo: (t) => `Idagdag sa ${t}`, addingTo: (t) => `Nagdadagdag sa ${t}`, stop: 'Stop', fail: 'Hindi na-save ang order. Subukan ulit.',
   },
   tables: {
     summary: (n, total) => `${n} order na hindi pa bayad · ${total}`, noneTitle: 'Walang order na hindi pa bayad',
-    noneText: 'Kung kakain muna ang customer bago magbayad: gawin ang order, pindutin ang button na "Mesa" sa tabi ng Bayad, at piliin ang mesa.',
+    noneText: 'Kung kakain muna ang customer bago magbayad, piliin ang paraang iyon sa Settings > Bentahan.',
     newOrder: 'Bagong Order', mins: (n) => `${n} min na`, hours: (n) => `${n} hr na`,
     pay: 'Bayad Na', add: '+ Dagdag', bill: 'Print Bill', kitchen: 'Kitchen Slip', remove: 'Cancel Item', minusOne: '− 1', cancelAll: 'I-cancel ang buong order',
     removeConfirm: 'Alisin', reasons: ['Nagbago ang isip', 'Ubos na', 'Maling pindot', 'Hindi na tumuloy'],
@@ -242,7 +250,7 @@ const MORE = {
     title: 'Paano gamitin?',
     parts: [
       ['Bayad agad', ['Sa Order, i-tap ang paninda. Isang tap = isa.', 'May note? Buksan ang order at pindutin ang "Note sa kusina".', 'Pindutin ang "Bayad", ilagay ang pera, tapos CONFIRM.']],
-      ['Kain muna, bayad later', ['I-tap ang paninda, tapos "Ilagay sa Mesa" (o "Pay Later" kung walang mesa).', 'Piliin ang mesa o ilagay ang name, at i-save. May slip para sa kusina.', 'Kung magbabayad na: "Mesa" (o "Unpaid") > "Bayad Na".', 'May dagdag na order: "Mesa" (o "Unpaid") > "+ Dagdag".']],
+      ['Kain muna, bayad later', ['Restaurant: sa "Mesa", i-tap ang mesa, piliin ang food, tapos "Ipadala sa Kusina".', 'Walang mesa: piliin ang food, i-tap ang "Pay Later", at i-save.', 'Bayad: i-tap ang mesa (o "Unpaid") > "Bayad Na". Dagdag na order: "+ Dagdag".', 'Pipiliin ang paraan sa Settings > Bentahan.']],
       ['Kaha', ['Sa simula: "Kaha" > "Open Kaha" at ilagay ang barya.', 'Sa dulo: "Close Kaha" at bilangin ang pera.', 'Mag-send ng backup bago umuwi.']],
       ['Printer', ['I-on ang printer at Bluetooth.', 'Pindutin ang printer icon sa taas at piliin ang printer.', 'Berde ang tuldok = connected. Kung ayaw mag-print: i-off at i-on ang printer, tapos "Subukan ulit".']],
     ],
@@ -281,7 +289,7 @@ const MORE = {
     stockNone: 'Walang paubos na item.', none: 'Walang may utang. Galing!', alertSummary: (n) => `${n} item ang paubos o sold out`,
   },
   settings: {
-    storeTitle: 'Paraan ng Bentahan', modeLabel: 'Kailan nagbabayad ang customer?', modeHint: 'Sa "kain muna", puwede pa ring magbayad agad ang customer. May Bayad at may Pay Later sa Order.', tableCountLabel: 'Ilan ang mesa?', mode: { first: { label: 'Bayad muna bago kain', short: 'Bayad muna' }, tables: { label: 'Kain muna, may mesa', short: 'Kain muna · mesa' }, notables: { label: 'Kain muna, walang mesa', short: 'Kain muna' } }, saved: 'Na-save.',
+    storeTitle: 'Paraan ng Bentahan', saved: 'Na-save.',
     menuTitle: 'Menu at Puhunan', pinTitle: 'PIN', signOut: 'Sign out', installed: 'Naka-install na ang app sa device na ito.',
     installText: 'Ilagay ang Pares Payatas sa home screen para mabuksan na parang totoong app, kahit walang internet.', installBtn: 'I-install ang App',
     installing: 'Ini-install na. Hanapin ang Pares Payatas icon sa home screen.', ios: 'Sa iPhone o iPad: pindutin ang Share, tapos "Add to Home Screen".',

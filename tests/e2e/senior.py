@@ -9,7 +9,7 @@ with sync_playwright() as p:
     for _ in range(2):
         for d in '1357': pg.keyboard.press(d)
         pg.wait_for_timeout(700)
-    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('.food')
+    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.click('#mode-skip'); pg.wait_for_selector('#mode-pick',state='detached'); pg.wait_for_selector('.food')
     r=pg.evaluate('''async()=>{
       const db=await import('./js/db.js'); const st=await import('./js/stats.js'); const sl=await import('./js/sales.js');
       const now=Date.now(); const P=db.localParts(now);

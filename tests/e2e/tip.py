@@ -14,7 +14,7 @@ with sync_playwright() as p:
     for _ in range(2):
         for d in '1357': pg.keyboard.press(d)
         pg.wait_for_timeout(700)
-    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('.food')
+    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.click('#mode-skip'); pg.wait_for_selector('#mode-pick',state='detached'); pg.wait_for_selector('.food')
     chk('no service rate yet: only None and Tip', True)
     pg.locator('.food').nth(0).click(); pg.click('.checkbar #bar-pay'); pg.wait_for_selector('#pay-more')
     chk('tip row hidden until the gift icon is pressed', pg.locator('#tip-row').is_hidden())

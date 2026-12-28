@@ -1,12 +1,13 @@
 // App shell: header, the 4 always-visible tabs (Benta, Paninda, Ulat, Setting), offline note, install button, service worker.
-import { loadTablesFlag, loadDeliveryList, loadCashiers, loadService } from './sellnav.js';
+import { loadTablesFlag, tableFirst, loadDeliveryList, loadCashiers, loadService } from './sellnav.js';
 import { h, toast, menuButton, sheetOpen } from './ui.js';
-import { openDb, setMeta, getMeta } from './db.js';
+import { openDb, setMeta, getMeta, countSales, getOrders } from './db.js';
 import { FLASH_KEY } from './backupflow.js';
 import { collectNotices, unreadCount, openNotices } from './notify.js';
 import { netState, onNetChange, checkNet, watchNet } from './net.js';
 import { watchPeek } from './peek.js';
-import { renderSell } from './sell.js';
+import { renderSell, ordering } from './sell.js';
+import { openModeChooser } from './mode.js';
 import { renderTables } from './orders.js';
 import { renderKaha } from './kaha.js';
 import { renderUtang } from './utang.js';
@@ -144,6 +145,8 @@ let signedInDone = false;
 async function route() {
   const id = (location.hash.match(/^#\/(\w+)/) || [])[1];
   const view0 = (Object.hasOwn(VIEWS, id) && VIEWS[id]) || VIEWS.sell; // Benta opens first
+  // restaurant: "Benta" opens on the tables, unless an order is being taken right now
+  if (view0 === VIEWS.sell && tableFirst() && !ordering()) { location.replace('#/tables'); return; }
   const tab = TABS.find((t) => t.id === view0.id);
   const mine = ++drawing;
   if (guarded(view0)) { // Kahera mode: the owner's PIN first, or stay on Benta
@@ -201,10 +204,17 @@ watchPeek();
   started = true;
   await route();
   syncBell();
+  offerModeChoice().catch(() => {});
   watchNet();
   reconnectPrinter();
   keepAwake();
 })();
+
+// A brand new shop is asked once how orders and payment go there. Settings can change it any time.
+async function offerModeChoice() {
+  if (counterMode() || (await getMeta('modeAsked')) || (await countSales()) > 0 || (await getOrders()).length) return;
+  if (await openModeChooser()) route();
+}
 
 // Keep the screen on while the app is open (counter use). Not every browser can do this.
 async function keepAwake() {

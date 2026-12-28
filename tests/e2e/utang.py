@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg=ctx.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(U); pg.wait_for_selector('#sign-in'); pg.click('#sign-in'); pg.wait_for_selector('#login-box .keypad'); pg.wait_for_timeout(300)
     for _ in range(2): keys(pg,'1357'); pg.wait_for_timeout(700)
-    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('.food')
+    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.click('#mode-skip'); pg.wait_for_selector('#mode-pick',state='detached'); pg.wait_for_selector('.food')
 
     sell(pg, 1, 'Mang Ben'); chk('no limit warning for a new person', not pg.locator('#limit-warn').is_visible())
     pg.click('.pay-end .btn.big'); done(pg)

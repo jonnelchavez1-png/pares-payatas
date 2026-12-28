@@ -5,17 +5,17 @@
 import { h, toast, openSheet, closeTopSheet, confirmSheet, menuButton, sheetOpen } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
-import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, localParts, getSales, countSales } from './db.js';
+import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, saveOpenOrder, localParts, getSales, countSales } from './db.js';
 import { counterMode } from './pin.js';
 import { openGuide, guideSeen, markGuideSeen } from './guide.js';
 import { FOOD_CATS, CAT_ICONS, foodState, effectiveMenu, isCombo, saleState } from './sales.js';
 import { showSale } from './records.js';
 import { openPayment } from './pay.js';
-import { openHold, showSlipDone, newUid, stockMessage } from './orders.js';
+import { openHold, showSlipDone, newUid, stockMessage, renderTables } from './orders.js';
 import { getQr } from './qr.js';
 import { saleDoneNode } from './done.js';
 import { autoPrint } from './print.js';
-import { sellSwitch, tablesOn, noTables, deliveryList, cashierList, currentCashier, setCurrentCashier } from './sellnav.js';
+import { sellSwitch, tablesOn, tableFirst, deliveryList, cashierList, currentCashier, setCurrentCashier } from './sellnav.js';
 import { T } from './text.js';
 import { productPhoto } from './product-images.js';
 
@@ -24,7 +24,8 @@ const MAX_QTY = 99;
 
 const draft = new Map(); // menu id -> { qty, note }  (the new order)
 const extra = new Map(); // the same, for food being added to a table that already has an order
-let target = null;       // { id, tag } while adding to a table
+let target = null;       // { id, tag } while adding to a table; { tag } (no id) for a table's first order
+let takeout = false;     // restaurant: an order that has no table
 let draftLoaded = false;
 let search = '';
 let catFilter = 'all';
@@ -47,18 +48,42 @@ function saveDraft() {
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify([...draft].map(([id, l]) => [id, l.qty, l.note]))); } catch { /* storage blocked: fine */ }
 }
 
-// "Dagdag" on the Mga Mesa screen: the next food tapped goes to that table.
+export const ordering = () => !!target || takeout;
+
+// From the table screen to the food. The address may already be #/sell, so the screen is then redrawn by hand.
+function openMenu() {
+  if (location.hash === '#/sell') window.dispatchEvent(new HashChangeEvent('hashchange'));
+  else location.hash = '#/sell';
+}
+const goFloor = () => { if (location.hash !== '#/tables') location.replace('#/tables'); };
+
+// "Dagdag": the next food tapped goes to that order.
 export function startAdding(order) {
   target = { id: order.id, tag: order.tag, opId: newUid() };
+  takeout = false;
   extra.clear();
-  location.hash = '#/sell';
+  openMenu();
+}
+// Restaurant: a free table was tapped. Food already picked for the same table is kept.
+export function startTable(tag) {
+  if (!target || target.id || target.tag !== tag) { target = { tag, opId: newUid() }; extra.clear(); }
+  takeout = false;
+  openMenu();
+}
+export function startTakeout() {
+  target = null;
+  extra.clear();
+  takeout = true;
+  openMenu();
 }
 
 export async function renderSell(root) {
   loadDraft();
   const [rawMenu, orders] = await Promise.all([getMenu(), getOrders()]);
   const openOrders = orders.filter((o) => o.status === 'open');
-  if (target && !openOrders.some((o) => o.id === target.id)) { target = null; extra.clear(); }
+  if (!tableFirst()) { takeout = false; if (target && !target.id) { target = null; extra.clear(); } }
+  if (target && target.id && !openOrders.some((o) => o.id === target.id)) { target = null; extra.clear(); }
+  if (tableFirst() && !ordering()) return renderTables(root); // the tables come first
   const cart = target ? extra : draft;
   const menu = effectiveMenu(rawMenu).filter((m) => !m.hidden).sort((a, b) => (a.sort || 0) - (b.sort || 0));
   const byId = new Map(menu.map((m) => [m.id, m]));
@@ -210,10 +235,11 @@ export async function renderSell(root) {
   const barView = h('span', { class: 'bar-view' }, h('span', { class: 'bar-view-text' }, T.sell.viewHint), icon('chevronUp', 16));
   const barTotal = h('strong', { class: 'bar-total num', id: 'bar-total' });
   const actionButtons = (prefix, run) => (target
-    ? [h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-add', onclick: () => run(addToTable) }, T.hold.addTo(target.tag))]
-    // "Mesa" = the customer eats first and pays later. The order is saved on a table (see the Mesa part of Benta).
-    : [!tablesOn() ? null : h('button', { class: 'btn secondary act-hold', type: 'button', id: prefix + '-hold', 'aria-label': T.hold.button, title: T.hold.button, onclick: () => run(startHold) },
-        icon('receipt', 20), h('span', null, noTables() ? T.noTable.later : prefix === 'bar' ? T.sellNav.tables : T.hold.putOn)),
+    ? [h('button', { class: 'btn big act-pay', type: 'button', id: prefix + (target.id ? '-add' : '-send'), onclick: () => run(target.id ? addToTable : sendToTable) },
+      tableFirst() ? T.mode.send : T.hold.addTo(target.tag))]
+    // "Mamaya" = the customer eats first and pays later (shops without tables, and a restaurant's take-out)
+    : [!tablesOn() || (tableFirst() && !takeout) ? null : h('button', { class: 'btn secondary act-hold', type: 'button', id: prefix + '-hold', 'aria-label': T.hold.button, title: T.hold.button, onclick: () => run(startHold) },
+        icon('receipt', 20), h('span', null, T.noTable.later)),
       h('button', { class: 'btn big act-pay', type: 'button', id: prefix + '-pay', onclick: () => run(startPayment) }, T.pay.title)]).filter(Boolean);
   const barActions = actionButtons('bar', (fn) => fn());
   const paneActions = actionButtons('pane', (fn) => fn());
@@ -243,7 +269,7 @@ export async function renderSell(root) {
     const orderSheet = openSheet(
       h('div', { class: 'sheet-body order-summary-sheet' },
         h('div', { class: 'order-summary-head row between' },
-          h('h2', null, target ? T.hold.addingTo(target.tag) : T.sell.order),
+          h('h2', null, target ? (target.id ? T.hold.addingTo(target.tag) : target.tag) : T.sell.order),
           h('div', { class: 'head-acts' },
             target ? null : menuButton({ id: 'order-more', label: T.kebab.more, items: [
               { id: 'sheet-clear', icon: 'trash', label: T.kebab.clearOrder, danger: true, onclick: () => { if (!cart.size) { toast(T.sell.alreadyEmpty); return; } next = clearOrder; closeTopSheet(); } },
@@ -272,7 +298,19 @@ export async function renderSell(root) {
 
   async function startHold() {
     if (!cart.size) { toast(T.sell.needItem, 'bad'); return; }
-    await openHold(items(), total(), () => { emptyCart(); redraw(); });
+    const fromTables = takeout;
+    await openHold(items(), total(), () => { emptyCart(); takeout = false; redraw(); }, fromTables ? { orderType: 'take', after: goFloor } : {});
+  }
+
+  // the "saved" window of a table order; a restaurant goes back to its tables when it closes
+  function savedWindow(res, kind) {
+    const sheet = openSheet(h('div', null), { label: T.hold.added, onClose: () => { if (tableFirst()) setTimeout(goFloor, 0); } });
+    showSlipDone(sheet, res.order, res.added, kind);
+  }
+  function saveFailed(e) {
+    if (e && e.message === 'OUT_OF_STOCK') { toast(stockMessage(e), 'bad'); redraw(); return; }
+    if (e && e.message === 'ORDER_GONE') { target = null; extra.clear(); toast(T.tables.gone, 'bad'); redraw(); return; }
+    toast(T.hold.fail, 'bad');
   }
 
   async function addToTable() {
@@ -284,13 +322,22 @@ export async function renderSell(root) {
       extra.clear();
       if (res.duplicate) return;
       redraw();
-      const sheet = openSheet(h('div', null), { label: T.hold.added });
-      showSlipDone(sheet, res.order, res.added, 'add');
-    } catch (e) {
-      if (e && e.message === 'OUT_OF_STOCK') { toast(stockMessage(e), 'bad'); redraw(); return; }
-      if (e && e.message === 'ORDER_GONE') { target = null; extra.clear(); toast(T.tables.gone, 'bad'); redraw(); return; }
-      toast(T.hold.fail, 'bad');
-    }
+      savedWindow(res, 'add');
+    } catch (e) { saveFailed(e); }
+  }
+
+  // the first order of a table: straight to the kitchen, nothing more to pick
+  async function sendToTable() {
+    if (!cart.size) { toast(T.sell.needItem, 'bad'); return; }
+    const t = target;
+    try {
+      const res = await saveOpenOrder({ id: t.opId, items: items(), orderType: 'dine', tag: t.tag });
+      target = null;
+      extra.clear();
+      if (res.duplicate) return;
+      redraw();
+      savedWindow(res, res.merged ? 'add' : 'new');
+    } catch (e) { saveFailed(e); }
   }
 
   async function startPayment() {
@@ -317,16 +364,25 @@ export async function renderSell(root) {
         throw e;
       }
       emptyCart();
+      if (takeout) { takeout = false; window.addEventListener('popstate', () => setTimeout(goFloor, 0), { once: true }); }
       redraw(); // stock numbers changed
       if (res.duplicate) { closeTopSheet(); return; }
       show(saleDoneNode(res, { totalC: dueC || totalC, cashC, method, platform, commBp, discC: discType ? totalC - (dueC || totalC) : 0, discType, discMode, discVal, tipC })); // the "saved" window: big sukli, print, DONE
       autoPrint(res.no); // only when turned on in Setting > Printer; a printing problem never undoes the sale
-    }, { customers, qr, platforms: deliveryList(), discount: true });
+    }, { customers, qr, platforms: deliveryList(), discount: true, orderType: takeout ? 'take' : 'dine' });
   }
 
-  const banner = target ? h('div', { class: 'adding-banner', role: 'status', id: 'adding-banner' },
-    h('strong', null, T.hold.addingTo(target.tag)),
-    h('button', { class: 'btn secondary small', type: 'button', id: 'adding-stop', onclick: () => { target = null; extra.clear(); redraw(); } }, T.hold.stop)) : null;
+  async function leaveOrder() {
+    if (target && cart.size && !(await confirmSheet({ title: T.mode.leaveTitle, message: T.mode.leaveMsg, yes: T.mode.leaveYes, no: T.sell.clearNo, danger: true }))) return;
+    target = null;
+    takeout = false;
+    extra.clear();
+    if (tableFirst()) goFloor(); else redraw();
+  }
+  const bannerText = target ? (target.id ? T.hold.addingTo(target.tag) : T.mode.newFor(target.tag)) : takeout ? T.mode.takeout : '';
+  const banner = bannerText ? h('div', { class: 'adding-banner', role: 'status', id: 'adding-banner' },
+    h('strong', null, bannerText),
+    h('button', { class: 'btn secondary small', type: 'button', id: 'adding-stop', onclick: leaveOrder }, tableFirst() ? T.mode.back : T.hold.stop)) : null;
   const menuPane = h('div', { class: 'menu-pane' }, h('div', { class: 'food-tools' }, catRow, findRow), grid);
 
   // Who is on the counter. Only shown when the owner listed names in Settings; it never blocks a sale.

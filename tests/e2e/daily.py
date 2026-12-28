@@ -11,7 +11,7 @@ with sync_playwright() as p:
     for _ in range(2):
         for d in '1357': pg.keyboard.press(d)
         pg.wait_for_timeout(700)
-    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('.food')
+    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.click('#mode-skip'); pg.wait_for_selector('#mode-pick',state='detached'); pg.wait_for_selector('.food')
     chk('signing in does not leave protected actions open', pg.evaluate(UNLOCKED) is False)
     card=pg.locator('.food').nth(0); minus=pg.locator('.food-minus').nth(0)
     chk('no minus before the food is picked', not minus.is_visible())

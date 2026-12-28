@@ -13,24 +13,25 @@ try:
     for _ in range(2):
         for d in '1357': pg.keyboard.press(d)
         pg.wait_for_timeout(700)
-    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('#home',state='detached'); pg.wait_for_timeout(400)
+    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.click('#mode-skip'); pg.wait_for_selector('#mode-pick',state='detached'); pg.wait_for_selector('#home',state='detached'); pg.wait_for_timeout(400)
     # ---- UI: Mesa flow ----
-    pg.evaluate("import('./js/sellnav.js').then(m=>m.setTablesFlag(true))"); pg.reload(); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.locator('.food').nth(2).click()
+    pg.evaluate("()=>import('./js/sellnav.js').then(m=>m.setOrderMode('table',8))"); pg.reload(); pg.wait_for_selector('.floor-tile')
+    pg.click('.floor-tile[data-table="3"]'); pg.wait_for_selector('#adding-banner'); pg.locator('.food').nth(0).click(); pg.locator('.food').nth(2).click()
     pg.screenshot(path='a-bar.png')
-    pg.click('#bar-hold'); pg.wait_for_selector('#hold-save'); pg.click('[data-table="3"]'); pg.click('#hold-save'); pg.wait_for_selector('#hold-done')
-    chk('Mesa: order saved on table 3', True); pg.click('#hold-ok'); pg.wait_for_timeout(400)
-    pg.click('a[data-view="tables"]'); pg.wait_for_selector('.order-card'); 
-    chk('Mesa tab shows the order', pg.locator('.order-card[data-tag="Mesa 3"]').count()==1, pg.inner_text('#tables-summary'))
+    pg.click('#bar-send'); pg.wait_for_selector('#hold-done')
+    chk('Mesa: order saved on table 3', True); pg.click('#hold-ok'); pg.wait_for_selector('.floor-tile.busy')
+    chk('Mesa tab shows the order', pg.locator('.floor-tile.busy[data-tag="Mesa 3"]').count()==1, pg.inner_text('#tables-summary'))
     pg.screenshot(path='a-mesa.png')
     # add food to the table
-    pg.click('[data-act="add"]'); pg.wait_for_selector('#adding-banner'); pg.locator('.food').nth(1).click(); pg.click('#bar-add'); pg.wait_for_selector('#hold-done'); pg.click('#hold-ok'); pg.wait_for_timeout(300)
-    pg.click('a[data-view="tables"]'); pg.wait_for_selector('.order-card')
-    items=pg.locator('.order-items li').count(); chk('Mesa: food added to same table (3 lines)', items==3, str(items))
-    total_txt=pg.inner_text('.order-total'); print('table total',total_txt)
+    pg.click('.floor-tile.busy'); pg.wait_for_selector('#table-sheet'); pg.click('#table-sheet [data-act="add"]'); pg.wait_for_selector('#adding-banner'); pg.locator('.food').nth(1).click(); pg.click('#bar-add'); pg.wait_for_selector('#hold-done'); pg.click('#hold-ok'); pg.wait_for_selector('.floor-tile.busy')
+    pg.click('.floor-tile.busy'); pg.wait_for_selector('#table-sheet')
+    items=pg.locator('#table-sheet .order-items li').count(); chk('Mesa: food added to same table (3 lines)', items==3, str(items))
+    total_txt=pg.inner_text('#table-sheet .total-amt'); print('table total',total_txt)
     # pay the table with exact cash
-    pg.click('[data-act="pay"]'); pg.wait_for_selector('.checkout'); pg.click('.quick:first-child'); pg.click('.pay-end .btn.big'); pg.wait_for_selector('.done-box'); chk('Mesa: paid', True)
+    pg.click('#table-sheet [data-act="pay"]'); pg.wait_for_selector('.checkout'); pg.click('.quick:first-child'); pg.click('.pay-end .btn.big'); pg.wait_for_selector('.done-box'); chk('Mesa: paid', True)
     pg.screenshot(path='a-paid.png')
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    chk('Mesa: table free again', pg.locator('.floor-tile.busy').count()==0)
     # ---- DB-level audit via page modules ----
     r=pg.evaluate('''async()=>{
       const db=await import('./js/db.js'); const st=await import('./js/stats.js'); const sa=await import('./js/sales.js');

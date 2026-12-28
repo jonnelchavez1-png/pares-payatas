@@ -1,8 +1,9 @@
 // SETTING: locked with a 4-digit PIN. Inside: Menu at Puhunan, PIN, install the app, see how data is stored.
 // Also: Backup / Restore / Reset all, and printer settings.
-import { tablesOn, setTablesFlag, tableCount, setTableCount, noTables, deliveryList, setDeliveryList, cashierList, setCashiers, serviceBp, setServiceBp } from './sellnav.js';
-import { MAX_PLATFORMS, MAX_CASHIERS, MAX_TABLES, DEFAULT_TABLES, cleanCashiers, MAX_SERVICE_BP, pctToBp, bpToPct, cleanPlatform } from './sales.js';
+import { ORDER_MODES, orderMode, setOrderMode, deliveryList, setDeliveryList, cashierList, setCashiers, serviceBp, setServiceBp } from './sellnav.js';
+import { MAX_PLATFORMS, MAX_CASHIERS, cleanCashiers, MAX_SERVICE_BP, pctToBp, bpToPct, cleanPlatform } from './sales.js';
 import { h, toast, confirmSheet, hintify, selectBox } from './ui.js';
+import { needsCount, tableSelect } from './mode.js';
 import { countSales, getMeta, setMeta } from './db.js';
 import { cleanGoalC } from './plan.js';
 import { parseMoney } from './money.js';
@@ -176,20 +177,17 @@ export async function renderSettings(root) {
     h('div', { class: 'row wrap' },
       h('button', { class: 'btn secondary', type: 'button', id: 'lock-now', onclick: () => lockNow() }, S.lockNow),
       h('button', { class: 'btn', type: 'button', id: 'sign-out', onclick: () => { signOut().then(() => { location.hash = '#/sell'; location.reload(); }); } }, S.signOut)));
-  // How the customer pays: before eating, or after (with numbered tables or without).
-  const sellMode = () => (!tablesOn() ? 'first' : noTables() ? 'notables' : 'tables');
-  const modeText = () => S.mode[sellMode()].short;
-  const modeIn = h('select', { class: 'text-input', id: 'sell-mode' }, ['first', 'tables', 'notables'].map((m) => h('option', { value: m, selected: m === sellMode() }, S.mode[m].label)));
-  const countIn = h('select', { class: 'text-input num', id: 'table-count' }, Array.from({ length: MAX_TABLES }, (_, i) => h('option', { value: String(i + 1), selected: i + 1 === (tableCount() || DEFAULT_TABLES) }, String(i + 1))));
-  const countRow = h('div', { class: 'stack', hidden: sellMode() !== 'tables' }, h('label', { class: 'label', for: 'table-count' }, S.tableCountLabel), selectBox(countIn));
+  // How orders and payment go in this shop (see mode.js).
+  const modeText = () => T.mode[orderMode()].short;
+  const modeIn = h('select', { class: 'text-input', id: 'sell-mode' }, ORDER_MODES.map((m) => h('option', { value: m, selected: m === orderMode() }, T.mode[m].label)));
+  const countIn = tableSelect();
+  const countRow = h('div', { class: 'stack', hidden: !needsCount(orderMode()) }, h('label', { class: 'label', for: 'table-count' }, T.mode.count), selectBox(countIn));
+  const flow = h('p', { class: 'mode-flow', id: 'mode-flow' }, T.mode[orderMode()].flow);
   const saveMode = async () => {
     const m = modeIn.value;
-    try {
-      if (m === 'tables') await setTableCount(Number(countIn.value));
-      if (m === 'notables') await setTableCount(0);
-      await setTablesFlag(m !== 'first');
-    } catch { toast(T.sell.saveFail, 'bad'); return; }
-    countRow.hidden = m !== 'tables';
+    try { await setOrderMode(m, Number(countIn.value)); } catch { toast(T.sell.saveFail, 'bad'); return; }
+    countRow.hidden = !needsCount(m);
+    flow.textContent = T.mode[m].flow;
     const rt = document.querySelector('#sec-store .acc-right');
     if (rt) rt.textContent = modeText();
     toast(S.saved, 'ok');
@@ -207,8 +205,8 @@ export async function renderSettings(root) {
     toast(c ? G.saved : G.off, 'ok');
   } }, G.save);
   const storeCard = h('div', { class: 'stack' },
-    h('label', { class: 'label', for: 'sell-mode' }, S.modeLabel), selectBox(modeIn),
-    h('p', { class: 'muted small' }, S.modeHint),
+    h('label', { class: 'label', for: 'sell-mode' }, T.mode.label), selectBox(modeIn), flow,
+    h('p', { class: 'muted small' }, T.mode.note),
     countRow,
     h('label', { class: 'label', for: 'goal-in' }, G.label), goalIn,
     h('p', { class: 'muted small', id: 'goal-hint' }, G.hint), goalSave);

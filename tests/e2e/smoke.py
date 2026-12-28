@@ -17,17 +17,16 @@ try:
     for _ in range(2):
         for d in '1357': pg.keyboard.press(d)
         pg.wait_for_timeout(700)
-    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.wait_for_selector('#home',state='detached'); pg.wait_for_timeout(400)
+    pg.wait_for_selector('.code-box'); pg.click('.recovery-page .btn.big'); pg.click('#mode-skip'); pg.wait_for_selector('#mode-pick',state='detached'); pg.wait_for_selector('#home',state='detached'); pg.wait_for_timeout(400)
     # Benta at 360 wide
     pg.locator('.food').nth(0).click(); pg.wait_for_timeout(200); pg.screenshot(path='s-bar360.png')
     pg.locator('.food').nth(0).click(); chk('tap same food again does not add twice', pg.inner_text('.bar-count').startswith('1'), pg.inner_text('.bar-count'))
     chk('pay-first default: no Mesa button, no Mesa tab', pg.locator('#bar-hold').count()==0 and pg.locator('a[data-view="tables"]').count()==0)
-    pg.evaluate("import('./js/sellnav.js').then(m=>m.setTablesFlag(true))"); pg.wait_for_timeout(200); pg.click('.tab[data-tab="foods"]'); pg.wait_for_timeout(300); pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.wait_for_timeout(200)
-    chk('Mesa on: Mesa button + tab appear', pg.locator('#bar-hold').count()==1 and pg.locator('a[data-view="tables"]').count()==1)
-    pg.click('#view-order'); pg.wait_for_selector('#sheet-pay'); pg.screenshot(path='s-sheet.png'); chk('order sheet has Mesa + Bayad', pg.locator('#sheet-hold').count()==1 and pg.locator('#sheet-pay').count()==1)
-    pg.click('#sheet-hold'); pg.wait_for_selector('#hold-save'); pg.click('#hold-save'); pg.wait_for_timeout(300); chk('needs a table or name', 'Pumili' in pg.inner_text('.pin-msg'))
-    pg.click('[data-table="1"]'); pg.click('#hold-dine'); pg.click('#hold-save'); pg.wait_for_selector('#hold-done'); pg.click('#hold-ok'); pg.wait_for_timeout(300)
-    chk('order cleared after saving to table', pg.locator('.food.picked').count()==0)
+    pg.evaluate("()=>import('./js/sellnav.js').then(m=>m.setOrderMode('later'))"); pg.wait_for_timeout(200); pg.click('.tab[data-tab="foods"]'); pg.wait_for_timeout(300); pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.wait_for_timeout(200)
+    chk('eat-first: Pay Later button + tab appear', pg.locator('#bar-hold').count()==1 and pg.locator('a[data-view="tables"]').count()==1)
+    pg.click('#view-order'); pg.wait_for_selector('#sheet-pay'); pg.screenshot(path='s-sheet.png'); chk('order sheet has Pay Later + Bayad', pg.locator('#sheet-hold').count()==1 and pg.locator('#sheet-pay').count()==1)
+    pg.click('#sheet-hold'); pg.wait_for_selector('#hold-save'); pg.click('#hold-dine'); pg.click('#hold-save'); pg.wait_for_selector('#hold-done'); pg.click('#hold-ok'); pg.wait_for_timeout(300)
+    chk('order cleared after saving for later', pg.locator('.food.picked').count()==0)
     # Kaha
     pg.click('a[data-view="cash"]'); pg.wait_for_selector('#kaha-open'); pg.click('#kaha-open'); pg.wait_for_selector('#amount-in'); pg.fill('#amount-in','1000'); pg.click('#amount-ok'); pg.wait_for_selector('#kaha-expected'); chk('kaha opened with 1000', '1,000' in pg.inner_text('#kaha-expected'), pg.inner_text('#kaha-expected'))
     chk('kaha warns about open table', 'order' in pg.inner_text('.page').lower())

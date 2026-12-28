@@ -64,9 +64,9 @@ Home screen na may logo, pangalan, "Araw-araw mong babalikan!" at **Sign in** bu
 
 ## Araw-araw na gamit
 
-- Benta: pindutin ang paninda para magdagdag (isang pindot = isa). Pindutin ang "Bayad" o "Mamaya Bayad" (para sa mesa).
+- Benta: pindutin ang paninda para magdagdag (isang pindot = isa), tapos "Bayad". Depende sa paraan ng order (Setting > Bentahan), may "Mamaya" o mga mesa.
 - Bilin: pindutin ang order sa ibaba, tapos ang "Bilin" sa bawat linya (hal. "walang sibuyas"). Lumalabas ito sa slip ng kusina.
-- Mga Mesa: nandito ang mga order na hindi pa bayad. "+ Dagdag", "Print Bill", "Slip Kusina", "Bayad Na".
+- Mga Mesa / Di Bayad: mga order na hindi pa bayad. "+ Dagdag", "Print Bill", "Slip Kusina", "Bayad Na". Sa restaurant, dito nagsisimula: pindutin ang mesa.
 - Kaha: ilagay ang panimulang barya sa umpisa; sa pagsara, bilangin ang pera at ipapakita ang kulang o sobra.
 - Ulat: Buod, Benta, Gastos, Utang.
 - Paninda: dito binabago ang presyo, stock, at ang pagtatago ng paninda.
@@ -100,6 +100,13 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 ## Para sa developer
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
+
+## 3.28.0
+
+- **Apat na paraan ng order at bayad** (Setting > Bentahan, at tinatanong din sa bagong install): bayad muna; bayad muna at hatid sa mesa; kain muna na walang mesa; restaurant na may waiter.
+- **Restaurant:** mga mesa ang unang screen. Pindutin ang mesa, piliin ang pagkain, "Ipadala sa Kusina". Kapag may order na ang mesa: Bayad Na, Dagdag, Bill, Kusina, Alisin. May hiwalay na "Take-out / Delivery".
+- **Hatid sa mesa:** kapag dine-in, pipili ng numero ng mesa bago ma-confirm ang bayad.
+- Iisang device lang ang kailangan. Ang waiter ay puwedeng magsulat ng order at ipasok sa device.
 
 ## 3.27.0
 

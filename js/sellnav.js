@@ -11,9 +11,23 @@ export const tablesOn = () => tablesFlag;
 let tables = DEFAULT_TABLES;
 export const tableCount = () => tables;
 export const noTables = () => tables === 0;
+// How an order goes, in one word:
+//   first  = pay first              number = pay first, food is brought to a table number
+//   later  = eat first, no tables   table  = restaurant: pick the table first, pay at the end
+export const ORDER_MODES = ['first', 'number', 'later', 'table'];
+let askTable = false;
+export const orderMode = () => (tablesFlag ? (tables === 0 ? 'later' : 'table') : askTable && tables > 0 ? 'number' : 'first');
+export const tableFirst = () => orderMode() === 'table';
+export async function setOrderMode(mode, count) {
+  if (mode === 'later') await setTableCount(0);
+  else if (mode === 'table' || mode === 'number') await setTableCount(cleanTableCount(count) || DEFAULT_TABLES);
+  await setTablesFlag(mode === 'later' || mode === 'table');
+  askTable = mode === 'number';
+  await setMeta('askTable', askTable);
+}
 export async function loadTablesFlag() {
-  try { tablesFlag = (await getMeta('useTables')) === true; tables = cleanTableCount(await getMeta('tableCount')); }
-  catch { tablesFlag = false; tables = DEFAULT_TABLES; }
+  try { tablesFlag = (await getMeta('useTables')) === true; tables = cleanTableCount(await getMeta('tableCount')); askTable = (await getMeta('askTable')) === true; }
+  catch { tablesFlag = false; tables = DEFAULT_TABLES; askTable = false; }
 }
 export async function setTablesFlag(v) { tablesFlag = v === true; await setMeta('useTables', tablesFlag); }
 export async function setTableCount(n) { tables = cleanTableCount(n); await setMeta('tableCount', tables); }
@@ -50,8 +64,12 @@ export async function setCurrentCashier(name) { cashierNow = cashierNames.includ
 const PARTS = [['sell', 'sell'], ['tables', 'receipt'], ['cash', 'cash']];
 
 export function sellSwitch(active, openCount = 0) {
-  return h('nav', { class: 'sell-switch', 'aria-label': T.sellNav.label }, PARTS.filter(([id]) => id !== 'tables' || tablesFlag || openCount > 0 || active === 'tables').map(([id, ic]) =>
-    h('a', { class: 'sw-link' + (active === id ? ' on' : ''), href: '#/' + id, 'data-view': id, 'aria-current': active === id ? 'page' : null },
+  // in a restaurant the tables are the way in, so there is no separate "Order" part
+  const floor = tableFirst();
+  const on = floor && active === 'sell' ? 'tables' : active;
+  const show = (id) => (floor ? id !== 'sell' : id !== 'tables' || tablesFlag || openCount > 0 || active === 'tables');
+  return h('nav', { class: 'sell-switch', 'aria-label': T.sellNav.label }, PARTS.filter(([id]) => show(id)).map(([id, ic]) =>
+    h('a', { class: 'sw-link' + (on === id ? ' on' : ''), href: '#/' + id, 'data-view': id, 'aria-current': on === id ? 'page' : null },
       icon(ic, 20), h('span', null, id === 'tables' && noTables() ? T.noTable.tab : T.sellNav[id]),
       id === 'tables' && openCount > 0 ? h('b', { class: 'sw-count', id: 'open-count' }, String(openCount)) : null)));
 }
