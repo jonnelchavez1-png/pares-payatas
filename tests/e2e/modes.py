@@ -127,6 +127,14 @@ with sync_playwright() as p:
     pg.click('.floor-tile[data-table="1"]')
     pg.wait_for_selector('#adding-banner')
     pg.locator('.food').nth(0).click()
+
+    def reopen():
+        pg.reload()
+        pg.wait_for_selector('#adding-banner, .floor-tile')
+        pg.wait_for_timeout(400)
+
+    reopen()
+    chk('app closed and opened again: the unsent food of a free table is still there', 'Mesa 1' in banner() and pg.locator('.food.picked').count() == 1)
     floor()
     pg.click('.floor-tile[data-table="2"]')
     pg.wait_for_selector('.sheet-body.ask')
@@ -153,6 +161,8 @@ with sync_playwright() as p:
     pg.wait_for_selector('#table-sheet')
     pg.click('#table-sheet [data-act="add"]')
     chk('"Dagdag" again keeps what was picked', 'Mesa 3' in banner() and pg.locator('.food.picked').count() == 1)
+    reopen()
+    chk('the same for food being added to a table', 'Mesa 3' in banner() and pg.locator('.food.picked').count() == 1)
     floor()
     pg.click('.floor-tile.busy')
     pg.wait_for_selector('#table-sheet')
@@ -180,6 +190,20 @@ with sync_playwright() as p:
     pg.click('#sale-done')
     pg.wait_for_timeout(400)
     chk('table is free again', pg.locator('.floor-tile.busy').count() == 0 and pg.locator('.floor-tile').count() == 8)
+
+    # ---- yesterday's unsent food does not come back
+    pg.click('.floor-tile[data-table="5"]')
+    pg.wait_for_selector('#adding-banner')
+    pg.locator('.food').nth(0).click()
+    pg.evaluate("()=>{const k='grace-paresan.unsent'; const s=JSON.parse(localStorage.getItem(k)); s.at-=13*3600*1000; localStorage.setItem(k, JSON.stringify(s))}")
+    pg.evaluate("()=>{ location.hash = '#/tables'; }")
+    pg.reload()
+    pg.wait_for_selector('.floor-tile')
+    pg.click('.floor-tile[data-table="5"]')
+    pg.wait_for_selector('#adding-banner')
+    chk('unsent food older than 12 hours is forgotten', pg.locator('.food.picked').count() == 0)
+    pg.click('#adding-stop')
+    pg.wait_for_selector('.floor-tile')
 
     # ---- take-out inside a restaurant
     pg.click('#floor-takeout')

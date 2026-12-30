@@ -101,6 +101,10 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.28.2
+
+- **Naiiwan na ang hindi pa naipapadalang order kahit magsara o mag-reload ang app.** Pagbalik, nandoon pa ang mesa at ang napiling pagkain (hanggang 12 oras).
+
 ## 3.28.1
 
 - **Hindi na nabubura nang tahimik ang pagkaing hindi pa naipapadala:** kapag lumipat sa ibang mesa, sa Take-out, o nagbayad, nagtatanong muna.

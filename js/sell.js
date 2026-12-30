@@ -20,6 +20,8 @@ import { T } from './text.js';
 import { productPhoto } from './product-images.js';
 
 const DRAFT_KEY = 'grace-paresan.draft'; // internal name, kept from the earlier version
+const UNSENT_KEY = 'grace-paresan.unsent'; // food picked for a table and not yet sent
+const UNSENT_MAX_MS = 12 * 60 * 60 * 1000; // older than this is from another day: forgotten
 const MAX_QTY = 99;
 
 const draft = new Map(); // menu id -> { qty, note }  (the new order)
@@ -35,17 +37,36 @@ const TAP_GUARD_MS = 350;
 const LAST_SALE_MS = 10 * 60 * 1000; // how long the last sale stays on the Benta screen
 let hiddenSaleNo = 0;
 
+const pack = (cart) => [...cart].map(([id, l]) => [id, l.qty, l.note]);
+function unpack(cart, rows) {
+  for (const [id, qty, note] of rows) {
+    if (Number.isInteger(qty) && qty > 0) cart.set(id, { qty: Math.min(qty, MAX_QTY), note: String(note || '') });
+  }
+}
 function loadDraft() {
   if (draftLoaded) return;
   draftLoaded = true;
-  try {
-    for (const [id, qty, note] of JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]')) {
-      if (Number.isInteger(qty) && qty > 0) draft.set(id, { qty: Math.min(qty, MAX_QTY), note: String(note || '') });
-    }
-  } catch { /* no saved draft: fine */ }
+  try { unpack(draft, JSON.parse(localStorage.getItem(DRAFT_KEY) || '[]')); } catch { /* no saved draft: fine */ }
 }
+// The phone may close the app at any time (a call, another app), so a table's unsent food is kept too.
+function keepUnsent() {
+  try {
+    if (target && extra.size) localStorage.setItem(UNSENT_KEY, JSON.stringify({ ...target, lines: pack(extra), at: Date.now() }));
+    else localStorage.removeItem(UNSENT_KEY);
+  } catch { /* storage blocked: fine */ }
+}
+function restoreUnsent() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(UNSENT_KEY) || 'null');
+    if (!saved || !(Date.now() - saved.at < UNSENT_MAX_MS)) return;
+    unpack(extra, saved.lines);
+    if (extra.size) target = { id: saved.id, tag: String(saved.tag), opId: saved.opId };
+  } catch { /* nothing usable was saved: fine */ }
+}
+restoreUnsent(); // at start, because the tables screen asks about unsent food before the sell screen is ever drawn
 function saveDraft() {
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify([...draft].map(([id, l]) => [id, l.qty, l.note]))); } catch { /* storage blocked: fine */ }
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(pack(draft))); } catch { /* storage blocked: fine */ }
+  keepUnsent();
 }
 
 export const ordering = () => !!target || takeout;
@@ -64,6 +85,7 @@ export async function mayDropUnsent() {
   if (await confirmSheet({ title: `${target.tag} · ${T.mode.leaveTitle}`, message: T.mode.leaveMsg, yes: T.mode.leaveYes, no: T.sell.clearNo, danger: true })) {
     target = null; // "yes": it is gone now, so it is not asked about a second time
     extra.clear();
+    keepUnsent();
     return true;
   }
   openMenu(); // "no, go back": show the picked food again
@@ -104,6 +126,7 @@ export async function renderSell(root) {
   const openOrders = orders.filter((o) => o.status === 'open');
   if (!tableFirst()) { takeout = false; if (target && !target.id) { target = null; extra.clear(); } }
   if (target && target.id && !openOrders.some((o) => o.id === target.id)) { target = null; extra.clear(); }
+  if (target && orders.some((o) => (o.ops || []).includes(target.opId))) { target = null; extra.clear(); } // it was sent just before the app closed
   if (tableFirst() && !ordering()) return renderTables(root); // the tables come first
   const cart = target ? extra : draft;
   const menu = effectiveMenu(rawMenu).filter((m) => !m.hidden).sort((a, b) => (a.sort || 0) - (b.sort || 0));
@@ -330,7 +353,7 @@ export async function renderSell(root) {
   }
   function saveFailed(e) {
     if (e && e.message === 'OUT_OF_STOCK') { toast(stockMessage(e), 'bad'); redraw(); return; }
-    if (e && e.message === 'ORDER_GONE') { target = null; extra.clear(); toast(T.tables.gone, 'bad'); redraw(); return; }
+    if (e && e.message === 'ORDER_GONE') { target = null; extra.clear(); keepUnsent(); toast(T.tables.gone, 'bad'); redraw(); return; }
     toast(T.hold.fail, 'bad');
   }
 
@@ -341,6 +364,7 @@ export async function renderSell(root) {
       const res = await addToOpenOrder({ id: t.id, items: items(), opId: t.opId });
       target = null;
       extra.clear();
+      keepUnsent();
       if (res.duplicate) return;
       redraw();
       savedWindow(res, 'add');
@@ -355,6 +379,7 @@ export async function renderSell(root) {
       const res = await saveOpenOrder({ id: t.opId, items: items(), orderType: 'dine', tag: t.tag });
       target = null;
       extra.clear();
+      keepUnsent();
       if (res.duplicate) return;
       redraw();
       savedWindow(res, res.merged ? 'add' : 'new');
@@ -398,6 +423,7 @@ export async function renderSell(root) {
     target = null;
     takeout = false;
     extra.clear();
+    keepUnsent();
     if (tableFirst()) goFloor(); else redraw();
   }
   const bannerText = target ? (target.id ? T.hold.addingTo(target.tag) : T.mode.newFor(target.tag)) : takeout ? T.mode.takeout : '';

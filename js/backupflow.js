@@ -134,7 +134,7 @@ function ask({ title, message, yes, no, danger, extra }) {
 }
 
 function reloadWith(message) {
-  try { sessionStorage.setItem(FLASH_KEY, message); localStorage.removeItem('grace-paresan.draft'); } catch { /* fine */ }
+  try { sessionStorage.setItem(FLASH_KEY, message); localStorage.removeItem('grace-paresan.draft'); localStorage.removeItem('grace-paresan.unsent'); } catch { /* fine */ }
   location.hash = '#/sell';
   location.reload();
 }
