@@ -4,7 +4,7 @@
 import { cleanDelivery, cleanParts, cleanCashiers, cleanCashier, cleanServiceBp, cleanTableCount } from './sales.js';
 import { cleanGoalC, cleanShop } from './plan.js';
 
-export const APP_VERSION = '3.28.0';
+export const APP_VERSION = '3.28.1';
 export const BACKUP_APP = 'pares-payatas-pos';
 const OLD_APPS = ['grace-paresan-pos', 'marisa-paresan-pos']; // earlier names of this app: still restorable
 export const BACKUP_FORMAT = 1;
@@ -121,4 +121,3 @@ export function backupDue({ lastBackup, installedAt, now = Date.now(), days = BA
   if (since == null) return false;
   return now - since >= days * 86400000;
 }
-export function daysSince(ts, now = Date.now()) { return num(ts) ? Math.max(0, Math.floor((now - ts) / 86400000)) : null; }

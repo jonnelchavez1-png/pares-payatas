@@ -1,6 +1,6 @@
 // Add or fix one expense (gastos). Big category buttons, the same number pad as the payment screen.
 import { h, openSheet, closeTopSheet, confirmSheet, toast } from './ui.js';
-import { fmt, toCentavos, plain } from './money.js';
+import { toCentavos, plain } from './money.js';
 import { keypadEl, nextAmount, attachKeyboard } from './keypad.js';
 import { saveExpense, deleteExpense, localParts } from './db.js';
 import { EXPENSE_CATS } from './sales.js';
@@ -69,5 +69,4 @@ export function openExpenseEditor({ expense = null, date, onDone }) {
       expense ? h('button', { class: 'pbtn danger-text', type: 'button', title: T.exp.delete, 'aria-label': T.exp.delete, onclick: remove }, icon('trash', 22)) : null),
     { label: expense ? T.exp.editTitle : T.exp.addTitle, wide: true, onClose: () => { detach(); if (onDone) onDone(); } });
   paintAmount();
-  void fmt;
 }

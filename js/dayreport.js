@@ -94,7 +94,6 @@ export const canShareFiles = () => { try { return !!(navigator.canShare && navig
 export async function sendDayReport() {
   let report; let backup;
   try { [report, backup] = [await buildDayReport(), await makeBackupFile()]; } catch { return failed(); }
-  if (!backup) return false; // the owner cancelled the PIN
   const all = [report.summary, ...report.csv, backup];
   try {
     if (await tryShare(all)) return await saved(T.daily.sent);

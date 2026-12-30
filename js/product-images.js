@@ -61,4 +61,3 @@ export function productPhoto(name) {
   return file ? 'img/products/' + file : null;
 }
 
-export const PRODUCT_PHOTO_FILES = [...new Set(Object.values(PHOTOS).filter(Boolean))];

@@ -12,7 +12,7 @@ import { getQr } from './qr.js';
 import { reasonField } from './reason.js';
 import { requirePin } from './pin.js';
 import { sellSwitch, currentCashier, tableCount, noTables, tableFirst } from './sellnav.js';
-import { startAdding, startTable, startTakeout } from './sell.js';
+import { startAdding, startTable, startTakeout, hasUnsent, mayDropUnsent } from './sell.js';
 import { T } from './text.js';
 
 export const newUid = () => (crypto.randomUUID ? crypto.randomUUID() : 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -93,6 +93,8 @@ export async function openHold(items, totalC, onSaved, { orderType: startType = 
 }
 
 const minutes = (ts) => Math.max(0, Math.floor((Date.now() - ts) / 60000));
+// "Mesa 3" or "Table 3" (either language) -> 3. Any other name -> 0.
+const tableNumber = (tag) => Number(/^\s*(?:mesa|table)\s+(\d{1,3})\s*$/i.exec(tag || '')?.[1] || 0);
 
 export async function renderTables(root) {
   const refresh = () => { if (root.isConnected) renderTables(root); };
@@ -145,18 +147,23 @@ export async function renderTables(root) {
   // Restaurant: all the tables at a glance. An empty one starts an order, a busy one opens its window.
   const floor = () => {
     const names = Array.from({ length: tableCount() }, (_, i) => T.hold.table(i + 1));
-    const byTag = new Map(open.map((o) => [o.tag.toLowerCase(), o]));
+    // matched by number, so an order saved as "Mesa 3" still sits on table 3 after the language is changed
+    const byNo = new Map();
+    for (const o of open) {
+      const n = tableNumber(o.tag);
+      if (n >= 1 && n <= names.length && !byNo.has(n)) byNo.set(n, o);
+    }
     const tile = (name, big, o, n) => h('button', { class: 'floor-tile' + (o ? ' busy' : ''), type: 'button', 'data-table': n, 'data-tag': name, 'aria-label': `${name}: ${o ? fmt(o.totalC) : T.mode.free}`,
       onclick: () => (o ? openTable(o) : startTable(name)) },
     h('strong', null, big),
     o ? h('span', { class: 'num' }, fmt(o.totalC)) : h('small', null, T.mode.free),
     o ? h('small', null, minutes(o.ts) < 60 ? K.mins(minutes(o.ts)) : K.hours(Math.floor(minutes(o.ts) / 60))) : null);
-    const taken = new Set(names.map((n) => n.toLowerCase()));
-    const others = open.filter((o) => !taken.has(o.tag.toLowerCase()));
+    const seated = new Set(byNo.values());
+    const others = open.filter((o) => !seated.has(o));
     return [
       h('button', { class: 'btn secondary big wide', type: 'button', id: 'floor-takeout', onclick: () => startTakeout() }, icon('sell', 22), T.mode.takeout),
       summary,
-      h('div', { class: 'floor-grid' }, names.map((name, i) => tile(name, String(i + 1), byTag.get(name.toLowerCase()), String(i + 1)))),
+      h('div', { class: 'floor-grid' }, names.map((name, i) => tile(byNo.get(i + 1)?.tag || name, String(i + 1), byNo.get(i + 1), String(i + 1)))),
       others.length ? [h('h3', { class: 'group-head' }, T.mode.others), h('div', { class: 'floor-grid named' }, others.map((o) => tile(o.tag, o.tag, o, null)))] : null,
       gone,
     ];
@@ -174,6 +181,7 @@ export async function renderTables(root) {
 }
 
 async function pay(id, refresh) {
+  if (hasUnsent(id) && !(await mayDropUnsent())) return; // food picked but not sent is not on the bill
   const order = await getOrder(id);
   if (!order || order.status !== 'open') { toast(T.tables.gone, 'bad'); refresh(); return; }
   let customers = [];

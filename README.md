@@ -101,6 +101,13 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.28.1
+
+- **Hindi na nabubura nang tahimik ang pagkaing hindi pa naipapadala:** kapag lumipat sa ibang mesa, sa Take-out, o nagbayad, nagtatanong muna.
+- **Utang na may tip:** ang total na ang ipinapakita, walang kasamang tip.
+- **Pagpalit ng wika:** nananatili sa tamang mesa ang bukas na order ("Mesa 3" at "Table 3" ay iisang mesa).
+- Inayos ang isang sirang style at inalis ang mga lumang style at salita na wala nang gumagamit. Walang nabago sa itsura.
+
 ## 3.28.0
 
 - **Apat na paraan ng order at bayad** (Setting > Bentahan, at tinatanong din sa bagong install): bayad muna; bayad muna at hatid sa mesa; kain muna na walang mesa; restaurant na may waiter.

@@ -9,7 +9,7 @@ import { T } from './text.js';
 import { icon } from './icons.js';
 import { bioSaved, bioSupported, bioVerify } from './bio.js';
 
-let idleMs = 3 * 60 * 1000;
+const idleMs = 3 * 60 * 1000;
 let unlockedUntil = 0;
 let lockTimer = null;
 const lockListeners = new Set();
@@ -23,7 +23,6 @@ export async function setCounterMode(on) {
   window.dispatchEvent(new Event('gp-counter'));
 }
 
-export const _setIdleMs = (ms) => { idleMs = ms; }; // used by tests only
 export const isUnlocked = () => Date.now() < unlockedUntil;
 export function onLock(fn) { lockListeners.add(fn); return () => lockListeners.delete(fn); }
 

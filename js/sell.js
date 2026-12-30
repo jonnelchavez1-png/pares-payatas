@@ -57,20 +57,41 @@ function openMenu() {
 }
 const goFloor = () => { if (location.hash !== '#/tables') location.replace('#/tables'); };
 
-// "Dagdag": the next food tapped goes to that order.
-export function startAdding(order) {
-  target = { id: order.id, tag: order.tag, opId: newUid() };
+// Food picked for a table but not sent yet. Leaving it behind asks first, so nothing disappears by accident.
+export const hasUnsent = (id) => !!target && target.id === id && extra.size > 0;
+export async function mayDropUnsent() {
+  if (!target || !extra.size) return true;
+  if (await confirmSheet({ title: `${target.tag} · ${T.mode.leaveTitle}`, message: T.mode.leaveMsg, yes: T.mode.leaveYes, no: T.sell.clearNo, danger: true })) {
+    target = null; // "yes": it is gone now, so it is not asked about a second time
+    extra.clear();
+    return true;
+  }
+  openMenu(); // "no, go back": show the picked food again
+  return false;
+}
+
+// "Dagdag": the next food tapped goes to that order. Food already picked for the same order is kept.
+export async function startAdding(order) {
+  if (!target || target.id !== order.id) {
+    if (!(await mayDropUnsent())) return;
+    extra.clear();
+    target = { id: order.id, tag: order.tag, opId: newUid() };
+  }
   takeout = false;
-  extra.clear();
   openMenu();
 }
 // Restaurant: a free table was tapped. Food already picked for the same table is kept.
-export function startTable(tag) {
-  if (!target || target.id || target.tag !== tag) { target = { tag, opId: newUid() }; extra.clear(); }
+export async function startTable(tag) {
+  if (!target || target.id || target.tag !== tag) {
+    if (!(await mayDropUnsent())) return;
+    extra.clear();
+    target = { tag, opId: newUid() };
+  }
   takeout = false;
   openMenu();
 }
-export function startTakeout() {
+export async function startTakeout() {
+  if (!(await mayDropUnsent())) return;
   target = null;
   extra.clear();
   takeout = true;

@@ -22,7 +22,7 @@ button, a, summary { touch-action: manipulation; }
 .brand { min-width: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -.01em; }
 .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand img { width: 32px; height: 32px; }
-.icon-btn, .icon-btn.help-btn, .icon-btn.backup-btn { color: var(--abyss); border-radius: 50%; }
+.icon-btn, .icon-btn.help-btn { color: var(--abyss); border-radius: 50%; }
 .icon-btn:active { background: var(--seg); }
 .status-dot, .status-dot.warn { border-color: var(--card); }
 @media (max-width: 560px) { .brand { font-size: 1.1rem; } }
@@ -289,10 +289,9 @@ h3 { letter-spacing: -.005em; }
 .last-sale .btn, .float-notes .last-sale .btn { box-shadow: none; }
 
 /* chosen things: a soft orange, never a heavy dark block */
-.chip, .look-row .chip, .cashier-chips .chip, .cat-grid .chip { background: var(--card); border: 1px solid var(--hair); color: var(--abyss); }
-.chip.on, .filters.cats .chip.on, .look-row .chip.on, .cashier-chips .chip.on, .cat-grid .chip.on, :root[data-theme="dark"] .filters.cats .chip.on {
+.chip, .look-row .chip, .cat-grid .chip { background: var(--card); border: 1px solid var(--hair); color: var(--abyss); }
+.chip.on, .filters.cats .chip.on, .look-row .chip.on, .cat-grid .chip.on, :root[data-theme="dark"] .filters.cats .chip.on {
   background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--accent-ink); }
-.chip.on .chip-n { background: var(--accent); color: var(--on-accent); }
 .filters.cats .chip { border: 1px solid transparent; background: transparent; color: var(--quiet); }
 .sell-top .sell-switch, .sell-switch, .report-switch, .seg { border: 1px solid var(--hair); }
 .sw-link.on .icon, .report-switch .seg-link.on .icon, .seg-btn.on .icon,
@@ -300,9 +299,6 @@ h3 { letter-spacing: -.005em; }
 .seg-btn.on, .ico-seg .seg-btn.on { color: var(--abyss); box-shadow: var(--lift); }
 .cashier-pick, .cashier-pick.on, .period-pick { border: 1px solid var(--hair); background: var(--card); }
 .period-pick .icon:first-child { color: var(--accent-ink); }
-.table-btn { border-width: 1px; border-color: var(--line-strong); }
-.table-btn.busy { background: var(--accent-soft); border-color: var(--accent-line); }
-.table-btn.on, .table-btn.on small { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .print-method.on { border: 2px solid var(--accent); }
 
 /* fields */

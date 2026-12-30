@@ -39,7 +39,7 @@ export async function exportMonth(ymd) {
     { name: 'refund.csv', text: refundsToCsv(refunds) },
     { name: 'gastos.csv', text: expensesToCsv(expenses) },
     { name: 'bayad-sa-utang.csv', text: paymentsToCsv(payments) },
-    { name: 'may-utang-ngayon.csv', text: owedCsv(owed.groups || owed.list || []) },
+    { name: 'may-utang-ngayon.csv', text: owedCsv(owed.groups) },
   ];
   downloadBlob(`pares-payatas-${from.slice(0, 7)}.zip`, makeZip(files));
   return { ok: true, files: files.length };

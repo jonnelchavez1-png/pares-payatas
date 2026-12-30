@@ -225,7 +225,7 @@ export function openPayment(grossC, confirm, { customers = [], qr = null, orderT
     tipRow.hidden = !tipAllowed() || !(tipOpen || tipMode);
     numberWrap.hidden = !needsNumber();
     tagWrap.hidden = needsNumber() || !(d || tagOpen || tagInput.value.trim());
-    if (discBtns.length) recalc(); // a delivery has no discount; the amount due follows
+    recalc(); // the amount due follows: a delivery has no discount, and utang has no tip
     tagInput.placeholder = d ? T.deliv.ref : delivOn || noTables() ? T.order.tagShort : T.order.tag;
     tagInput.setAttribute('aria-label', tagInput.placeholder);
     paint();
