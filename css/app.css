@@ -468,3 +468,16 @@ input[type="checkbox"], input[type="radio"], .check-row input { accent-color: va
 }
 /* Narrow phones: let a long Settings value use a third line instead of losing its last word. */
 @media (max-width: 380px) { .set-sec .acc-right { -webkit-line-clamp: 3; } }
+
+/* Very narrow screens (a folded phone's front screen, about 280px): wrap instead of letting words run into each other. */
+@media (max-width: 319px) {
+  .sell-switch { padding-inline: 6px; gap: 4px; }
+  .sell-switch .sw-link { flex-direction: column; justify-content: center; gap: 0; padding: 2px; font-size: .75rem; min-width: 0; }
+  .bar-line { flex-wrap: wrap; }
+  .checkbar { gap: 4px; padding-inline: 6px; }
+  .checkbar .bar-sum { padding-inline: 4px; }
+  .checkbar .act-pay, .checkbar #bar-pay { min-width: 72px; padding-inline: 8px; }
+  .set-sec .acc-title { flex: 1 0 auto; font-size: .9375rem; }
+  .set-sec .acc-right { flex: 0 1 auto; font-size: .75rem; }
+  .kcard-label { overflow-wrap: anywhere; }
+}

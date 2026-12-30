@@ -101,6 +101,10 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.28.4
+
+- **Napakakitid na screen (mga 280px, gaya ng harap ng nakatiklop na phone):** hindi na nagpapatong ang mga salita sa Benta at Settings.
+
 ## 3.28.3
 
 - **Void ng bentang may tip o service charge:** kasama na sa perang ibabalik ang tip, at hindi na ito binibilang sa Tips at sa kaha.
