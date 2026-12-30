@@ -101,6 +101,15 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
 
+## 3.28.3
+
+- **Void ng bentang may tip o service charge:** kasama na sa perang ibabalik ang tip, at hindi na ito binibilang sa Tips at sa kaha.
+- **PIN gamit ang totoong keyboard:** hindi na nababago ang halaga ng gastos sa likod ng PIN.
+- **Bilang ng mesa:** naaalala na kahit lumipat sa "kain muna, walang mesa" at bumalik.
+- **"Mesa 1" at "Table 1":** iisang mesa na rin kapag may napiling pagkain pa at pinalitan ang wika.
+- **Nakahigang phone:** kita na ang pangalan at presyo ng pagkain, at nasa screen ang DONE.
+- **Maliit na phone:** hindi na napuputol ang mahabang halaga sa Settings.
+
 ## 3.28.2
 
 - **Naiiwan na ang hindi pa naipapadalang order kahit magsara o mag-reload ang app.** Pagbalik, nandoon pa ang mesa at ang napiling pagkain (hanggang 12 oras).

@@ -18,7 +18,7 @@ export async function startVoid(sale, onDone) {
   if ((sale.returnedC || 0) > 0) { toast(T.refund.hasReturns, 'bad'); return; }
   if (!(await requirePin())) return;
   const tracked = new Set((await getMenu()).filter((m) => m.stock != null).map((m) => m.id));
-  const money = (sale.paidC > 0 ? T.refund.voidMoney(fmt(sale.paidC)) : T.refund.voidNoMoney) + (sale.items.some((i) => tracked.has(i.id)) ? ' ' + T.refund.voidStock : '');
+  const money = (sale.paidC > 0 ? T.refund.voidMoney(fmt(sale.paidC + (sale.tipC || 0))) : T.refund.voidNoMoney) + (sale.items.some((i) => tracked.has(i.id)) ? ' ' + T.refund.voidStock : '');
   const reason = await askReason({
     title: T.refund.voidTitle(sale.no), message: T.refund.voidMsg, extra: h('p', { class: 'void-money' }, money),
     chips: T.refund.voidReasons, confirm: T.refund.voidConfirm, danger: true,
@@ -27,7 +27,8 @@ export async function startVoid(sale, onDone) {
   try {
     const res = await voidSale({ saleNo: sale.no, reason, uid: newUid() });
     closeAllSheets();
-    toast(T.refund.voidDone(sale.no, res.refundC > 0 ? fmt(res.refundC) : ''), 'ok');
+    const back = (res.refundC || 0) + (res.tipC || 0);
+    toast(T.refund.voidDone(sale.no, back > 0 ? fmt(back) : ''), 'ok');
     if (onDone) onDone();
   } catch (e) { toast(problem(e), 'bad'); }
 }

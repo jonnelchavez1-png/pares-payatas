@@ -774,6 +774,7 @@ export function voidSale({ saleNo, reason, uid }) {
     const ts = Date.now();
     const { date, time } = localParts(ts);
     const refundC = sale.paidC;
+    const tipC = sale.tipC || 0; // the tip / service charge goes back with the bill: a void means the sale did not happen
     const tender = refundTenderSplit(sale, refundC);
     sale.status = 'cancelled';
     sale.voidReason = why;
@@ -785,8 +786,8 @@ export function voidSale({ saleNo, reason, uid }) {
     sale.unpaid = 0;
     await rq(sales.put(sale));
     await giveStock(t.objectStore('menu'), sale.items); // a cancelled sale: the food was not really sold
-    await rq(refunds.add({ uid, kind: 'void', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ...(sale.cashier ? { cashier: sale.cashier } : {}), ts, date, time, items: [], valueC: 0, costC: 0, refundC, reason: why }));
-    return { no: saleNo, refundC };
+    await rq(refunds.add({ uid, kind: 'void', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ...(sale.cashier ? { cashier: sale.cashier } : {}), ts, date, time, items: [], valueC: 0, costC: 0, refundC, ...(tipC ? { tipC, tipMethod: sale.method } : {}), reason: why }));
+    return { no: saleNo, refundC, tipC };
   });
 }
 

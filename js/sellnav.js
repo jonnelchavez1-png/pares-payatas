@@ -9,8 +9,10 @@ import { cleanDelivery, cleanCashiers, cleanCashier, cleanServiceBp, cleanTableC
 let tablesFlag = false;
 export const tablesOn = () => tablesFlag;
 let tables = DEFAULT_TABLES;
+let lastTables = DEFAULT_TABLES; // kept while the shop uses no tables, so switching back does not reset it
 export const tableCount = () => tables;
 export const noTables = () => tables === 0;
+export const tableDefault = () => tables || lastTables;
 // How an order goes, in one word:
 //   first  = pay first              number = pay first, food is brought to a table number
 //   later  = eat first, no tables   table  = restaurant: pick the table first, pay at the end
@@ -19,14 +21,17 @@ let askTable = false;
 export const orderMode = () => (tablesFlag ? (tables === 0 ? 'later' : 'table') : askTable && tables > 0 ? 'number' : 'first');
 export const tableFirst = () => orderMode() === 'table';
 export async function setOrderMode(mode, count) {
-  if (mode === 'later') await setTableCount(0);
+  if (mode === 'later') {
+    if (tables > 0) { lastTables = tables; await setMeta('lastTables', tables); }
+    await setTableCount(0);
+  }
   else if (mode === 'table' || mode === 'number') await setTableCount(cleanTableCount(count) || DEFAULT_TABLES);
   await setTablesFlag(mode === 'later' || mode === 'table');
   askTable = mode === 'number';
   await setMeta('askTable', askTable);
 }
 export async function loadTablesFlag() {
-  try { tablesFlag = (await getMeta('useTables')) === true; tables = cleanTableCount(await getMeta('tableCount')); askTable = (await getMeta('askTable')) === true; }
+  try { tablesFlag = (await getMeta('useTables')) === true; tables = cleanTableCount(await getMeta('tableCount')); askTable = (await getMeta('askTable')) === true; lastTables = cleanTableCount(await getMeta('lastTables')) || DEFAULT_TABLES; }
   catch { tablesFlag = false; tables = DEFAULT_TABLES; askTable = false; }
 }
 export async function setTablesFlag(v) { tablesFlag = v === true; await setMeta('useTables', tablesFlag); }

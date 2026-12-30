@@ -95,6 +95,10 @@ test('stats: sales per cashier, a return comes off the cashier who sold it', () 
   assert.deepEqual(stats({ sales: [c] }).byCashier, []);
 });
 
+test('stats: the tip of a voided sale is not counted', () => {
+  assert.equal(stats({ sales: [sale({ no: 1, tipC: 2000, tipKind: 'tip', status: 'cancelled' })] }).tipsC, 0);
+});
+
 test('stats: tips are counted apart and never become sales or profit', () => {
   const a = sale({ no: 1, tipC: 2000, tipKind: 'tip' });
   const b = sale({ no: 2 });

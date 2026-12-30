@@ -62,7 +62,7 @@ export function computeStats({ sales = [], refunds = [], payments = [], expenses
   }
   // Senior/PWD discounts given (already out of the sales total; shown so the owner can see what it cost)
   // Tips and service charge: money for the crew. Not a sale, never in totals or profit.
-  const tipsC = sales.reduce((n, s) => n + (s.tipC || 0), 0);
+  const tipsC = live.reduce((n, s) => n + (s.tipC || 0), 0);
   let discountC = 0; let discountCount = 0;
   for (const s of live) if (isDisc(s)) { discountC += s.discC; discountCount += 1; }
   // Cashiers: who made the sale. A return comes off the cashier who sold it (the refund record carries that name).

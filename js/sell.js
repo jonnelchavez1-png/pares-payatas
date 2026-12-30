@@ -8,7 +8,7 @@ import { fmt } from './money.js';
 import { getMenu, saveSale, getCustomers, getOrders, addToOpenOrder, saveOpenOrder, localParts, getSales, countSales } from './db.js';
 import { counterMode } from './pin.js';
 import { openGuide, guideSeen, markGuideSeen } from './guide.js';
-import { FOOD_CATS, CAT_ICONS, foodState, effectiveMenu, isCombo, saleState } from './sales.js';
+import { FOOD_CATS, CAT_ICONS, foodState, effectiveMenu, isCombo, saleState, tableNumber } from './sales.js';
 import { showSale } from './records.js';
 import { openPayment } from './pay.js';
 import { openHold, showSlipDone, newUid, stockMessage, renderTables } from './orders.js';
@@ -104,11 +104,12 @@ export async function startAdding(order) {
 }
 // Restaurant: a free table was tapped. Food already picked for the same table is kept.
 export async function startTable(tag) {
-  if (!target || target.id || target.tag !== tag) {
+  const n = tableNumber(tag);
+  if (!target || target.id || (target.tag !== tag && !(n && tableNumber(target.tag) === n))) {
     if (!(await mayDropUnsent())) return;
     extra.clear();
     target = { tag, opId: newUid() };
-  }
+  } else { target.tag = tag; keepUnsent(); } // same table, maybe named in the other language
   takeout = false;
   openMenu();
 }

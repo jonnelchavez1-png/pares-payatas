@@ -202,6 +202,8 @@ export const cleanServiceBp = (v) => (Number.isInteger(v) && v > 0 && v <= MAX_S
 // Tables for "eat first, pay later". 0 = the shop has no tables: orders are kept by name or order number.
 export const MAX_TABLES = 40;
 export const DEFAULT_TABLES = 12;
+// "Mesa 3" or "Table 3" (either language) -> 3. Any other name -> 0.
+export const tableNumber = (tag) => Number(/^\s*(?:mesa|table)\s+(\d{1,3})\s*$/i.exec(tag || '')?.[1] || 0);
 export const cleanTableCount = (v) => (Number.isInteger(v) && v >= 0 && v <= MAX_TABLES ? v : DEFAULT_TABLES);
 export const serviceC = (totalC, bp) => (Number.isInteger(totalC) && totalC > 0 && cleanServiceBp(bp) ? Math.round(totalC * bp / 10000) : 0);
 export const isDisc = (s) => !!s && DISC_TYPES.includes(s.discType) && s.discC > 0;

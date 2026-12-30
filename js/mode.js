@@ -1,13 +1,13 @@
 // "How do orders and payment go in your shop?" Asked once on a brand new app; the same choices are in Settings.
 import { h, openSheet, closeTopSheet, toast, selectBox } from './ui.js';
 import { setMeta } from './db.js';
-import { ORDER_MODES, orderMode, setOrderMode, tableCount } from './sellnav.js';
-import { MAX_TABLES, DEFAULT_TABLES } from './sales.js';
+import { ORDER_MODES, orderMode, setOrderMode, tableDefault } from './sellnav.js';
+import { MAX_TABLES } from './sales.js';
 import { T } from './text.js';
 
 export const needsCount = (mode) => mode === 'number' || mode === 'table';
 export const tableSelect = () => h('select', { class: 'text-input num', id: 'table-count' },
-  Array.from({ length: MAX_TABLES }, (_, i) => h('option', { value: String(i + 1), selected: i + 1 === (tableCount() || DEFAULT_TABLES) }, String(i + 1))));
+  Array.from({ length: MAX_TABLES }, (_, i) => h('option', { value: String(i + 1), selected: i + 1 === tableDefault() }, String(i + 1))));
 
 // Resolves true when a choice was saved.
 export function openModeChooser() {

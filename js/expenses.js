@@ -28,7 +28,8 @@ export function openExpenseEditor({ expense = null, date, onDone }) {
   function paintCats() { for (const [c, b] of chipBtns) { b.classList.toggle('on', c === category); b.setAttribute('aria-pressed', String(c === category)); } }
   function paintAmount() { amountEl.textContent = '₱ ' + (amount || '0'); }
   const press = (k) => { if (!busy) { amount = nextAmount(amount, k); err.textContent = ''; paintAmount(); } };
-  const detach = attachKeyboard(press);
+  let sheet = null; // keys typed in a window above this one (the PIN) must not change the amount
+  const detach = attachKeyboard((k) => { if ([...document.querySelectorAll('.sheet-back')].pop() === sheet?.parentElement) press(k); });
 
   const drawer = h('input', { id: 'x-drawer', type: 'checkbox', checked: expense ? expense.fromDrawer !== false : true });
 
@@ -52,7 +53,7 @@ export function openExpenseEditor({ expense = null, date, onDone }) {
     try { await deleteExpense(expense.id); toast(T.exp.deleted, 'ok'); closeTopSheet(); } catch { err.textContent = T.exp.fail; }
   }
 
-  openSheet(
+  sheet = openSheet(
     h('div', { class: 'sheet-body pay' },
       h('div', { class: 'row between' }, h('h2', null, expense ? T.exp.editTitle : T.exp.addTitle), h('button', { class: 'pbtn', type: 'button', title: T.common.back, 'aria-label': T.common.back, onclick: closeTopSheet }, icon('close', 22))),
       h('div', { class: 'cat-grid icons', role: 'group', 'aria-label': T.exp.category }, [...chipBtns.values()]),

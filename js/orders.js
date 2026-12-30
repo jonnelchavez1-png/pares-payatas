@@ -5,6 +5,7 @@ import { h, openSheet, closeTopSheet, closeAllSheets, toast, hintify, selectBox 
 import { icon } from './icons.js';
 import { fmt } from './money.js';
 import { getOrders, getOrder, saveOpenOrder, removeFromOpenOrder, saveSale, getCustomers, localParts } from './db.js';
+import { tableNumber } from './sales.js';
 import { getPrintCfg, printNodes, orderSlipNode, billNode, autoPrint } from './print.js';
 import { openPayment } from './pay.js';
 import { saleDoneNode } from './done.js';
@@ -93,9 +94,6 @@ export async function openHold(items, totalC, onSaved, { orderType: startType = 
 }
 
 const minutes = (ts) => Math.max(0, Math.floor((Date.now() - ts) / 60000));
-// "Mesa 3" or "Table 3" (either language) -> 3. Any other name -> 0.
-const tableNumber = (tag) => Number(/^\s*(?:mesa|table)\s+(\d{1,3})\s*$/i.exec(tag || '')?.[1] || 0);
-
 export async function renderTables(root) {
   const refresh = () => { if (root.isConnected) renderTables(root); };
   const all = await getOrders();

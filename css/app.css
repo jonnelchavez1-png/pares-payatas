@@ -458,3 +458,13 @@ input[type="checkbox"], input[type="radio"], .check-row input { accent-color: va
 .mode-flow { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); font-size: .9375rem; }
 
 #adding-stop { flex: none; white-space: nowrap; }
+
+/* A phone held sideways: shorter food photos so names and prices show, and the Done button stays in view. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .food-photo { aspect-ratio: auto; height: 72px; max-width: none; }
+  .done-box .done-tick { display: none; }
+  .done-btns { position: sticky; bottom: 0; padding-block: 6px; background: var(--paper); }
+  .done-btns .wide-row { grid-column: auto; }
+}
+/* Narrow phones: let a long Settings value use a third line instead of losing its last word. */
+@media (max-width: 380px) { .set-sec .acc-right { -webkit-line-clamp: 3; } }

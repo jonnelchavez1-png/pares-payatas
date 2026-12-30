@@ -18,7 +18,8 @@ export function drawerSums(shift, { sales, payments, refunds, expenses }, now = 
   const salesC = add(sales.filter((s) => s.method === 'cash' && inShift(s.ts)), (s) => s.payC0);
   const tipC = add(sales.filter((s) => s.method === 'cash' && inShift(s.ts)), (s) => s.tipC); // tips and service charge handed over in cash stay in the drawer
   const utangC = add(payments.filter((p) => p.method === 'cash' && inShift(p.ts)), (p) => p.amountC);
-  const refundC = add(refunds.filter((r) => inShift(r.ts)), (r) => (Number.isInteger(r.cashRefundC) ? r.cashRefundC : r.method === 'cash' ? r.refundC : 0));
+  // money handed back in cash, including the tip of a voided sale
+  const refundC = add(refunds.filter((r) => inShift(r.ts)), (r) => (Number.isInteger(r.cashRefundC) ? r.cashRefundC : r.method === 'cash' ? r.refundC : 0) + (r.tipMethod === 'cash' ? r.tipC : 0));
   const expenseC = add(expenses.filter((e) => e.fromDrawer !== false && inShift(e.ts)), (e) => e.amountC);
   return { salesC, tipC, utangC, refundC, expenseC, expectedC: shift.openC + salesC + tipC + utangC + shift.addC - refundC - expenseC - shift.takeC };
 }

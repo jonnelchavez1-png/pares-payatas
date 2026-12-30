@@ -70,6 +70,17 @@ with sync_playwright() as p:
     chk('csv has the tip column', r['csvHead'].endswith('Tip / Service"'), r['csvHead'][-40:])
     chk('drawer expects the tips too', r['drawer']['tipC']==r['stat']['tips'] and r['drawer']['expected']==r['drawer']['cashSales']+r['drawer']['tipC'], str(r['drawer']))
     chk('a return does not give the tip back', r['afterReturn']['tip']==3000, str(r['afterReturn']))
+    # voiding a sale with a service charge gives the whole amount back, on screen and in the drawer
+    v=pg.evaluate('''async()=>{
+      const db=await import('./js/db.js'); const st=await import('./js/stats.js'); const k=await import('./js/kaha.js');
+      const now=Date.now(); const P=db.localParts(now); const shift={openTs:now-600000,closeTs:null,openC:0,addC:0,takeC:0};
+      const read=async()=>{const sales=await db.getSales(P.date,P.date), refunds=await db.getRefunds(P.date,P.date);
+        return {tips:st.computeStats({sales,refunds}).tipsC, box:k.drawerSums(shift,{sales,payments:[],refunds,expenses:[]},Date.now()+1000).expectedC}};
+      const before=await read();
+      const s=await db.saveSale({uid:crypto.randomUUID(),ts:now,...P,items:[{id:'a',name:'Pares',priceC:10000,qty:1}],totalC:10000,cashC:11000,tipC:1000,tipKind:'service',svcBp:1000});
+      const r=await db.voidSale({saleNo:s.no,reason:'t',uid:crypto.randomUUID()});
+      return {before,after:await read(),r}}''')
+    chk('void of a sale with service charge returns bill + charge', v['r']['refundC']==10000 and v['r']['tipC']==1000 and v['before']==v['after'], str(v))
     # settings: service %
     pg.click('.tab[data-tab="settings"]'); pin_gate(pg); pg.wait_for_selector('#sec-service summary'); pg.click('#sec-service summary'); pg.fill('#svc-pct','10'); pg.click('#svc-save'); pg.wait_for_timeout(300)
     pg.click('.tab[data-tab="sell"]'); pg.wait_for_selector('.food'); pg.locator('.food').nth(0).click(); pg.click('.checkbar #bar-pay'); pg.wait_for_selector('#pay-more'); pg.click('#pay-more'); pg.click('#tip-toggle')

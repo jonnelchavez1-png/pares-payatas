@@ -14,16 +14,21 @@ A point-of-sale for a small paresan. It runs fully **offline on the cashier's ow
 ## Layers (an import may only go down)
 
 ```
-screens      app.js, home.js, sell.js, pay.js, done.js, orders.js, kaha.js, foods.js, menu.js,
-             dashboard.js, records.js, gastos.js, utang.js, refund.js, settings.js, ...
-helpers      ui.js (build DOM safely), keypad.js, charts.js, icons.js, print.js, escpos.js, csv.js, zip.js, monthexport.js
+screens      app.js (shell), home.js, mode.js, guide.js, help.js
+  Benta      sell.js, pay.js, done.js, orders.js, kaha.js, sellnav.js, goal.js
+  Paninda    foods.js, menu.js, shop.js
+  Reports    reportnav.js, period.js, dashboard.js, records.js, refund.js, gastos.js, expenses.js, utang.js, receive.js
+  Settings   settings.js, printer-card.js, backupflow.js, install.js, look.js, notify.js
+helpers      ui.js (build DOM safely), keypad.js, charts.js, icons.js, peek.js, reason.js, pin.js, bio.js, photo.js, product-images.js, qr.js, net.js
+output       print.js, escpos.js, printer-connection.js, csv.js, zip.js, monthexport.js, dayreport.js
 data         db.js  (the ONLY file that opens IndexedDB)      backup.js (pure: build / check a backup file)
-pure rules   sales.js, stats.js, money.js, dates.js            <- no DOM, no database: unit-tested in Node
+pure rules   sales.js, stats.js, money.js, dates.js, compare.js, plan.js            <- no DOM, no database
 text         text.js, text-en.js, text-taglish.js
 ```
 
 * **Money is whole centavos** (`6000` = ₱60.00). Never floating pesos. Percentages are **basis points** (`1500` = 15%).
 * `db.js` is the single door to the data. Each write that touches several stores (a sale, its stock, its queue number, a refund) runs in **one transaction**, so a power cut cannot leave half a sale.
+* `sell.js` and `orders.js` import each other. It works because neither calls the other while loading; keep it that way.
 * Screens never use `innerHTML`; `ui.js` sets text as text, so a food or customer name can never run as code.
 * Old saved rows keep working: `upgradeSale` / `upgradeMenuItem` fill in fields that older versions did not have, and new fields are always optional.
 
@@ -42,8 +47,8 @@ text         text.js, text-en.js, text-taglish.js
 
 ## Rules that keep it safe
 
-* No network calls at all (`connect-src 'self'`; the code has no `fetch`). See `SECURITY.md` and `privacy.html`.
-* A PIN guards void, refund and deleting an expense. It is **never** asked while selling.
+* Nothing is ever sent out (`connect-src 'self'`). The only request the app makes itself is `net.js` asking its own server for the manifest, to know if the phone is really online. See `SECURITY.md` and `privacy.html`.
+* A PIN guards Settings, price changes, void, refund and deleting an expense. It is **never** asked while selling.
 * Backup files are checked and cleaned on restore (`backup.js`: unknown fields dropped, settings re-validated).
 
 ## Tests
