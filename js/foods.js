@@ -3,12 +3,14 @@
 import { h, openSheet, closeTopSheet, toast } from './ui.js';
 import { icon } from './icons.js';
 import { fmt } from './money.js';
-import { getMenu, adjustStock, setSoldOut, setMenuHidden, addStarterItems, setLowAt } from './db.js';
+import { getMenu, adjustStock, setSoldOut, setMenuHidden, addStarterItems, setLowAt, getChanges, localParts } from './db.js';
 import { FOOD_CATS, CAT_ICONS, foodState, lowLimit, LOW_STOCK, effectiveMenu, isCombo } from './sales.js';
 import { openFoodEditor } from './menu.js';
 import { productPhoto } from './product-images.js';
 import { requirePin } from './pin.js';
 import { openShop, getShop } from './shop.js';
+import { askReason } from './reason.js';
+import { niceDate, niceTime } from './dates.js';
 import { T } from './text.js';
 
 let search = '';
@@ -109,8 +111,33 @@ export async function renderFoods(root) {
     h('div', { class: 'stack' },
       h('p', { class: 'muted small' }, T.foods.intro),
       h('p', { class: 'muted small' }, T.foods.starterHint),
-      h('button', { class: 'btn secondary', type: 'button', id: 'add-starter', onclick: addStarter }, T.foods.starter))));
+      h('button', { class: 'btn secondary', type: 'button', id: 'add-starter', onclick: addStarter }, T.foods.starter),
+      h('button', { class: 'btn secondary', type: 'button', id: 'open-history', onclick: openHistory }, T.history.title))));
   paintList();
+}
+
+// Who changed which stock, price or cost, and when. Sales and refunds are not listed here: they are in Reports.
+function changeText(c) {
+  const H = T.history;
+  if (c.what === 'added') return H.added(fmt(c.to));
+  if (c.what === 'removed') return H.removed;
+  if (c.what === 'name') return H.name(c.from, c.to);
+  const show = (v) => (v == null ? H.none : c.what === 'stock' ? String(v) : fmt(v));
+  return H[c.what](show(c.from), show(c.to));
+}
+async function openHistory() {
+  let rows = [];
+  try { rows = (await getChanges()).slice(0, 100); } catch { toast(T.foods.fail, 'bad'); return; }
+  openSheet(
+    h('div', { class: 'sheet-body stack', id: 'history' },
+      h('div', { class: 'row between' }, h('h2', null, T.history.title), h('button', { class: 'pbtn', type: 'button', title: T.menu.close, 'aria-label': T.menu.close, onclick: closeTopSheet }, icon('close', 22))),
+      rows.length ? rows.map((c) => {
+        const at = localParts(c.ts);
+        return h('div', { class: 'refund-item' },
+          h('div', { class: 'kv' }, h('strong', null, c.name), h('span', { class: 'muted small' }, niceDate(at.date) + ' · ' + niceTime(at.time))),
+          h('small', { class: 'muted' }, [changeText(c), c.why, c.by ? T.history.by(c.by) : ''].filter(Boolean).join(' · ')));
+      }) : h('p', { class: 'empty-state' }, T.history.empty)),
+    { label: T.history.title });
 }
 
 // "Dagdag": add portions after cooking or buying more, or fix the exact number.
@@ -135,7 +162,11 @@ function openStock(m, done) {
     const s = setInput.value.trim();
     if (!/^\d{1,4}$/.test(s)) { err.textContent = T.foods.needNumberSet; setInput.focus(); return; }
     const n = parseInt(s, 10);
-    return run(async () => { m = await adjustStock({ id: m.id, set: n }); }, () => T.foods.stockDone(m.name, m.stock));
+    const save = (why) => run(async () => { m = await adjustStock({ id: m.id, set: n, why }); }, () => T.foods.stockDone(m.name, m.stock));
+    if (busy || m.stock == null || n >= m.stock) return save();
+    // the count goes down without a sale: keep why (spoiled, miscounted, given free)
+    return askReason({ title: T.history.askTitle, message: T.history.askMsg(m.name, m.stock, n), chips: T.history.reasons, confirm: T.history.confirm })
+      .then((why) => { if (why) setTimeout(() => save(why), 0); });
   }
   const lowInput = h('input', { id: 's-low', class: 'text-input num', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: String(LOW_STOCK), value: Number.isInteger(m.lowAt) ? String(m.lowAt) : '' });
   function doLow() {

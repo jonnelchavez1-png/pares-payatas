@@ -871,7 +871,15 @@ export const FIL = {
     btn: (m) => `I-download ang ${m}`, done: 'Na-download na ang ZIP.', fail: 'Hindi nagawa ang ZIP. Subukan ulit.', none: 'Walang datos sa buwang ito.',
     colItem: 'Bilang', colValue: 'Halaga', month: 'Buwan', sales: 'Benta (pagkatapos ng refund)', cash: 'Perang Pumasok', expenses: 'Gastos', count: 'Dami ng Benta', items: 'Naibentang Item', owed: 'Utang Ngayon',
   },
+  history: {
+    title: 'Kasaysayan ng pagbabago', empty: 'Wala pang pagbabago.', none: 'hindi binibilang',
+    by: (n) => `ni ${n}`, stock: (a, b) => `Stock: ${a} → ${b}`, price: (a, b) => `Presyo: ${a} → ${b}`, cost: (a, b) => `Puhunan: ${a} → ${b}`,
+    name: (a, b) => `Pangalan: ${a} → ${b}`, added: (p) => `Idinagdag (${p})`, removed: 'Inalis sa paninda',
+    askTitle: 'Bakit binawasan?', askMsg: (n, a, b) => `${n}: mula ${a}, gagawing ${b}.`, confirm: 'I-save',
+    reasons: ['Nasira o nasayang', 'Maling bilang', 'Libre o kinain ng tauhan', 'Iba pa'],
+  },
   csv: {
+    by: 'Gumawa',
     sales: ['Blg. ng Benta', 'Petsa', 'Oras', 'Katayuan', 'May Utang', 'Mga Item', 'Kabuuan', 'Naibalik na Halaga', 'Nabayaran', 'Natitira', 'Paunang Halagang Natanggap', 'Sukli', 'Na-refund na Pera', 'Cash na Natanggap', 'QR na Natanggap', 'Unclassified na Natanggap', 'Cash na Na-refund', 'QR na Na-refund', 'Unclassified na Na-refund', 'Net Cash', 'Net QR', 'Net Unclassified', 'Paunang Paraan ng Bayad', 'Uri ng Order', 'Mesa / Pangalan'],
     expenses: ['Petsa', 'Uri', 'Halaga', 'Paalala'],
     payments: ['Petsa', 'Oras', 'Pangalan', 'Halaga', 'Paraan ng Bayad', 'Mga Benta'],

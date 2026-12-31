@@ -72,6 +72,7 @@ export async function makeBackupFile() {
   const rec = await savedKey();
   const { stores, meta } = await exportAll();
   const text = JSON.stringify(makeBackup({ stores, meta, version: APP_VERSION }));
+  if (!checkBackup(text).ok) throw new Error('BACKUP_UNREADABLE'); // never hand over a file that Restore would refuse
   const body = rec ? await lockBackupText(text, rec.key, saltFromText(rec.salt), rec.iter) : text;
   const now = localParts(Date.now());
   return new File([body], backupFileName(`${now.date}-${now.time.replace(':', '')}`), { type: 'text/plain' });

@@ -1,4 +1,4 @@
-# Pares Payatas POS (version 3.5.0)
+# Pares Payatas POS
 
 Point-of-sale app para sa Pares Payatas. Benta, bukas na order kada mesa (kain muna, bayad mamaya), bilin sa order, bayad (cash / online QR / utang), resibo at slip sa kusina, bilang ng kaha, paninda at stock, ulat (Buod, Benta, Gastos, Utang), refund, PIN, at backup. Gumagana offline pagkatapos ng unang bukas.
 
@@ -100,6 +100,13 @@ Tingnan ang `SECURITY.md`: ano ang nasa repo (walang secrets o datos), mga prote
 ## Para sa developer
 
 Vanilla JS (ES modules), walang build. Kapag may binago sa anumang file ng app, palitan ang `VERSION` sa `sw.js` at idagdag ang bagong file sa `SHELL`. Ang pangalan ng database na `grace-paresan-pos` ay sadyang hindi pinalitan para hindi mawala ang datos ng mga naunang bersyon.
+
+## 3.29.0
+
+- **Sino ang gumawa:** nakatala na ang kahera na nag-void, nag-refund at tumanggap ng bayad sa utang (kita sa detalye ng benta at sa CSV). Kailangang may pangalan sa Settings > Kahera at napili ito.
+- **Kasaysayan ng pagbabago** (Paninda, sa ibaba): stock, presyo, puhunan, pangalan, idinagdag at inalis, may oras at kahera. Kapag binawasan ang stock nang walang benta, tinatanong ang dahilan. Kasama sa backup.
+- **Total:** tinatanggihan na ang benta na hindi tugma ang total sa mga item kapag walang diskwento.
+- **Backup:** sinusuri muna ang file na kaya itong i-restore bago ipadala.
 
 ## 3.28.4
 

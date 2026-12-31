@@ -12,7 +12,7 @@
 // Version 2 upgrade: sales saved by version 1 get the new fields filled in; nothing is lost.
 
 import { cleanPhoto } from './photo.js';
-import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo, cleanCashier, promoC, PROMO_MODES, MAX_TIP_C, serviceC } from './sales.js';
+import { cleanName, customerKey, cleanPhone, planReturn, EXPENSE_CATS, cleanPlatform, cleanBp, discountC, DISC_TYPES, cleanParts, stockLines, isCombo, cleanCashier, promoC, PROMO_MODES, MAX_TIP_C, serviceC, cleanChanges } from './sales.js';
 import { isYmd } from './dates.js';
 import { DATA_STORES, SAVED_META } from './backup.js';
 import { FOOD_CATS, guessCat } from './sales.js';
@@ -186,6 +186,19 @@ export function localParts(ts) {
   return { date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, time: `${p(d.getHours())}:${p(d.getMinutes())}` };
 }
 
+// Who is on the cash register right now ('' when the shop does not list cashiers).
+const actor = async (t) => cleanCashier((await rq(t.objectStore('meta').get('cashier')))?.value);
+
+// Adds one line to the history of stock and price edits, inside the same transaction as the edit itself.
+async function logChange(t, entry) {
+  const meta = t.objectStore('meta');
+  const by = await actor(t);
+  const list = (await rq(meta.get('changes')))?.value || [];
+  list.push({ ts: Date.now(), ...entry, ...(by ? { by } : {}) });
+  await rq(meta.put({ key: 'changes', value: cleanChanges(list) }));
+}
+export const getChanges = async () => cleanChanges(await getMeta('changes')).reverse(); // newest first
+
 // Saves one sale. The number is given inside the same transaction, so two sales never share a number.
 // input: { uid, ts, date, time, items, totalC, cashC, customer?, phone?, status? }  (all money in centavos)
 //   cashC >= totalC  -> paid in full, the rest is change (sukli)
@@ -226,7 +239,7 @@ export function saveSale(input) {
     const discC = promo ? promoC(grossC, mode, input.discVal) : discountC(baseC);
     if (deliv || input.orderId || discC <= 0 || totalC !== grossC - discC) return Promise.reject(new Error('BAD_AMOUNT'));
     discExtra = { discType, discC, grossC, discBaseC: baseC, discId: cleanPlatform(input.discId), ...(promo ? { discMode: mode, discVal: input.discVal } : {}) };
-  }
+  } else if (totalC !== sumC(input.items)) return Promise.reject(new Error('BAD_AMOUNT')); // without a discount the total is exactly what the items cost
   const sale = {
     ...discExtra,
     ...tipExtra,
@@ -436,8 +449,8 @@ async function giveStock(menu, lines) {
 
 // { id, add } adds portions (starts counting if it was not counted). { id, set } sets the exact number (null = stop counting).
 // Adding portions also clears "Ubos na".
-export function adjustStock({ id, add, set }) {
-  return run(['menu'], 'readwrite', async (t) => {
+export function adjustStock({ id, add, set, why }) {
+  return run(['menu', 'meta'], 'readwrite', async (t) => {
     const store = t.objectStore('menu');
     const row = await rq(store.get(id));
     if (!row) throw new Error('NOT_FOUND');
@@ -452,6 +465,8 @@ export function adjustStock({ id, add, set }) {
     }
     const out = { ...m, stock, soldOut: (stock != null && stock > 0) || (set === undefined) ? false : m.soldOut };
     await rq(store.put(out));
+    const reason = cleanName(why || '');
+    if (stock !== m.stock) await logChange(t, { id, name: out.name, what: 'stock', from: m.stock, to: stock, ...(reason ? { why: reason } : {}) });
     return out;
   });
 }
@@ -517,7 +532,7 @@ export function addStarterItems() {
 // Returns { duplicate: true } or { who, owedBefore, owedAfter, applied: [{ no, amountC }] }.
 // owedAfter = everything that person still owes after this payment (all their sales).
 export function receivePayment({ saleNo, ckey, amountC, method = 'cash', uid }) {
-  return run(['sales', 'payments', 'customers'], 'readwrite', async (t) => {
+  return run(['sales', 'payments', 'customers', 'meta'], 'readwrite', async (t) => {
     const sales = t.objectStore('sales');
     const pays = t.objectStore('payments');
     if (await rq(pays.get(uid))) return { duplicate: true };
@@ -538,20 +553,22 @@ export function receivePayment({ saleNo, ckey, amountC, method = 'cash', uid }) 
     const { date, time } = localParts(ts);
     let left = amountC;
     const applied = [];
+    const by = await actor(t);
+    const signed = by ? { by } : {};
     for (const s of targets) {
       if (left <= 0) break;
       const pay = Math.min(left, s.balanceC);
       s.paidC += pay;
       s.balanceC -= pay;
       s.unpaid = s.balanceC > 0 ? 1 : 0;
-      s.payments = [...(s.payments || []), { uid, ts, date, time, amountC: pay, method }];
+      s.payments = [...(s.payments || []), { uid, ts, date, time, amountC: pay, method, ...signed }];
       await rq(sales.put(s));
       applied.push({ no: s.no, amountC: pay });
       left -= pay;
     }
     const known = await rq(t.objectStore('customers').get(targets[0].ckey));
     const who = (known && known.name) || targets[0].customer; // the newest spelling of the name
-    await rq(pays.add({ uid, ckey: targets[0].ckey, name: who, ts, date, time, amountC, method, applied }));
+    await rq(pays.add({ uid, ckey: targets[0].ckey, name: who, ts, date, time, amountC, method, applied, ...signed }));
     // what this person still owes in total (even when only one sale was paid)
     const stillOpen = await rq(sales.index('unpaid').getAll(1));
     const owedAfter = stillOpen.filter((s) => s.ckey === targets[0].ckey).reduce((sum, s) => sum + s.balanceC, 0);
@@ -733,7 +750,7 @@ export function refundTenderSplit(sale, refundC) {
 export function returnItems({ saleNo, picks, reason, uid, restock = false }) {
   const why = String(reason ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
   if (!why) return Promise.reject(new Error('REASON_REQUIRED'));
-  return run(['sales', 'refunds', 'menu'], 'readwrite', async (t) => {
+  return run(['sales', 'refunds', 'menu', 'meta'], 'readwrite', async (t) => {
     const sales = t.objectStore('sales');
     const refunds = t.objectStore('refunds');
     if (await rq(refunds.get(uid))) return { duplicate: true };
@@ -744,15 +761,17 @@ export function returnItems({ saleNo, picks, reason, uid, restock = false }) {
     const tender = refundTenderSplit(sale, plan.refundC);
     const ts = Date.now();
     const { date, time } = localParts(ts);
+    const by = await actor(t);
+    const signed = by ? { by } : {};
     sale.returnedC += plan.valueC;
     sale.paidC -= plan.refundC;
     sale.refundedC += plan.refundC;
     sale.balanceC = plan.owedAfterC;
     sale.unpaid = sale.balanceC > 0 ? 1 : 0;
-    sale.returns = [...sale.returns, { uid, ts, date, time, items: plan.lines, valueC: plan.valueC, refundC: plan.refundC, ...tender, reason: why, restock: !!restock }];
+    sale.returns = [...sale.returns, { uid, ts, date, time, items: plan.lines, valueC: plan.valueC, refundC: plan.refundC, ...tender, reason: why, restock: !!restock, ...signed }];
     await rq(sales.put(sale));
     if (restock) await giveStock(t.objectStore('menu'), plan.lines);
-    await rq(refunds.add({ uid, kind: 'return', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ...(sale.cashier ? { cashier: sale.cashier } : {}), ts, date, time, items: plan.lines, valueC: plan.valueC, costC: plan.costC, refundC: plan.refundC, reason: why }));
+    await rq(refunds.add({ uid, kind: 'return', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ...(sale.cashier ? { cashier: sale.cashier } : {}), ts, date, time, items: plan.lines, valueC: plan.valueC, costC: plan.costC, refundC: plan.refundC, reason: why, ...signed }));
     return { no: saleNo, refundC: plan.refundC, valueC: plan.valueC, owedAfterC: plan.owedAfterC, debtCutC: plan.debtCutC };
   });
 }
@@ -763,7 +782,7 @@ export function returnItems({ saleNo, picks, reason, uid, restock = false }) {
 export function voidSale({ saleNo, reason, uid }) {
   const why = String(reason ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
   if (!why) return Promise.reject(new Error('REASON_REQUIRED'));
-  return run(['sales', 'refunds', 'menu'], 'readwrite', async (t) => {
+  return run(['sales', 'refunds', 'menu', 'meta'], 'readwrite', async (t) => {
     const sales = t.objectStore('sales');
     const refunds = t.objectStore('refunds');
     if (await rq(refunds.get(uid))) return { duplicate: true };
@@ -776,6 +795,8 @@ export function voidSale({ saleNo, reason, uid }) {
     const refundC = sale.paidC;
     const tipC = sale.tipC || 0; // the tip / service charge goes back with the bill: a void means the sale did not happen
     const tender = refundTenderSplit(sale, refundC);
+    const by = await actor(t);
+    if (by) sale.voidBy = by;
     sale.status = 'cancelled';
     sale.voidReason = why;
     sale.voidTs = ts;
@@ -786,7 +807,7 @@ export function voidSale({ saleNo, reason, uid }) {
     sale.unpaid = 0;
     await rq(sales.put(sale));
     await giveStock(t.objectStore('menu'), sale.items); // a cancelled sale: the food was not really sold
-    await rq(refunds.add({ uid, kind: 'void', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ...(sale.cashier ? { cashier: sale.cashier } : {}), ts, date, time, items: [], valueC: 0, costC: 0, refundC, ...(tipC ? { tipC, tipMethod: sale.method } : {}), reason: why }));
+    await rq(refunds.add({ uid, kind: 'void', saleNo, customer: sale.customer, method: null, ...tender, ...(sale.commBp ? { platform: sale.platform, commBp: sale.commBp } : {}), ...(sale.cashier ? { cashier: sale.cashier } : {}), ts, date, time, items: [], valueC: 0, costC: 0, refundC, ...(tipC ? { tipC, tipMethod: sale.method } : {}), reason: why, ...(by ? { by } : {}) }));
     return { no: saleNo, refundC, tipC };
   });
 }
@@ -850,7 +871,7 @@ function cleanMenuItem(m) {
 }
 
 export function saveMenuItem(m) {
-  return run(['menu'], 'readwrite', async (t) => {
+  return run(['menu', 'meta'], 'readwrite', async (t) => {
     const store = t.objectStore('menu');
     const row = cleanMenuItem(m);
     const all = await rq(store.getAll());
@@ -866,12 +887,25 @@ export function saveMenuItem(m) {
     if (row.stock === undefined) row.stock = old && old.stock !== undefined ? old.stock : null; // not given = keep what is saved
     if (row.lowAt === undefined) row.lowAt = old && old.lowAt !== undefined ? old.lowAt : null; // same for the "paubos na" number
     await rq(store.put(row));
+    const note = (what, from, to) => logChange(t, { id: row.id, name: row.name, what, from, to });
+    if (!old) await note('added', null, row.priceC);
+    else {
+      if (old.name !== row.name) await note('name', old.name, row.name);
+      if (old.priceC !== row.priceC) await note('price', old.priceC, row.priceC);
+      if ((old.costC ?? null) !== (row.costC ?? null)) await note('cost', old.costC ?? null, row.costC ?? null);
+      if ((old.stock ?? null) !== (row.stock ?? null)) await note('stock', old.stock ?? null, row.stock ?? null);
+    }
     return row;
   });
 }
 
 export function deleteMenuItem(id) {
-  return run(['menu'], 'readwrite', (t) => rq(t.objectStore('menu').delete(id)));
+  return run(['menu', 'meta'], 'readwrite', async (t) => {
+    const store = t.objectStore('menu');
+    const old = await rq(store.get(id));
+    await rq(store.delete(id));
+    if (old) await logChange(t, { id, name: old.name, what: 'removed', from: old.priceC, to: null });
+  });
 }
 
 // Moves one item up (-1) or down (+1) by swapping its place with the neighbour.
@@ -936,7 +970,7 @@ export function resetAll() {
     for (const n of DATA_STORES) await rq(t.objectStore(n).clear());
     seedMenu(t.objectStore('menu'));
     const m = t.objectStore('meta');
-    for (const k of ['saleCounter', 'ticketCounter', 'print', 'qr', 'lastBackup', 'shopList']) await rq(m.delete(k));
+    for (const k of ['saleCounter', 'ticketCounter', 'print', 'qr', 'lastBackup', 'shopList', 'changes']) await rq(m.delete(k));
     await rq(m.put({ key: 'installedAt', value: Date.now() }));
   });
 }

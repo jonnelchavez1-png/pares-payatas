@@ -145,7 +145,7 @@ export function showSale(s, refresh) {
         h('button', { class: 'pbtn', type: 'button', title: T.common.close, 'aria-label': T.common.close, onclick: closeTopSheet }, icon('close', 22))),
       h('p', { class: 'muted' }, niceDate(s.date) + ' · ' + niceTime(s.time) + (st === 'cancelled' ? ' · ' + T.records.cancelled : '')),
       orderLabel(s) ? h('p', null, h('strong', null, orderLabel(s))) : null,
-      st === 'cancelled' && s.voidReason ? h('p', { class: 'void-note' }, T.refund.voidedWhy(s.voidReason)) : null,
+      st === 'cancelled' && s.voidReason ? h('p', { class: 'void-note' }, T.refund.voidedWhy(s.voidReason) + (s.voidBy ? ' · ' + T.history.by(s.voidBy) : '')) : null,
       h('div', { class: 'detail-lines' }, s.items.map((i) =>
         h('div', { class: 'detail-line' },
           h('span', null, `${i.qty} × ${i.name}`),
@@ -170,13 +170,13 @@ export function showSale(s, refresh) {
         s.customer ? h('div', { class: 'owe-row' }, h('span', null, T.records.balance), h('strong', { class: 'num' }, fmt(s.balanceC))) : null),
       s.payments && s.payments.length
         ? h('div', { class: 'stack' }, h('h3', null, T.records.laterPayments),
-          s.payments.map((p) => h('div', { class: 'kv' }, h('span', null, niceDate(p.date) + ' · ' + niceTime(p.time) + ' · ' + (p.method === 'qr' ? T.records.method.qr : p.method === 'cash' ? T.records.method.cash : T.records.method.other)), h('strong', { class: 'num' }, fmt(p.amountC)))))
+          s.payments.map((p) => h('div', { class: 'kv' }, h('span', null, niceDate(p.date) + ' · ' + niceTime(p.time) + ' · ' + (p.method === 'qr' ? T.records.method.qr : p.method === 'cash' ? T.records.method.cash : T.records.method.other) + (p.by ? ' · ' + T.history.by(p.by) : '')), h('strong', { class: 'num' }, fmt(p.amountC)))))
         : null,
       s.returns && s.returns.length
         ? h('div', { class: 'stack' }, h('h3', null, T.refund.returnsTitle),
           s.returns.map((x) => h('div', { class: 'refund-item' },
             h('div', { class: 'kv' }, h('span', null, niceDate(x.date) + ' · ' + niceTime(x.time)), h('strong', { class: 'num' }, '−' + fmt(x.valueC))),
-            h('small', { class: 'muted' }, x.items.map((i) => `${i.name} x${i.qty}`).join(', ') + ' · ' + x.reason + (x.refundC > 0 ? ' · ' + T.refund.cashBack + ' ' + fmt(x.refundC) : '')))))
+            h('small', { class: 'muted' }, x.items.map((i) => `${i.name} x${i.qty}`).join(', ') + ' · ' + x.reason + (x.refundC > 0 ? ' · ' + T.refund.cashBack + ' ' + fmt(x.refundC) : '') + (x.by ? ' · ' + T.history.by(x.by) : '')))))
         : null,
       st === 'partial' || st === 'unpaid'
         ? h('button', { class: 'btn big wide', type: 'button', onclick: () => openReceive({ target: { saleNo: s.no }, who: s.customer, owedC: s.balanceC, onDone: refresh }) }, T.records.receive)

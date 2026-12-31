@@ -807,7 +807,15 @@ export const EN = {
     btn: (m) => `Download ${m}`, done: 'ZIP downloaded.', fail: 'Could not make the ZIP. Try again.', none: 'No data in this month.',
     colItem: 'Item', colValue: 'Amount', month: 'Month', sales: 'Sales (after refunds)', cash: 'Money received', expenses: 'Expenses', count: 'Number of sales', items: 'Items sold', owed: 'Owed now',
   },
+  history: {
+    title: 'Change history', empty: 'No changes yet.', none: 'not counted',
+    by: (n) => `by ${n}`, stock: (a, b) => `Stock: ${a} → ${b}`, price: (a, b) => `Price: ${a} → ${b}`, cost: (a, b) => `Cost: ${a} → ${b}`,
+    name: (a, b) => `Name: ${a} → ${b}`, added: (p) => `Added (${p})`, removed: 'Removed from the menu',
+    askTitle: 'Why is the count lower?', askMsg: (n, a, b) => `${n}: from ${a} to ${b}.`, confirm: 'Save',
+    reasons: ['Spoiled or wasted', 'Miscounted', 'Free or staff meal', 'Other'],
+  },
   csv: {
+    by: 'Done by',
     sales: ['Sale No.', 'Date', 'Time', 'Status', 'Customer', 'Items', 'Total', 'Returned Value', 'Paid', 'Balance', 'Initial Amount Received', 'Change', 'Money Refunded', 'Cash Collected', 'QR Collected', 'Unclassified Collected', 'Cash Refunded', 'QR Refunded', 'Unclassified Refunded', 'Net Cash', 'Net QR', 'Net Unclassified', 'Initial Payment Method', 'Order Type', 'Table / Name'],
     expenses: ['Date', 'Type', 'Amount', 'Note'],
     payments: ['Date', 'Time', 'Name', 'Amount', 'Payment Method', 'Sales'],

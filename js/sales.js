@@ -261,6 +261,11 @@ export function stockLines(lines) {
 // ---------- Cashier (who made the sale) ----------
 // Not a login: the owner lists the names in Settings, and whoever is on the counter picks their name on the Sell screen.
 export const MAX_CASHIERS = 8;
+export const MAX_CHANGES = 2000; // the history of stock and price edits keeps this many, newest last
+const CHANGE_KINDS = ['stock', 'price', 'cost', 'name', 'added', 'removed'];
+export function cleanChanges(list) {
+  return (Array.isArray(list) ? list : []).filter((c) => c && typeof c === 'object' && Number.isFinite(c.ts) && typeof c.name === 'string' && CHANGE_KINDS.includes(c.what)).slice(-MAX_CHANGES);
+}
 export const cleanCashier = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
 export function cleanCashiers(list) {
   const out = [];

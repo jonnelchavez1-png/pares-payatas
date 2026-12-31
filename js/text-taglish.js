@@ -181,7 +181,15 @@ const BASE = {
     voidConfirm: 'Yes, i-void',
   },
 
+  history: {
+    title: 'History ng changes', empty: 'Wala pang changes.', none: 'hindi binibilang',
+    by: (n) => `ni ${n}`, stock: (a, b) => `Stock: ${a} → ${b}`, price: (a, b) => `Price: ${a} → ${b}`, cost: (a, b) => `Puhunan: ${a} → ${b}`,
+    name: (a, b) => `Name: ${a} → ${b}`, added: (p) => `Idinagdag (${p})`, removed: 'Inalis sa paninda',
+    askTitle: 'Bakit binawasan?', askMsg: (n, a, b) => `${n}: from ${a}, gagawing ${b}.`, confirm: 'I-save',
+    reasons: ['Nasira o nasayang', 'Maling count', 'Libre o kinain ng staff', 'Iba pa'],
+  },
   csv: {
+    by: 'Done by',
     sales: ['Sale No.', 'Date', 'Oras', 'Status', 'May Utang', 'Mga Item', 'Total', 'Returned Value', 'Paid', 'Balance', 'Initial Amount Received', 'Change', 'Total Refunded', 'Cash Collected', 'QR Collected', 'Unclassified Collected', 'Cash Refunded', 'QR Refunded', 'Unclassified Refunded', 'Net Cash', 'Net QR', 'Net Unclassified', 'Payment Method', 'Order Type', 'Mesa / Name'],
     expenses: ['Date', 'Type', 'Amount', 'Note'],
     payments: ['Date', 'Oras', 'Name', 'Amount', 'Payment Method', 'Mga Benta'],

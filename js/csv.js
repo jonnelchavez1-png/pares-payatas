@@ -75,10 +75,10 @@ export function refundsToCsv(refunds) {
     else other = r.refundC || 0;
     const items = (r.items || []).map((i) => `${i.name} x${i.qty}`).join('; ');
     return [r.date, r.time || '', r.saleNo, r.kind === 'void' ? T.csv.refundVoid : T.csv.refundReturn,
-      r.customer || '', items, plain(r.valueC || 0), plain(cash), plain(qr), plain(other), plain(r.refundC || 0), r.reason || '']
+      r.customer || '', items, plain(r.valueC || 0), plain(cash), plain(qr), plain(other), plain(r.refundC || 0), r.reason || '', r.by || '']
       .map((v, i) => i === 6 || (i >= 7 && i <= 10) ? v : safeCell(v)).join(',');
   });
-  return build(T.csv.refunds, rows);
+  return build([...T.csv.refunds, T.csv.by || 'Done by'], rows);
 }
 
 // One row per expense (gastos).
@@ -89,8 +89,8 @@ export function expensesToCsv(expenses) {
 
 // One row per payment received for utang.
 export function paymentsToCsv(payments) {
-  return build(T.csv.payments, payments.map((p) =>
-    [p.date, p.time, p.name, plain(p.amountC), p.method === 'cash' ? T.records.method.cash : p.method === 'qr' ? T.records.method.qr : T.records.method.other, (p.applied || []).map((a) => '#' + a.no).join('; ')].map((v, i) => (i === 3 ? v : safeCell(v))).join(',')));
+  return build([...T.csv.payments, T.csv.by || 'Done by'], payments.map((p) =>
+    [p.date, p.time, p.name, plain(p.amountC), p.method === 'cash' ? T.records.method.cash : p.method === 'qr' ? T.records.method.qr : T.records.method.other, (p.applied || []).map((a) => '#' + a.no).join('; '), p.by || ''].map((v, i) => (i === 3 ? v : safeCell(v))).join(',')));
 }
 
 export function downloadText(filename, text, type = 'text/csv;charset=utf-8') {
